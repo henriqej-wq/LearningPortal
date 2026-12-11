@@ -9,7 +9,7 @@ function h(tag, props, ...kids){
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v === true ? "" : v);
   }
-  kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  kids.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
   return e;
 }
 const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
@@ -22,3 +22,7 @@ const fmtTime = t => new Date(t).toLocaleTimeString(undefined,{hour:"numeric",mi
 const mins = s => s < 60 ? "under 1 min" : Math.round(s/60) + " min";
 const newId = () => "e" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const missionByKey = k => CONTENT.missions.find(m => m.key === k);
+
+/* points are for effort: finishing steps, not perfect scores */
+const ptsFor = e => e.k==="L" ? 10 : e.k==="P" ? 15 : e.k==="Q" ? 15 + ((e.c||0) >= 4 ? 10 : 0) : e.k==="T" ? 20 : 0;
+const STEP_NAME = {L:"Lesson", P:"Practice", Q:"Check", T:"Explanation"};
