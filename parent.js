@@ -13,7 +13,7 @@ const titleFor = k => { const m = missionByKey(k); if (m) return m.title; if (k 
 
 /* ---------- sign in ---------- */
 function loginView(note){
-  bodyEl = null; clearInterval(timer);
+  bodyEl = null; clearInterval(timer); app.classList.remove("pshell");
   const email = h("input",{type:"text",inputmode:"email",id:"loginEmail",autocomplete:"username",autocapitalize:"none"});
   const pass = h("input",{type:"password",id:"loginPass",autocomplete:"current-password",class:"txt"});
   const msg = h("p",{class:"note",text:note||""});
@@ -32,12 +32,15 @@ function loginView(note){
 
 /* ---------- shell with tabs ---------- */
 const VIEWS = {progress:()=>progressView(), topics:()=>topicsView(), plan:()=>planView(), grades:()=>gradesView()};
+const TABS = [["progress","Progress","M4 20V10M10 20V4M16 20v-8M21 20H3"],["topics","Topics","M4 6h16M4 12h16M4 18h10"],["plan","Plan","M7 3v4M17 3v4M4 10h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2"],["grades","Grades","M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z"]];
+function tabIcon(d){ const NSV = "http://www.w3.org/2000/svg", svg = document.createElementNS(NSV,"svg"), pa = document.createElementNS(NSV,"path");
+  [["viewBox","0 0 24 24"],["width","24"],["height","24"],["fill","none"],["stroke","currentColor"],["stroke-width","2.2"],["stroke-linecap","round"],["stroke-linejoin","round"],["aria-hidden","true"]].forEach(([k,x])=>svg.setAttribute(k,x)); pa.setAttribute("d",d); svg.append(pa); return svg; }
 function shell(){
-  bodyEl = h("div",{class:"stack"});
-  const tabs = h("div",{class:"tabs",role:"tablist"}, [["progress","Progress"],["topics","Topics"],["plan","Plan"],["grades","Grades"]].map(([k,label]) => { const b = h("button",{class:"tab"+(P.tab===k?" on":""),role:"tab",text:label,onclick:()=>{ P.tab = k; [...tabs.children].forEach(z=>z.classList.toggle("on", z===b)); render(); }}); return b; }));
-  show(h("div",{class:"row between"}, h("h1",{text:"Parent portal"}),
-      h("div",{class:"row"}, h("button",{class:"btn",text:"Refresh",onclick:()=>refresh()}), h("button",{class:"linkbtn",text:"Sign out",onclick:async()=>{ try { await sb.auth.signOut(); } catch(e){} loginView(); }}))),
-    tabs, bodyEl);
+  bodyEl = h("div",{class:"stack"}); app.classList.add("pshell");
+  const title = h("h1",{id:"pTitle",text:(TABS.find(t=>t[0]===P.tab)||TABS[0])[1]});
+  const nav = h("nav",{class:"pnav","aria-label":"Sections"}, TABS.map(([k,label,d]) => { const b = h("button",{class:"ptab"+(P.tab===k?" on":""),type:"button",onclick:()=>{ P.tab = k; [...nav.children].forEach(z=>z.classList.toggle("on", z===b)); title.textContent = label; window.scrollTo(0,0); render(); }}, tabIcon(d), h("span",{text:label})); return b; }));
+  show(nav, h("div",{class:"pmain stack"}, h("div",{class:"row between"}, title,
+      h("div",{class:"row"}, h("button",{class:"btn",text:"Refresh",onclick:()=>refresh()}), h("button",{class:"linkbtn",text:"Sign out",onclick:async()=>{ try { await sb.auth.signOut(); } catch(e){} loginView(); }}))), bodyEl));
   bodyEl.replaceChildren(h("p",{class:"note",text:"Loading..."}));
   refresh(); clearInterval(timer); timer = setInterval(() => { if (!document.hidden && P.tab === "progress") refresh(); }, 60000);
 }
@@ -73,9 +76,13 @@ function weekStats(es){ const q = es.filter(e=>e.k==="Q"), qa = q.reduce((a,e)=>
   return {mins:Math.round(es.reduce((a,e)=>a+e.m,0)/60), days:new Set(es.map(e=>dayKey(e.s*1000))).size, steps:es.length, check: qa ? Math.round(100*q.reduce((a,e)=>a+e.c,0)/qa) : null}; }
 function progressView(){
   const all = [...P.entries.values()].sort((a,b)=>b.s-a.s), now = Date.now()/1000, wk = all.filter(e=>e.s>=now-7*86400), prev = all.filter(e=>e.s<now-7*86400 && e.s>=now-14*86400);
-  const out = [h("p",{class:"note",text:P.note})];
+  const out = [];
   const stats = CONTENT.missions.map(m => ({m, s:chapterStat(m.key, all), a:P.assign.get(m.key)}));
   const active = stats.filter(x => !(x.a && x.a.assigned === false)), doneN = active.filter(x=>x.s.steps===4).length, pts = all.reduce((a,e)=>a+ptsFor(e),0);
+  const td = all.filter(e=>dayKey(e.s*1000)===todayKey()), tmin = Math.round(td.reduce((a,e)=>a+e.m,0)/60), nextTest = P.tests.filter(t=>t.test_date>=todayKey())[0];
+  const headline = td.length ? `Today he finished ${td.length} ${td.length===1?"step":"steps"} in ${tmin} active ${tmin===1?"minute":"minutes"}.` : all.length ? `No study yet today. He last worked on ${fmtDay(all[0].s*1000)}.` : "No study recorded yet.";
+  out.push(h("div",{class:"phero"}, h("span",{class:"eyebrow",text:"Today"}), h("h2",{text:headline}),
+    h("div",{class:"row"}, h("span",{class:"chipw",text:`${doneN} of ${active.length} chapters complete`}), h("span",{class:"chipw",text:`${pts} effort points`}), nextTest ? h("span",{class:"chipw",text:`${nextTest.title}: ${niceDate(nextTest.test_date)}`}) : null)), h("p",{class:"note",text:P.note}));
   const answered = wk.filter(e=>e.k!=="L"&&e.k!=="T").reduce((a,e)=>a+e.a,0), rushed = wk.reduce((a,e)=>a+(e.r||0),0);
   out.push(h("div",{class:"tiles"},
     h("div",{class:"tile"},h("b",{text:String(Math.round(wk.reduce((a,e)=>a+e.m,0)/60))}),h("span",{text:"active minutes, last 7 days"})),

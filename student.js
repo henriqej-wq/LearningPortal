@@ -168,7 +168,9 @@ function applyLook(){ if (!LOOKS.some(l => l[0] === S.look)) S.look = "night"; d
 /* ===== views ===== */
 const app = $("#app"); let VIEW = "";
 function headerInfo(){ const rt = $("#readToggle"); if (rt){ rt.hidden = !TTS; rt.textContent = S.readAloud ? "Read to me: On" : "Read to me: Off"; rt.setAttribute("aria-pressed", S.readAloud ? "true" : "false"); rt.classList.toggle("on", !!S.readAloud); }
+  const pts = totalPoints(), lv = $("#xpLevel"), xb = $("#xpBar"), xt = $("#xpText"); if (lv) lv.textContent = "LV " + (Math.floor(pts/100)+1); if (xb) xb.style.width = (pts%100) + "%"; if (xt) xt.textContent = `${pts%100} / 100`;
   document.body.classList.toggle("focus", ["learn","run","teach","break","setup"].includes(VIEW)); document.body.classList.remove("navopen"); renderSide(); }
+function segs(p){ const on = [p.learn, p.practice, p.passed, p.teach]; return h("div",{class:"segs","aria-hidden":"true"}, ["Lesson","Practice","Check","Explain"].map((t,i)=>h("i",{class:on[i]?"on":"",title:t}))); }
 function show(name, ...nodes){ VIEW = name; stopSpeak(); app.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); window.scrollTo(0,0); headerInfo(); }
 function bar(frac, color){ const i = h("i"); i.style.width = Math.round(Math.max(0,Math.min(1,frac))*100) + "%"; if (color) i.style.background = color; return h("div",{class:"bar"}, i); }
 function iconTile(m, big){ const t = h("span",{class:"icon"+(big?" big":""),"aria-hidden":"true",text:m.icon || m.title.slice(0,1)}); t.style.background = grad(subjOf(m)); return t; }
@@ -386,7 +388,7 @@ function home(){
   let nx = null; for (const m of list){ const st = nextStep(m); if (st){ nx = {m, st}; break; } }
   const hero = nx ? (() => { const c = h("div",{class:"hero"}, h("span",{class:"water","aria-hidden":"true",text:nx.m.icon||""}),
         h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text: `${subjOf(nx.m)} · ${stepsDone(prog(nx.m.key)) ? "keep going" : "start here"}`}), h("h1",{text:nx.m.title}), h("p",{text:`Next up: ${nx.st.label}`})),
-        h("button",{class:"btn primary big",text:"Let's go",onclick:nx.st.go})); c.style.background = grad(subjOf(nx.m)); return c; })()
+        h("button",{class:"btn primary big",text:"Let's go \u2192",onclick:nx.st.go})); c.style.background = grad(subjOf(nx.m)); return c; })()
     : h("div",{class:"hero",style:"background:linear-gradient(135deg,#12B886,#0EA5B7)"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"All caught up"}), h("h1",{text:"Nothing left for today"}), h("p",{text:"Every chapter on your list is finished or waiting for tomorrow."})));
   const week = Array.from({length:7},(_,k)=>{ const d = new Date(); d.setDate(d.getDate()-(6-k)); const key = dayKey(d.getTime()); return {l:d.toLocaleDateString(undefined,{weekday:"narrow"}), on:S.entries.some(e=>dayKey(e.s*1000)===key), today:k===6}; });
   const tiles = h("div",{class:"stats"},
@@ -413,7 +415,7 @@ function subjectView(su){
   const head = h("div",{class:"hero slim"}, h("div",{class:"row",style:"gap:16px;flex-wrap:nowrap"}, subjIcon(su,44), h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:su}), h("p",{text:`${done} of ${ms.length} chapters done`}))), ring(steps/(ms.length*4||1), "#fff", 68)); head.style.background = grad(su);
   show("subject", head, ms.length ? h("div",{class:"grid"}, ms.map(m => { const p = prog(m.key), a = CLOUD.assign[m.key], t = testFor(m.key), n = stepsDone(p), st = nextStep(m);
     return h("button",{class:"chapter-card"+(missionDone(p)?" done":""), onclick:()=>mission(m)}, iconTile(m),
-      h("div",{class:"stack",style:"gap:4px;min-width:0"}, h("h3",{text:m.title}), h("span",{class:"note",text: missionDone(p) ? "Finished" : st ? `${n} of 4 steps · next: ${st.label}` : `${n} of 4 steps`}),
+      h("div",{class:"stack",style:"gap:6px;min-width:0"}, h("h3",{text:m.title}), segs(p), h("span",{class:"note",text: missionDone(p) ? "Finished" : st ? `${n} of 4 steps · next: ${st.label}` : `${n} of 4 steps`}),
         t ? h("span",{class:"pill now",text:"On the test"}) : (a && a.due ? h("span",{class:"note",text:"Finish by "+niceDate(a.due)}) : null)),
       ring(n/4, subjCols(su)[0])); })) : h("div",{class:"card"},h("p",{class:"lead",text:"No chapters here yet."})));
 }
