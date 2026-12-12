@@ -92,8 +92,13 @@ const GEN = {
   amOrigin(){ const a=rnd(2,6);
     return mc("Which rule has a graph that passes through (0, 0)?", `y = ${a}x`, [`y = x + ${a}`, `y = x + ${a+2}`, `y = x + 1`], `Put in x = 0: ${a} × 0 = 0, so the point is (0, 0). The additive rules give a number above 0.`, "Try x = 0 in each rule."); }
 };
-function makeQ(g){ const q = GEN[g](); q.gen = g; return q; }
-function buildQuestions(m, n){ const out=[], order=shuffle(m.gens); let i=0; while(out.length<n){ out.push(makeQ(order[i%order.length])); i++; } return out; }
+/* a question token is a generator name, or "b:<chapter>:<n>" for a written question in a chapter's bank */
+function qTokens(m){ return (m.gens||[]).concat((m.bank||[]).map((_,i)=>`b:${m.key}:${i}`)); }
+function makeQ(tok){ let q;
+  if (tok.startsWith("b:")){ const [,k,i] = tok.split(":"), it = (missionByKey(k).bank||[])[Number(i)]; q = {type:"mc", q:it.q, answer:it.answer, options:shuffle(it.options), explain:it.explain||"", hint:it.hint}; }
+  else q = GEN[tok]();
+  q.gen = tok; return q; }
+function buildQuestions(m, n){ const out=[], order=shuffle(qTokens(m)); let i=0; while(out.length<n){ out.push(makeQ(order[i%order.length])); i++; } return out; }
 
 /* ===== extra hands-on question types ===== */
 GEN.eqSteps = function(){ const t = pick(["add","sub","mul","div"]); let a, eq, op, ans;
@@ -120,7 +125,7 @@ function lineBuilder(lo, st, onPick){
 
 /* ===== student state (this device) ===== */
 const KEY = "mm_state_v1";
-let S = {entries:[], prog:{}, readAloud:false, look:"ocean", missed:{}, warm:""};
+let S = {entries:[], prog:{}, readAloud:false, look:"night", missed:{}, warm:"", name:"", sound:true, badges:[]};
 try { const raw = localStorage.getItem(KEY); if (raw){ const p = JSON.parse(raw); if (p && Array.isArray(p.entries)) S = Object.assign(S, p); } } catch(e){}
 if (!S.missed) S.missed = {};
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
@@ -157,17 +162,16 @@ function autoSpeak(t){ if (S.readAloud) speak(t); }
 function listenBtn(getText){ return TTS ? h("button",{class:"listen",type:"button",onclick:()=>speak(getText())}, "▶ Listen") : null; }
 
 /* ===== looks he can choose ===== */
-const LOOKS = [["ocean","Ocean","#0F6E7A","#F2B705"],["space","Space","#8E7BFF","#FFC93C"],["field","Field","#1F7A3F","#FF8A1F"],["sunset","Sunset","#C2416B","#FFB020"]];
-function applyLook(){ document.documentElement.dataset.look = S.look || "ocean"; }
+const LOOKS = [["night","Night","#0D1226","#5B8CFF","#FFC53D"],["day","Daylight","#F1F4FB","#2F5BEA","#FFB703"],["arena","Arena","#0B1F16","#36D07F","#FFB23E"],["lava","Lava","#22101A","#FF5D8F","#FFC53D"]];
+function applyLook(){ if (!LOOKS.some(l => l[0] === S.look)) S.look = "night"; document.documentElement.dataset.look = S.look; }
 
 /* ===== views ===== */
 const app = $("#app"); let VIEW = "";
-function headerInfo(){ const pts = totalPoints(), chip = $("#pointsChip"); if (chip) chip.textContent = `Level ${Math.floor(pts/100)+1} · ${pts} pts`;
-  const rt = $("#readToggle"); if (rt){ rt.hidden = !TTS; rt.textContent = S.readAloud ? "Read to me: On" : "Read to me: Off"; rt.setAttribute("aria-pressed", S.readAloud ? "true" : "false"); rt.classList.toggle("on", !!S.readAloud); }
-  document.body.classList.toggle("focus", ["learn","run","teach","break"].includes(VIEW)); }
+function headerInfo(){ const rt = $("#readToggle"); if (rt){ rt.hidden = !TTS; rt.textContent = S.readAloud ? "Read to me: On" : "Read to me: Off"; rt.setAttribute("aria-pressed", S.readAloud ? "true" : "false"); rt.classList.toggle("on", !!S.readAloud); }
+  document.body.classList.toggle("focus", ["learn","run","teach","break","setup"].includes(VIEW)); document.body.classList.remove("navopen"); renderSide(); }
 function show(name, ...nodes){ VIEW = name; stopSpeak(); app.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); window.scrollTo(0,0); headerInfo(); }
 function bar(frac, color){ const i = h("i"); i.style.width = Math.round(Math.max(0,Math.min(1,frac))*100) + "%"; if (color) i.style.background = color; return h("div",{class:"bar"}, i); }
-function iconTile(m, big){ const t = h("span",{class:"icon"+(big?" big":""),"aria-hidden":"true",text:m.icon || m.title.slice(0,1)}); t.style.background = m.color || "var(--brand)"; return t; }
+function iconTile(m, big){ const t = h("span",{class:"icon"+(big?" big":""),"aria-hidden":"true",text:m.icon || m.title.slice(0,1)}); t.style.background = grad(subjOf(m)); return t; }
 function visibleMissions(){ const rank = m => { const t = testFor(m.key); return (t ? "0"+t.test_date : "1") + ((CLOUD.assign[m.key]||{}).due || "9999-99-99"); };
   return CONTENT.missions.filter(m => !(CLOUD.assign[m.key] && CLOUD.assign[m.key].assigned === false)).map((m,i)=>[m,rank(m),i]).sort((a,b)=> a[1]<b[1]?-1 : a[1]>b[1]?1 : a[2]-b[2]).map(x=>x[0]); }
 function nextStep(m){ const p = prog(m.key);
@@ -179,44 +183,13 @@ function nextStep(m){ const p = prog(m.key);
 function confetti(){ const box = h("div",{class:"confetti","aria-hidden":"true"}); const cols = ["var(--accent)","var(--brand)","var(--good)","#FF7A59","#7A4FBF"];
   for (let i=0;i<18;i++){ const d = h("i"); d.style.left = rnd(4,96)+"%"; d.style.background = pick(cols); d.style.animationDelay = (rnd(0,30)/100)+"s"; d.style.setProperty("--dx", rnd(-40,40)+"px"); box.append(d); } return box; }
 function earned(pts){ return h("span",{class:"earned",text:`+${pts} points`}); }
-function doneScreen(title, pts, text, buttons){ show("done", h("div",{class:"card stack center done"}, confetti(), h("h1",{text:title}), earned(pts), text ? h("p",{class:"lead",text}) : null, h("div",{class:"row center"}, buttons))); }
+function doneScreen(title, pts, text, buttons){ const fresh = newBadges(); sfx("win");
+  show("done", h("div",{class:"card stack center done"}, confetti(), h("h1",{text:title}), earned(pts), text ? h("p",{class:"lead",text}) : null,
+    fresh.length ? h("b",{text: fresh.length===1 ? "New trophy" : "New trophies"}) : null, fresh.length ? h("div",{class:"medals"}, fresh.map(b => medal(b, true))) : null, h("div",{class:"row center"}, buttons))); }
 function breakBtn(after){ return h("button",{class:"btn",text:"Take a 2-minute break",onclick:()=>breakView(after)}); }
 
-function home(){
-  clock.on = false;
-  const list = visibleMissions(), pts = totalPoints(), today = stepsToday(), goal = dailyGoal(), tests = upcomingTests(), rw = nextReward(), routine = CLOUD.settings.routine || {};
-  /* one clear next action */
-  let nx = null; for (const m of list){ const st = nextStep(m); if (st){ nx = {m, st}; break; } }
-  const hero = nx ? (() => { const c = h("div",{class:"hero"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text: stepsDone(prog(nx.m.key)) ? "Keep going" : "Start here"}), h("h1",{text:nx.m.title}), h("p",{text:`Next: ${nx.st.label}`})),
-      h("button",{class:"btn primary big",text:"Start",onclick:nx.st.go})); c.style.background = nx.m.color || "var(--brand)"; return c; })()
-    : h("div",{class:"hero",style:"background:var(--good)"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"All caught up"}), h("h1",{text:"Nothing left for today"}), h("p",{text:"Every chapter on your list is finished or waiting for tomorrow."})));
-  /* three small status tiles */
-  const tiles = h("div",{class:"stats"},
-    h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Today"}), h("b",{text: today >= goal ? "Goal reached" : `${today} of ${goal} steps`}), h("div",{class:"goal"}, Array.from({length:goal},(_,k)=>h("i",{class:k<today?"on":""}))),
-      h("span",{class:"note",text: today >= goal ? "You can stop here, or keep going." : (routine.time ? `Study time: ${new Date("2000-01-01T"+routine.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}` : "A step is a lesson, practice, check or explanation.")})),
-    h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Level"}), h("b",{text:`Level ${Math.floor(pts/100)+1}`}), bar((pts%100)/100), h("span",{class:"note",text:`${100-(pts%100)} points to the next level`})),
-    rw ? h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Next reward"}), h("b",{text:rw.name}), bar(pts/rw.points,"var(--accent)"), h("span",{class:"note",text: pts >= rw.points ? `You earned it. Show ${CONTENT.parentName}.` : `${pts} of ${rw.points} points`}))
-       : h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Points"}), h("b",{text:`${pts} points`}), h("span",{class:"note",text:"You earn points for finishing steps, not for perfect scores."})));
-  /* tests and warm-up */
-  const extras = [];
-  tests.slice(0,2).forEach(t => { const d = daysUntil(t.test_date), did = S.entries.some(e => e.k==="R" && e.t===testKey(t) && dayKey(e.s*1000)===todayKey());
-    extras.push(h("div",{class:"banner"+(d<=2?" hot":"")}, h("div",null, h("b",{text:`${t.title}: ${d===0?"today":d===1?"tomorrow":"in "+d+" days"}`}), h("span",{class:"note",text:`  ${niceDate(t.test_date)}`})),
-      (t.topics||[]).some(k=>missionByKey(k)) ? h("button",{class:"btn"+(d<=2&&!did?" primary":""),text: did ? "Review again" : "Test review",onclick:()=>review(t)}) : null)); });
-  const warmPool = list.filter(m => prog(m.key).practice);
-  if (warmPool.length) extras.push(h("div",{class:"banner"}, h("div",null, h("b",{text:"5-question warm-up"}), h("span",{class:"note",text: S.warm===todayKey() ? "  Done today." : "  A quick mix from chapters you already practiced."})),
-    S.warm===todayKey() ? h("span",{class:"pill good",text:"Done"}) : h("button",{class:"btn",text:"Warm up",onclick:()=>warmup(warmPool)})));
-  /* chapters */
-  const subjects = uniq(list.map(m => m.subject || "Math"));
-  const groups = subjects.map(sub => [ h("h2",{text: subjects.length > 1 ? sub : "Your chapters"}),
-    h("div",{class:"grid"}, list.filter(m => (m.subject||"Math") === sub).map(m => { const p = prog(m.key), a = CLOUD.assign[m.key], t = testFor(m.key), n = stepsDone(p);
-      return h("button",{class:"chapter-card"+(missionDone(p)?" done":""), onclick:()=>mission(m)}, iconTile(m),
-        h("div",{class:"stack",style:"gap:4px;min-width:0"}, h("h3",{text:m.title}), h("span",{class:"note",text: missionDone(p) ? "Finished" : `${n} of 4 steps`}),
-          t ? h("span",{class:"pill now",text:"On the test"}) : (a && a.due ? h("span",{class:"note",text:"Finish by "+niceDate(a.due)}) : null)),
-        ring(n/4, m.color)); })) ]);
-  show("home", hero, tiles, extras, groups, h("p",{class:"sync",id:"syncNote",text:syncText()}));
-}
 function mission(m){
-  clock.on = false;
+  clock.on = false; NAV.open = subjOf(m); NAV.cur = m.key;
   const p = prog(m.key), today = triesToday(p), outOfTries = !p.passed && today >= 2;
   const steps = [
     {name:"Lesson", sub:"3 short cards, each with a quick check", pts:"10", done:p.learn, can:true, go:()=>learn(m,0), label:p.learn?"Read again":"Start"},
@@ -226,7 +199,7 @@ function mission(m){
   ];
   const next = steps.find(st => !st.done && st.can);
   show("mission",
-    h("div",null,h("button",{class:"linkbtn",onclick:home,text:"← All chapters"})),
+    h("div",null,h("button",{class:"linkbtn",onclick:()=>subjectView(subjOf(m)),text:"← "+subjOf(m)})),
     h("div",{class:"row",style:"gap:16px;flex-wrap:nowrap"}, iconTile(m,true), h("div",{class:"stack",style:"gap:4px"}, h("h1",{text:m.title}), h("p",{class:"lead",text: missionDone(p) ? "Chapter complete. Good work." : m.blurb}))),
     h("div",{class:"card path"}, steps.map((st,i) => h("div",{class:"node"+(st.done?" done":"")+(next===st?" current":"")},
       h("span",{class:"num",text: st.done ? "✓" : String(i+1)}),
@@ -266,7 +239,7 @@ function engine(label, qs, hints, onEnd, onLeave){
     const q = qs[i], t0 = Date.now(); let answered = false;
     const fb = h("div"), nextSlot = h("div"), hintBox = h("p",{class:"lead"});
     const finish = (ok, shown, extra) => { if (answered) return; answered = true;
-      st.a++; if (ok) st.c++; if (Date.now()-t0 < 3000) st.r++;
+      st.a++; if (ok) st.c++; if (Date.now()-t0 < 3000) st.r++; sfx(ok ? "ok" : "no");
       if (q.gen){ if (!ok) S.missed[q.gen] = (S.missed[q.gen]||0)+1; else if (S.missed[q.gen]) S.missed[q.gen]--; save(); }
       fb.replaceChildren(h("div",{class:"fb "+(ok?"good":"bad")}, h("b",{text: ok ? pick(["Correct.","Yes, that's it.","Right.","Nice work."]) : `Not this time. The answer is ${shown}.`}), q.explain, extra||null));
       const nb = h("button",{class:"btn primary",text: i===n-1?"Finish":"Next question", onclick:()=>{ i++; i<n ? ask() : onEnd(st, clockStop()); }});
@@ -313,14 +286,14 @@ function run(m, mode){
     doneScreen(`You got ${st.c} of 5`, pts, left>0 ? "Look at the lesson again, then try one more time." : "That is two tries today. Stop here. You get fresh tries tomorrow.", [left>0 ? h("button",{class:"btn primary",text:"Read the lesson",onclick:()=>learn(m,0)}) : null, h("button",{class:"btn",text:"Back to chapter",onclick:back})]); }, back);
 }
 function warmup(pool){
-  const gens = uniq(pool.flatMap(m => m.gens)), missed = gens.filter(g => S.missed[g] > 0).sort((a,b)=>S.missed[b]-S.missed[a]).slice(0,3);
+  const gens = uniq(pool.flatMap(qTokens)), missed = gens.filter(g => S.missed[g] > 0).sort((a,b)=>S.missed[b]-S.missed[a]).slice(0,3);
   const rest = shuffle(gens.filter(g => !missed.includes(g))), order = shuffle([...missed, ...rest].slice(0,5)); while (order.length < 5) order.push(pick(gens));
   engine("Warm-up", order.map(makeQ), true, (st,secs) => { S.warm = todayKey(); const pts = logEntry({t:"warmup",k:"W",s:Math.floor(clock.start/1000),m:secs,a:st.a,c:st.c,r:st.r});
     doneScreen(`Warm-up done: ${st.c} of ${st.a}`, pts, "Questions you miss come back in tomorrow's warm-up, so they get easier.", [h("button",{class:"btn primary",text:"All chapters",onclick:home})]); }, home);
 }
 const testKey = t => "test-" + String(t.id).replace(/[^a-z0-9]/gi,"").slice(0,8);
 function review(t){
-  const gens = uniq((t.topics||[]).map(missionByKey).filter(Boolean).flatMap(m => m.gens)); if (!gens.length) return home();
+  const gens = uniq((t.topics||[]).map(missionByKey).filter(Boolean).flatMap(qTokens)); if (!gens.length) return home();
   const order = []; const sh = shuffle(gens); for (let i=0;i<8;i++) order.push(sh[i % sh.length]);
   engine("Test review", shuffle(order).map(makeQ), true, (st,secs) => { const pts = logEntry({t:testKey(t),k:"R",s:Math.floor(clock.start/1000),m:secs,a:st.a,c:st.c,r:st.r});
     doneScreen(`Review done: ${st.c} of ${st.a}`, pts, st.c >= 6 ? "You are in good shape for this test." : "Open the chapters with the questions you missed and read the lesson again.", [h("button",{class:"btn primary",text:"All chapters",onclick:home}), breakBtn(home)]); }, home);
@@ -340,11 +313,127 @@ function teach(m){
       h("p",{class:"lead",text:"There is no perfect answer. Write it the way you would tell a friend."}), ta, count), h("div",{class:"actionbar"}, h("span"), btn));
   autoSpeak(m.teach);
 }
-function lookView(){
-  show("look", h("div",null,h("button",{class:"linkbtn",onclick:home,text:"← All chapters"})), h("h1",{text:"Pick your look"}),
-    h("div",{class:"grid"}, LOOKS.map(([k,name,c1,c2]) => { const b = h("button",{class:"chapter-card"+(S.look===k?" picked":""),onclick:()=>{ S.look = k; save(); applyLook(); lookView(); }},
-      (() => { const sw = h("span",{class:"icon","aria-hidden":"true"}); sw.style.background = `linear-gradient(135deg, ${c1} 55%, ${c2} 55%)`; return sw; })(),
-      h("div",{class:"stack",style:"gap:4px"}, h("h3",{text:name}), h("span",{class:"note",text:S.look===k?"This is your look":"Tap to use"}))); return b; })));
+/* ===== subjects, sidebar, trophies, profile ===== */
+const SUBJ = {"Math":["#4D7CFE","#8B5CF6"], "Science":["#12B886","#0EA5B7"], "Social Studies":["#FF8A3D","#E5484D"], "English Language Arts":["#EC4899","#8B5CF6"], "Other":["#64748B","#334155"]};
+const subjOf = m => m.subject || "Math";
+const subjCols = su => SUBJ[su] || SUBJ.Other;
+const grad = su => { const g = subjCols(su); return `linear-gradient(135deg, ${g[0]}, ${g[1]})`; };
+const SUBJ_PATH = {
+  "Math":"M5 7h6M8 4v6M14 7h6M5 17h6M14.5 14.5l5 5M19.5 14.5l-5 5",
+  "Science":"M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9",
+  "Social Studies":"M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  "English Language Arts":"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM19 19v2H6M8 8h7M8 12h7",
+  "Other":"M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z"
+};
+function subjIcon(su, size){ const svg = s("svg",{viewBox:"0 0 24 24",width:size||24,height:size||24,fill:"none",stroke:"#fff","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}); svg.append(s("path",{d:SUBJ_PATH[su] || SUBJ_PATH.Other})); return svg; }
+function subjTile(su, cls){ const t = h("span",{class:"icon "+(cls||"")}, subjIcon(su, cls==="sm"?18:cls==="big"?34:26)); t.style.background = grad(su); return t; }
+const RANKS = ["Rookie","Starter","Pro","All-Star","Captain","MVP","Legend"];
+const rankName = lvl => RANKS[Math.min(RANKS.length-1, lvl-1)];
+const NAV = {open:null, cur:"home"};
+function go(fn){ document.body.classList.remove("navopen"); fn(); }
+
+const count = k => S.entries.filter(e => e.k === k).length;
+const BADGES = [
+  {id:"first", name:"First step", how:"Finish any step", test:()=>S.entries.length >= 1},
+  {id:"five", name:"High five", how:"Finish 5 steps", test:()=>S.entries.length >= 5},
+  {id:"twenty", name:"On a roll", how:"Finish 20 steps", test:()=>S.entries.length >= 20},
+  {id:"fifty", name:"Workhorse", how:"Finish 50 steps", test:()=>S.entries.length >= 50},
+  {id:"goal", name:"Goal getter", how:"Reach your daily goal", test:()=>stepsToday() >= dailyGoal()},
+  {id:"chapter", name:"Chapter closer", how:"Finish a whole chapter", test:()=>CONTENT.missions.filter(m=>missionDone(prog(m.key))).length >= 1},
+  {id:"three", name:"Hat trick", how:"Finish 3 chapters", test:()=>CONTENT.missions.filter(m=>missionDone(prog(m.key))).length >= 3},
+  {id:"explain", name:"Explainer", how:"Send 3 explanations", test:()=>count("T") >= 3},
+  {id:"warm", name:"Warm hands", how:"Do 5 warm-ups", test:()=>count("W") >= 5},
+  {id:"review", name:"Test ready", how:"Finish a test review", test:()=>count("R") >= 1},
+  {id:"steady", name:"Steady hands", how:"Finish a check with no rushed answers", test:()=>S.entries.some(e=>e.k==="Q" && !e.r)},
+  {id:"comeback", name:"Comeback", how:"Pass a check on your second try", test:()=>CONTENT.missions.some(m=>prog(m.key).passed && S.entries.filter(e=>e.k==="Q"&&e.t===m.key).length >= 2)},
+  {id:"days3", name:"Three-day week", how:"Study on 3 different days in a week", test:()=>{ const now = Date.now()/1000; return new Set(S.entries.filter(e=>e.s >= now-7*86400).map(e=>dayKey(e.s*1000))).size >= 3; }}
+];
+function newBadges(){ if (!Array.isArray(S.badges)) S.badges = []; const fresh = BADGES.filter(b => !S.badges.includes(b.id) && b.test()); if (fresh.length){ S.badges.push(...fresh.map(b=>b.id)); save(); } return fresh; }
+function medal(b, on){ const m = h("div",{class:"medal"+(on?" on":"")}, h("span",{class:"disc","aria-hidden":"true"}, on ? "★" : "?"), h("b",{text:b.name}), h("span",{class:"note",text:on?"Earned":b.how})); return m; }
+
+/* small sounds, made in the browser. Off switch is in the profile. */
+let AC = null;
+function sfx(kind){ if (S.sound === false) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+    const notes = kind === "ok" ? [660,880] : kind === "win" ? [523,659,784,1047] : [220]; const t0 = AC.currentTime;
+    notes.forEach((f,i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = kind === "no" ? "sine" : "triangle"; o.frequency.value = f; const t = t0 + i*0.09;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(kind==="no"?0.05:0.09,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+0.25); }); } catch(e){} }
+
+function renderSide(){
+  const side = $("#side"); if (!side) return;
+  const brand = h("button",{class:"brand",type:"button",onclick:()=>{ if (DEVICE && !clock.on) go(home); }}, h("span",{class:"mark","aria-hidden":"true",text:"OH"}), h("b",{text:"Learning Portal OH"}));
+  if (!DEVICE){ side.replaceChildren(brand); return; }
+  const pts = totalPoints(), lvl = Math.floor(pts/100)+1, list = visibleMissions(), subjects = uniq(list.map(subjOf));
+  const item = (label, lead, active, fn, right) => h("button",{class:"nav"+(active?" on":""),type:"button",onclick:()=>go(fn)}, lead, h("span",{class:"lbl",text:label}), right ? h("span",{class:"cnt",text:right}) : null);
+  const glyph = t => h("span",{class:"glyph","aria-hidden":"true",text:t});
+  side.replaceChildren(...[brand,
+    h("div",{class:"me"}, h("span",{class:"avatar","aria-hidden":"true",text:(S.name||"?").slice(0,1).toUpperCase()}),
+      h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("b",{text:S.name || "Player"}), h("span",{class:"note",text:`${rankName(lvl)} · Level ${lvl}`}), bar((pts%100)/100,"var(--accent)"), h("span",{class:"note",text:`${pts} points`}))),
+    item("Home", glyph("⌂"), NAV.cur==="home", home),
+    h("div",{class:"navlabel",text:"Subjects"}),
+    subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), done = ms.filter(m=>missionDone(prog(m.key))).length;
+      return [ item(su, subjTile(su,"sm"), NAV.cur==="s:"+su, ()=>subjectView(su), `${done}/${ms.length}`),
+        NAV.open===su ? h("div",{class:"sublist"}, ms.map(m => { const p = prog(m.key), n = stepsDone(p);
+          return h("button",{class:"nav sub"+(NAV.cur===m.key?" on":""),type:"button",onclick:()=>go(()=>mission(m))}, h("span",{class:"dot"+(missionDone(p)?" done":n?" some":""),"aria-hidden":"true",text:missionDone(p)?"✓":""}), h("span",{class:"lbl",text:m.title})); })) : null ]; }),
+    h("div",{class:"navlabel",text:"Me"}),
+    item("Trophies", glyph("★"), NAV.cur==="trophies", trophies, `${(S.badges||[]).length}/${BADGES.length}`),
+    item("My profile", glyph("☺"), NAV.cur==="profile", profileView),
+    h("p",{class:"sync",id:"syncNote",text:syncText()})].flat(Infinity).filter(Boolean));
+}
+
+function home(){
+  clock.on = false; NAV.cur = "home";
+  const list = visibleMissions(), pts = totalPoints(), today = stepsToday(), goal = dailyGoal(), tests = upcomingTests(), rw = nextReward(), routine = CLOUD.settings.routine || {};
+  let nx = null; for (const m of list){ const st = nextStep(m); if (st){ nx = {m, st}; break; } }
+  const hero = nx ? (() => { const c = h("div",{class:"hero"}, h("span",{class:"water","aria-hidden":"true",text:nx.m.icon||""}),
+        h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text: `${subjOf(nx.m)} · ${stepsDone(prog(nx.m.key)) ? "keep going" : "start here"}`}), h("h1",{text:nx.m.title}), h("p",{text:`Next up: ${nx.st.label}`})),
+        h("button",{class:"btn primary big",text:"Let's go",onclick:nx.st.go})); c.style.background = grad(subjOf(nx.m)); return c; })()
+    : h("div",{class:"hero",style:"background:linear-gradient(135deg,#12B886,#0EA5B7)"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"All caught up"}), h("h1",{text:"Nothing left for today"}), h("p",{text:"Every chapter on your list is finished or waiting for tomorrow."})));
+  const week = Array.from({length:7},(_,k)=>{ const d = new Date(); d.setDate(d.getDate()-(6-k)); const key = dayKey(d.getTime()); return {l:d.toLocaleDateString(undefined,{weekday:"narrow"}), on:S.entries.some(e=>dayKey(e.s*1000)===key), today:k===6}; });
+  const tiles = h("div",{class:"stats"},
+    h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Today"}), h("b",{text: today >= goal ? "Goal reached" : `${today} of ${goal} steps`}), h("div",{class:"goal"}, Array.from({length:goal},(_,k)=>h("i",{class:k<today?"on":""}))),
+      h("span",{class:"note",text: today >= goal ? "You can stop here, or keep going." : (routine.time ? `Study time: ${new Date("2000-01-01T"+routine.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}` : "One step takes about 5 minutes.")})),
+    h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"This week"}), h("b",{text:`${week.filter(d=>d.on).length} study ${week.filter(d=>d.on).length===1?"day":"days"}`}), h("div",{class:"stamps"}, week.map(d=>h("span",{class:"stamp"+(d.on?" on":"")+(d.today?" today":""),text:d.l}))), h("span",{class:"note",text:"Every day you study gets a stamp."})),
+    rw ? h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Next reward"}), h("b",{text:rw.name}), bar(pts/rw.points,"var(--accent)"), h("span",{class:"note",text: pts >= rw.points ? `You earned it. Show ${CONTENT.parentName}.` : `${pts} of ${rw.points} points`}))
+       : h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Points"}), h("b",{text:`${pts} points`}), bar((pts%100)/100,"var(--accent)"), h("span",{class:"note",text:`${100-(pts%100)} to Level ${Math.floor(pts/100)+2}`})));
+  const extras = [];
+  tests.slice(0,2).forEach(t => { const d = daysUntil(t.test_date), did = S.entries.some(e => e.k==="R" && e.t===testKey(t) && dayKey(e.s*1000)===todayKey());
+    extras.push(h("div",{class:"banner"+(d<=2?" hot":"")}, h("div",null, h("b",{text:`${t.title}: ${d===0?"today":d===1?"tomorrow":"in "+d+" days"}`}), h("span",{class:"note",text:`  ${niceDate(t.test_date)}`})),
+      (t.topics||[]).some(k=>missionByKey(k)) ? h("button",{class:"btn"+(d<=2&&!did?" primary":""),text: did ? "Review again" : "Test review",onclick:()=>review(t)}) : null)); });
+  const warmPool = list.filter(m => prog(m.key).practice);
+  if (warmPool.length) extras.push(h("div",{class:"banner"}, h("div",null, h("b",{text:"5-question warm-up"}), h("span",{class:"note",text: S.warm===todayKey() ? "  Done today." : "  A quick mix from chapters you already practiced."})),
+    S.warm===todayKey() ? h("span",{class:"pill good",text:"Done"}) : h("button",{class:"btn",text:"Warm up",onclick:()=>warmup(warmPool)})));
+  const subjects = uniq(list.map(subjOf));
+  const cards = h("div",{class:"grid"}, subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), steps = ms.reduce((a,m)=>a+stepsDone(prog(m.key)),0), done = ms.filter(m=>missionDone(prog(m.key))).length;
+    const c = h("button",{class:"subject-card",onclick:()=>subjectView(su)}, subjIcon(su,40), h("div",{class:"stack",style:"gap:2px;min-width:0"}, h("h3",{text:su}), h("span",{text:`${done} of ${ms.length} chapters done`})), ring(steps/(ms.length*4||1), "#fff", 60)); c.style.background = grad(su); return c; }));
+  show("home", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:`Hey ${S.name || "there"}`}), h("p",{class:"lead",text:"Here is your next move."})), hero, tiles, extras, h("h2",{text:"Your subjects"}), cards);
+}
+function subjectView(su){
+  clock.on = false; NAV.open = su; NAV.cur = "s:"+su;
+  const ms = visibleMissions().filter(m=>subjOf(m)===su), steps = ms.reduce((a,m)=>a+stepsDone(prog(m.key)),0), done = ms.filter(m=>missionDone(prog(m.key))).length;
+  const head = h("div",{class:"hero slim"}, h("div",{class:"row",style:"gap:16px;flex-wrap:nowrap"}, subjIcon(su,44), h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:su}), h("p",{text:`${done} of ${ms.length} chapters done`}))), ring(steps/(ms.length*4||1), "#fff", 68)); head.style.background = grad(su);
+  show("subject", head, ms.length ? h("div",{class:"grid"}, ms.map(m => { const p = prog(m.key), a = CLOUD.assign[m.key], t = testFor(m.key), n = stepsDone(p), st = nextStep(m);
+    return h("button",{class:"chapter-card"+(missionDone(p)?" done":""), onclick:()=>mission(m)}, iconTile(m),
+      h("div",{class:"stack",style:"gap:4px;min-width:0"}, h("h3",{text:m.title}), h("span",{class:"note",text: missionDone(p) ? "Finished" : st ? `${n} of 4 steps · next: ${st.label}` : `${n} of 4 steps`}),
+        t ? h("span",{class:"pill now",text:"On the test"}) : (a && a.due ? h("span",{class:"note",text:"Finish by "+niceDate(a.due)}) : null)),
+      ring(n/4, subjCols(su)[0])); })) : h("div",{class:"card"},h("p",{class:"lead",text:"No chapters here yet."})));
+}
+function trophies(){
+  clock.on = false; NAV.cur = "trophies"; newBadges();
+  const have = S.badges || [];
+  show("trophies", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:"Trophies"}), h("p",{class:"lead",text:`${have.length} of ${BADGES.length} earned. Trophies are for effort, not perfect scores.`})),
+    h("div",{class:"medals"}, BADGES.map(b => medal(b, have.includes(b.id)))));
+}
+function profileView(){
+  clock.on = false; NAV.cur = "profile";
+  const name = h("input",{type:"text",id:"myName",maxlength:"20",autocomplete:"off",placeholder:"Your first name"}); name.value = S.name || "";
+  name.addEventListener("change", () => { S.name = name.value.trim().slice(0,20); save(); renderSide(); });
+  const snd = h("button",{class:"toggle"+(S.sound!==false?" on":""),type:"button",text: S.sound!==false ? "Sounds: On" : "Sounds: Off",onclick:()=>{ S.sound = S.sound === false; save(); profileView(); if (S.sound) sfx("ok"); }});
+  show("profile", h("h1",{text:"My profile"}),
+    h("div",{class:"card stack"}, h("label",{class:"fld",for:"myName"},"Name on this iPad",name), h("p",{class:"note",text:"Your name stays on this iPad."}), h("div",null,snd)),
+    h("h2",{text:"Pick your look"}),
+    h("div",{class:"grid"}, LOOKS.map(([k,nm,c1,c2,c3]) => h("button",{class:"chapter-card"+(S.look===k?" picked":""),onclick:()=>{ S.look = k; save(); applyLook(); profileView(); }},
+      (() => { const sw = h("span",{class:"icon","aria-hidden":"true"}); sw.style.background = `linear-gradient(135deg, ${c1} 0 50%, ${c2} 50% 75%, ${c3} 75%)`; return sw; })(),
+      h("div",{class:"stack",style:"gap:4px"}, h("h3",{text:nm}), h("span",{class:"note",text:S.look===k?"This is your look":"Tap to use"})), h("span")))));
 }
 
 /* ===== saving to the family database ===== */
@@ -383,13 +472,14 @@ async function loadCloud(){
     get("settings","key,value", d => { CLOUD.settings = {}; d.forEach(r => { CLOUD.settings[r.key] = r.value || {}; }); }),
     get("tests","id,title,test_date,topics", d => { CLOUD.tests = d; })
   ]);
-  if (changed){ try { localStorage.setItem("mm_cloud", JSON.stringify(CLOUD)); } catch(e){} if (VIEW === "home") home(); }
+  if (changed){ try { localStorage.setItem("mm_cloud", JSON.stringify(CLOUD)); } catch(e){} if (VIEW === "home") home(); else if (VIEW === "subject" && NAV.open) subjectView(NAV.open); }
 }
 window.addEventListener("online", flush);
 document.addEventListener("visibilitychange", () => { if (!document.hidden){ flush(); if (VIEW === "home") loadCloud(); } });
 
 function setup(note){
   const inp = h("input",{type:"text",id:"setupCode",autocomplete:"off",autocapitalize:"characters",placeholder:"MM-XXXX-XXXX"});
+  const nm = h("input",{type:"text",id:"setupName",maxlength:"20",autocomplete:"off",placeholder:"First name"}); nm.value = S.name || "";
   const msg = h("p",{class:"note",text:note||""});
   const btn = h("button",{class:"btn primary",text:"Connect this device"});
   const go = async () => {
@@ -398,18 +488,18 @@ function setup(note){
     btn.disabled = true; msg.textContent = "Checking...";
     try { const {data, error} = await sb.rpc("valid_device", {c:code});
       if (error) msg.textContent = "Could not check the code. Check the internet and try again.";
-      else if (data === true){ DEVICE = code; try { localStorage.setItem("mm_device", code); } catch(e){} home(); flush(); loadCloud(); return; }
+      else if (data === true){ DEVICE = code; S.name = nm.value.trim().slice(0,20); save(); try { localStorage.setItem("mm_device", code); } catch(e){} home(); flush(); loadCloud(); return; }
       else msg.textContent = "That code is not right. Check it and try again.";
     } catch(e){ msg.textContent = "Could not check the code. Check the internet and try again."; }
     btn.disabled = false; };
   btn.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
   show("setup", h("div",{class:"card stack"}, h("h1",{text:"One-time setup"}), h("p",{class:"lead",text:"A parent enters the setup code once. After that this device opens straight to the chapters."}),
-    h("label",{class:"fld",for:"setupCode"},"Setup code",inp), h("div",null,btn), msg));
+    h("label",{class:"fld",for:"setupName"},"Student's first name (stays on this device)",nm), h("label",{class:"fld",for:"setupCode"},"Setup code",inp), h("div",null,btn), msg));
 }
 
 /* ===== start ===== */
 applyLook();
 (() => { const rt = $("#readToggle"); if (rt) rt.addEventListener("click", () => { S.readAloud = !S.readAloud; save(); headerInfo(); if (S.readAloud) speak("Read to me is on."); else stopSpeak(); });
-  const lk = $("#lookBtn"); if (lk) lk.addEventListener("click", () => { if (DEVICE && !clock.on) lookView(); });
-  const hm = $("#homeLink"); if (hm) hm.addEventListener("click", () => { if (DEVICE && !clock.on) home(); }); })();
+  const mb = $("#menuBtn"); if (mb) mb.addEventListener("click", () => document.body.classList.toggle("navopen"));
+  const sc = $("#scrim"); if (sc) sc.addEventListener("click", () => document.body.classList.remove("navopen")); })();
 if (DEVICE) { home(); flush(); loadCloud(); } else setup();

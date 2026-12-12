@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-look="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,21 +8,27 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Learning OH">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
-<header class="top">
-  <button class="brand" id="homeLink" type="button" aria-label="Learning Portal OH, home"><span class="mark" aria-hidden="true">✦</span><b>Learning Portal OH</b></button>
-  <div class="tools"><span class="chip hideable" id="pointsChip">Level 1</span><button class="toggle hideable" id="lookBtn" type="button">My look</button><button class="toggle" id="readToggle" type="button" aria-pressed="false" hidden>Read to me: Off</button></div>
-</header>
-<main id="app">
-  <div class="card"><h2>Loading your chapters</h2><p class="lead">One moment.</p></div>
-</main>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Subjects and chapters"></aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="content">
+    <header class="top">
+      <button class="toggle menu" id="menuBtn" type="button">Menu</button>
+      <button class="toggle" id="readToggle" type="button" aria-pressed="false" hidden>Read to me: Off</button>
+    </header>
+    <main id="app">
+      <div class="card"><h2>Loading your chapters</h2><p class="lead">One moment.</p></div>
+    </main>
+  </div>
+</div>
 <script src="vendor/supabase.js"></script>
-<script src="config.js?v=3"></script>
-<script src="content.js?v=3"></script>
-<script src="common.js?v=3"></script>
-<script src="student.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="content.js?v=4"></script>
+<script src="common.js?v=4"></script>
+<script src="student.js?v=4"></script>
 </body>
 </html>
