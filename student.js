@@ -92,7 +92,8 @@ const GEN = {
   amOrigin(){ const a=rnd(2,6);
     return mc("Which rule has a graph that passes through (0, 0)?", `y = ${a}x`, [`y = x + ${a}`, `y = x + ${a+2}`, `y = x + 1`], `Put in x = 0: ${a} × 0 = 0, so the point is (0, 0). The additive rules give a number above 0.`, "Try x = 0 in each rule."); }
 };
-function buildQuestions(m, n){ const out=[], order=shuffle(m.gens); let i=0; while(out.length<n){ out.push(GEN[order[i%order.length]]()); i++; } return out; }
+function makeQ(g){ const q = GEN[g](); q.gen = g; return q; }
+function buildQuestions(m, n){ const out=[], order=shuffle(m.gens); let i=0; while(out.length<n){ out.push(makeQ(order[i%order.length])); i++; } return out; }
 
 /* ===== extra hands-on question types ===== */
 GEN.eqSteps = function(){ const t = pick(["add","sub","mul","div"]); let a, eq, op, ans;
@@ -119,17 +120,25 @@ function lineBuilder(lo, st, onPick){
 
 /* ===== student state (this device) ===== */
 const KEY = "mm_state_v1";
-let S = {entries:[], prog:{}, readAloud:false};
+let S = {entries:[], prog:{}, readAloud:false, look:"ocean", missed:{}, warm:""};
 try { const raw = localStorage.getItem(KEY); if (raw){ const p = JSON.parse(raw); if (p && Array.isArray(p.entries)) S = Object.assign(S, p); } } catch(e){}
+if (!S.missed) S.missed = {};
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function prog(k){ return S.prog[k] || (S.prog[k] = {learn:false, practice:false, quizBest:-1, passed:false, tries:{}, teach:false}); }
-function logEntry(e){ e.i = newId(); S.entries.push(e); if (S.entries.length > 600) S.entries = S.entries.slice(-600); save(); queueSync(e); return ptsFor(e); }
-const triesToday = p => p.tries[dayKey(Date.now())] || 0;
+function logEntry(e){ e.i = newId(); S.entries.push(e); if (S.entries.length > 800) S.entries = S.entries.slice(-800); save(); queueSync(e); return ptsFor(e); }
+const triesToday = p => p.tries[todayKey()] || 0;
 const missionDone = p => p.passed && p.teach;
 const stepsDone = p => (p.learn?1:0) + (p.practice?1:0) + (p.passed?1:0) + (p.teach?1:0);
 const totalPoints = () => S.entries.reduce((a,e)=>a+ptsFor(e),0);
-const stepsToday = () => { const d = dayKey(Date.now()); return S.entries.filter(e => dayKey(e.s*1000) === d).length; };
-const DAILY_GOAL = 3;
+const stepsToday = () => { const d = todayKey(); return S.entries.filter(e => dayKey(e.s*1000) === d).length; };
+
+/* settings that come from the parent portal */
+let CLOUD = {assign:{}, settings:{}, tests:[]};
+try { const c = JSON.parse(localStorage.getItem("mm_cloud") || "null"); if (c) CLOUD = Object.assign(CLOUD, c); } catch(e){}
+const dailyGoal = () => Math.max(1, Math.min(6, Number((CLOUD.settings.routine||{}).goal) || 3));
+const upcomingTests = () => (CLOUD.tests||[]).filter(t => t.test_date >= todayKey()).sort((a,b) => a.test_date < b.test_date ? -1 : 1);
+const testFor = k => upcomingTests().find(t => (t.topics||[]).includes(k));
+function nextReward(){ const items = ((CLOUD.settings.rewards||{}).items || []).filter(r => !r.given).sort((a,b)=>a.points-b.points); return items[0] || null; }
 
 /* active-time clock: counts only while the page is visible and he touched it in the last minute */
 const clock = {on:false, secs:0, last:Date.now(), start:0};
@@ -147,60 +156,89 @@ function speak(t){ if (!TTS) return; try { stopSpeak(); const u = new SpeechSynt
 function autoSpeak(t){ if (S.readAloud) speak(t); }
 function listenBtn(getText){ return TTS ? h("button",{class:"listen",type:"button",onclick:()=>speak(getText())}, "▶ Listen") : null; }
 
+/* ===== looks he can choose ===== */
+const LOOKS = [["ocean","Ocean","#0F6E7A","#F2B705"],["space","Space","#8E7BFF","#FFC93C"],["field","Field","#1F7A3F","#FF8A1F"],["sunset","Sunset","#C2416B","#FFB020"]];
+function applyLook(){ document.documentElement.dataset.look = S.look || "ocean"; }
+
 /* ===== views ===== */
 const app = $("#app"); let VIEW = "";
-function headerInfo(){ const pts = totalPoints(), chip = $("#pointsChip"); if (chip) chip.textContent = `Level ${Math.floor(pts/100)+1} · ${pts} points`;
-  const rt = $("#readToggle"); if (rt){ rt.hidden = !TTS; rt.textContent = S.readAloud ? "Read to me: On" : "Read to me: Off"; rt.setAttribute("aria-pressed", S.readAloud ? "true" : "false"); rt.classList.toggle("on", !!S.readAloud); } }
+function headerInfo(){ const pts = totalPoints(), chip = $("#pointsChip"); if (chip) chip.textContent = `Level ${Math.floor(pts/100)+1} · ${pts} pts`;
+  const rt = $("#readToggle"); if (rt){ rt.hidden = !TTS; rt.textContent = S.readAloud ? "Read to me: On" : "Read to me: Off"; rt.setAttribute("aria-pressed", S.readAloud ? "true" : "false"); rt.classList.toggle("on", !!S.readAloud); }
+  document.body.classList.toggle("focus", ["learn","run","teach","break"].includes(VIEW)); }
 function show(name, ...nodes){ VIEW = name; stopSpeak(); app.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); window.scrollTo(0,0); headerInfo(); }
-function stepPills(p){ const tried = p.quizBest >= 0; return h("div",{class:"dots"},
-  h("span",{class:"pill"+(p.learn?" good":""),text:"Lesson"}), h("span",{class:"pill"+(p.practice?" good":""),text:"Practice"}),
-  h("span",{class:"pill"+(p.passed?" good":""),text:p.passed?"Check":(tried?"Check: try again":"Check")}), h("span",{class:"pill"+(p.teach?" good":""),text:"Explain"})); }
 function bar(frac, color){ const i = h("i"); i.style.width = Math.round(Math.max(0,Math.min(1,frac))*100) + "%"; if (color) i.style.background = color; return h("div",{class:"bar"}, i); }
-function visibleMissions(){ return CONTENT.missions.filter(m => !(ASSIGN[m.key] && ASSIGN[m.key].assigned === false))
-  .sort((a,b) => { const da = (ASSIGN[a.key]||{}).due || "9999", db = (ASSIGN[b.key]||{}).due || "9999"; return da < db ? -1 : da > db ? 1 : 0; }); }
+function iconTile(m, big){ const t = h("span",{class:"icon"+(big?" big":""),"aria-hidden":"true",text:m.icon || m.title.slice(0,1)}); t.style.background = m.color || "var(--brand)"; return t; }
+function visibleMissions(){ const rank = m => { const t = testFor(m.key); return (t ? "0"+t.test_date : "1") + ((CLOUD.assign[m.key]||{}).due || "9999-99-99"); };
+  return CONTENT.missions.filter(m => !(CLOUD.assign[m.key] && CLOUD.assign[m.key].assigned === false)).map((m,i)=>[m,rank(m),i]).sort((a,b)=> a[1]<b[1]?-1 : a[1]>b[1]?1 : a[2]-b[2]).map(x=>x[0]); }
+function nextStep(m){ const p = prog(m.key);
+  if (!p.learn) return {label:"Lesson", go:()=>learn(m,0)};
+  if (!p.practice) return {label:"Practice", go:()=>run(m,"practice")};
+  if (!p.passed) return triesToday(p) >= 2 ? null : {label:"Check", go:()=>run(m,"quiz")};
+  if (!p.teach) return {label:"Explain it", go:()=>teach(m)};
+  return null; }
+function confetti(){ const box = h("div",{class:"confetti","aria-hidden":"true"}); const cols = ["var(--accent)","var(--brand)","var(--good)","#FF7A59","#7A4FBF"];
+  for (let i=0;i<18;i++){ const d = h("i"); d.style.left = rnd(4,96)+"%"; d.style.background = pick(cols); d.style.animationDelay = (rnd(0,30)/100)+"s"; d.style.setProperty("--dx", rnd(-40,40)+"px"); box.append(d); } return box; }
+function earned(pts){ return h("span",{class:"earned",text:`+${pts} points`}); }
+function doneScreen(title, pts, text, buttons){ show("done", h("div",{class:"card stack center done"}, confetti(), h("h1",{text:title}), earned(pts), text ? h("p",{class:"lead",text}) : null, h("div",{class:"row center"}, buttons))); }
+function breakBtn(after){ return h("button",{class:"btn",text:"Take a 2-minute break",onclick:()=>breakView(after)}); }
+
 function home(){
   clock.on = false;
-  const list = visibleMissions(), done = list.filter(m => missionDone(prog(m.key))).length, pts = totalPoints(), today = stepsToday();
+  const list = visibleMissions(), pts = totalPoints(), today = stepsToday(), goal = dailyGoal(), tests = upcomingTests(), rw = nextReward(), routine = CLOUD.settings.routine || {};
+  /* one clear next action */
+  let nx = null; for (const m of list){ const st = nextStep(m); if (st){ nx = {m, st}; break; } }
+  const hero = nx ? (() => { const c = h("div",{class:"hero"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text: stepsDone(prog(nx.m.key)) ? "Keep going" : "Start here"}), h("h1",{text:nx.m.title}), h("p",{text:`Next: ${nx.st.label}`})),
+      h("button",{class:"btn primary big",text:"Start",onclick:nx.st.go})); c.style.background = nx.m.color || "var(--brand)"; return c; })()
+    : h("div",{class:"hero",style:"background:var(--good)"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"All caught up"}), h("h1",{text:"Nothing left for today"}), h("p",{text:"Every chapter on your list is finished or waiting for tomorrow."})));
+  /* three small status tiles */
+  const tiles = h("div",{class:"stats"},
+    h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Today"}), h("b",{text: today >= goal ? "Goal reached" : `${today} of ${goal} steps`}), h("div",{class:"goal"}, Array.from({length:goal},(_,k)=>h("i",{class:k<today?"on":""}))),
+      h("span",{class:"note",text: today >= goal ? "You can stop here, or keep going." : (routine.time ? `Study time: ${new Date("2000-01-01T"+routine.time).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}` : "A step is a lesson, practice, check or explanation.")})),
+    h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Level"}), h("b",{text:`Level ${Math.floor(pts/100)+1}`}), bar((pts%100)/100), h("span",{class:"note",text:`${100-(pts%100)} points to the next level`})),
+    rw ? h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Next reward"}), h("b",{text:rw.name}), bar(pts/rw.points,"var(--accent)"), h("span",{class:"note",text: pts >= rw.points ? `You earned it. Show ${CONTENT.parentName}.` : `${pts} of ${rw.points} points`}))
+       : h("div",{class:"stat"}, h("span",{class:"eyebrow",text:"Points"}), h("b",{text:`${pts} points`}), h("span",{class:"note",text:"You earn points for finishing steps, not for perfect scores."})));
+  /* tests and warm-up */
+  const extras = [];
+  tests.slice(0,2).forEach(t => { const d = daysUntil(t.test_date), did = S.entries.some(e => e.k==="R" && e.t===testKey(t) && dayKey(e.s*1000)===todayKey());
+    extras.push(h("div",{class:"banner"+(d<=2?" hot":"")}, h("div",null, h("b",{text:`${t.title}: ${d===0?"today":d===1?"tomorrow":"in "+d+" days"}`}), h("span",{class:"note",text:`  ${niceDate(t.test_date)}`})),
+      (t.topics||[]).some(k=>missionByKey(k)) ? h("button",{class:"btn"+(d<=2&&!did?" primary":""),text: did ? "Review again" : "Test review",onclick:()=>review(t)}) : null)); });
+  const warmPool = list.filter(m => prog(m.key).practice);
+  if (warmPool.length) extras.push(h("div",{class:"banner"}, h("div",null, h("b",{text:"5-question warm-up"}), h("span",{class:"note",text: S.warm===todayKey() ? "  Done today." : "  A quick mix from chapters you already practiced."})),
+    S.warm===todayKey() ? h("span",{class:"pill good",text:"Done"}) : h("button",{class:"btn",text:"Warm up",onclick:()=>warmup(warmPool)})));
+  /* chapters */
   const subjects = uniq(list.map(m => m.subject || "Math"));
-  const goal = h("div",{class:"card hero"},
-    h("div",{class:"stack",style:"gap:8px"}, h("h1",{text: today >= DAILY_GOAL ? "Goal reached for today" : "Today's goal: 3 steps"}),
-      h("p",{class:"lead",text: today >= DAILY_GOAL ? "You can stop here, or keep going if you want." : `${today} of ${DAILY_GOAL} done. A step is a lesson, a practice, a check or an explanation.`}),
-      h("div",{class:"goal"}, Array.from({length:DAILY_GOAL},(_,k)=>h("i",{class:k<today?"on":""})))),
-    h("div",{class:"level"}, h("b",{text:`Level ${Math.floor(pts/100)+1}`}), bar((pts%100)/100), h("span",{class:"note",text:`${100-(pts%100)} points to the next level`})));
-  const groups = subjects.map(sub => [ subjects.length > 1 ? h("h2",{text:sub}) : null,
-    h("div",{class:"grid"}, list.filter(m => (m.subject||"Math") === sub).map(m => { const p = prog(m.key), a = ASSIGN[m.key];
-      const b = h("button",{class:"mission"+(missionDone(p)?" done":""), onclick:()=>mission(m)},
-        h("h3",{text:m.title}), h("span",{class:"lead",text:m.blurb}), bar(stepsDone(p)/4, m.color), stepPills(p),
-        a && a.due ? h("span",{class:"note",text:"Finish by " + new Date(a.due+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}) : null);
-      if (m.color) b.style.borderLeftColor = m.color; return b; })) ]);
-  show("home", goal, h("p",{class:"lead",text:`${done} of ${list.length} chapters finished. Pick one.`}), groups, h("p",{class:"sync",id:"syncNote",text:syncText()}));
+  const groups = subjects.map(sub => [ h("h2",{text: subjects.length > 1 ? sub : "Your chapters"}),
+    h("div",{class:"grid"}, list.filter(m => (m.subject||"Math") === sub).map(m => { const p = prog(m.key), a = CLOUD.assign[m.key], t = testFor(m.key), n = stepsDone(p);
+      return h("button",{class:"chapter-card"+(missionDone(p)?" done":""), onclick:()=>mission(m)}, iconTile(m),
+        h("div",{class:"stack",style:"gap:4px;min-width:0"}, h("h3",{text:m.title}), h("span",{class:"note",text: missionDone(p) ? "Finished" : `${n} of 4 steps`}),
+          t ? h("span",{class:"pill now",text:"On the test"}) : (a && a.due ? h("span",{class:"note",text:"Finish by "+niceDate(a.due)}) : null)),
+        ring(n/4, m.color)); })) ]);
+  show("home", hero, tiles, extras, groups, h("p",{class:"sync",id:"syncNote",text:syncText()}));
 }
 function mission(m){
   clock.on = false;
-  const p = prog(m.key), today = triesToday(p);
-  const quizLocked = !p.practice, outOfTries = !p.passed && today >= 2;
+  const p = prog(m.key), today = triesToday(p), outOfTries = !p.passed && today >= 2;
   const steps = [
-    {name:"1. Lesson", sub:"3 short cards with a quick check · 10 points", done:p.learn, can:true, go:()=>learn(m,0), label:p.learn?"Read again":"Start"},
-    {name:"2. Practice", sub:"6 questions with hints · 15 points", done:p.practice, can:p.learn, go:()=>run(m,"practice"), label:p.practice?"More practice":"Start"},
-    {name:"3. Check", sub: p.passed ? `Passed with ${p.quizBest} of 5` : (outOfTries ? "Two tries used today. Come back tomorrow." : "5 questions. 4 right is a pass · up to 25 points"), done:p.passed, can:!quizLocked && !p.passed && !outOfTries, go:()=>run(m,"quiz"), label:p.passed?"Passed":(p.quizBest>=0?"Try again":"Start")},
-    {name:"4. Explain it", sub:"Say it in your own words · 20 points", done:p.teach, can:p.quizBest>=0 && !p.teach, go:()=>teach(m), label:p.teach?"Sent":"Start"}
+    {name:"Lesson", sub:"3 short cards, each with a quick check", pts:"10", done:p.learn, can:true, go:()=>learn(m,0), label:p.learn?"Read again":"Start"},
+    {name:"Practice", sub:"6 questions with hints", pts:"15", done:p.practice, can:p.learn, go:()=>run(m,"practice"), label:p.practice?"More practice":"Start"},
+    {name:"Check", sub: p.passed ? `Passed with ${p.quizBest} of 5` : (outOfTries ? "Two tries used today. Come back tomorrow." : "5 questions. 4 right is a pass."), pts:"up to 25", done:p.passed, can:p.practice && !p.passed && !outOfTries, go:()=>run(m,"quiz"), label:p.passed?"Passed":(p.quizBest>=0?"Try again":"Start")},
+    {name:"Explain it", sub:"Say it in your own words", pts:"20", done:p.teach, can:p.quizBest>=0 && !p.teach, go:()=>teach(m), label:p.teach?"Sent":"Start"}
   ];
   const next = steps.find(st => !st.done && st.can);
   show("mission",
     h("div",null,h("button",{class:"linkbtn",onclick:home,text:"← All chapters"})),
-    h("div",{class:"stack"}, h("h1",{text:m.title}), missionDone(p) ? h("p",{class:"lead",text:"Chapter complete. Good work."}) : h("p",{class:"lead",text:m.blurb}), bar(stepsDone(p)/4, m.color)),
-    h("div",{class:"card"}, steps.map(st => h("div",{class:"step"}, h("div",null,h("b",{text:st.name}),h("small",{text:st.sub})),
-      st.done && !st.can ? h("span",{class:"pill good",text:st.label}) : h("button",{class:"btn"+(next===st?" primary":""), disabled:!st.can, onclick:st.go, text:st.can?st.label:(st.done?st.label:"Locked")}))))
-  );
+    h("div",{class:"row",style:"gap:16px;flex-wrap:nowrap"}, iconTile(m,true), h("div",{class:"stack",style:"gap:4px"}, h("h1",{text:m.title}), h("p",{class:"lead",text: missionDone(p) ? "Chapter complete. Good work." : m.blurb}))),
+    h("div",{class:"card path"}, steps.map((st,i) => h("div",{class:"node"+(st.done?" done":"")+(next===st?" current":"")},
+      h("span",{class:"num",text: st.done ? "✓" : String(i+1)}),
+      h("div",{class:"stack",style:"gap:2px;flex:1;min-width:0"}, h("b",{text:st.name}), h("small",{text:st.sub}), h("small",{class:"note",text:st.pts+" points"})),
+      st.done && !st.can ? h("span",{class:"pill good",text:st.label}) : h("button",{class:"btn"+(next===st?" primary":""), disabled:!st.can, onclick:st.go, text:st.can?st.label:"Locked"})))));
 }
 function progressBar(i,n){ return h("div",{class:"progress"}, Array.from({length:n},(_,k)=>h("i",{class:k<=i?"on":""}))); }
-function earned(pts){ return h("span",{class:"earned",text:`+${pts} points`}); }
-function breakBtn(after){ return h("button",{class:"btn",text:"Take a 2-minute break",onclick:()=>breakView(after)}); }
 function breakView(after){
   let left = 120; const num = h("div",{class:"bignum",text:"2:00"});
   const idea = pick(["Stand up and stretch your arms.","Get a drink of water.","Do 10 jumping jacks.","Look out a window and name 5 things you see.","Shake out your hands and roll your shoulders."]);
   const t = setInterval(() => { left--; num.textContent = Math.floor(left/60) + ":" + String(left%60).padStart(2,"0"); if (left <= 0){ clearInterval(t); num.textContent = "Ready"; } }, 1000);
-  show("break", h("div",{class:"card stack center"}, h("h2",{text:"Break time"}), num, h("p",{class:"lead",text:idea}),
+  show("break", h("div",{class:"card stack center"}, h("h1",{text:"Break time"}), num, h("p",{class:"lead",text:idea}),
     h("div",null,h("button",{class:"btn primary",text:"I'm ready",onclick:()=>{ clearInterval(t); after(); }}))));
 }
 function learn(m, i, st){
@@ -209,34 +247,34 @@ function learn(m, i, st){
   const nextBtn = h("button",{class:"btn primary",text:last?"Done reading":"Next",disabled: !!c.check && !st.done.has(i)});
   nextBtn.addEventListener("click", () => { if (!last) return learn(m, i+1, st);
     const secs = clockStop(); prog(m.key).learn = true; const pts = logEntry({t:m.key,k:"L",s:Math.floor(clock.start/1000),m:secs,a:st.a,c:st.c});
-    show("done", h("div",{class:"card stack center"}, h("h2",{text:"Lesson done"}), earned(pts), h("p",{class:"lead",text:"Next is practice: 6 questions with hints."}),
-      h("div",{class:"row center"}, h("button",{class:"btn primary",text:"Start practice",onclick:()=>run(m,"practice")}), breakBtn(()=>mission(m)), h("button",{class:"btn",text:"Back to chapter",onclick:()=>mission(m)})))); });
+    doneScreen("Lesson done", pts, "Next is practice: 6 questions with hints.", [h("button",{class:"btn primary",text:"Start practice",onclick:()=>run(m,"practice")}), breakBtn(()=>mission(m)), h("button",{class:"btn",text:"Back to chapter",onclick:()=>mission(m)})]); });
   let checkEl = null;
   if (c.check){ const fb = h("p",{class:"note",text: st.done.has(i) ? "Answered." : ""});
     const opts = h("div",{class:"opts"}, c.check.options.map(o => h("button",{class:"opt",text:o,disabled:st.done.has(i),onclick:ev=>{ if (st.done.has(i)) return; st.done.add(i); st.a++; const ok = o === c.check.answer; if (ok) st.c++;
       [...opts.children].forEach(b => { b.disabled = true; if (b.textContent === c.check.answer) b.classList.add("right"); }); if (!ok) ev.currentTarget.classList.add("wrong");
       fb.textContent = ok ? "Yes. Tap Next." : "Not quite. The green one is right. Tap Next."; nextBtn.disabled = false; }})));
-    checkEl = h("div",{class:"card stack"}, h("div",{class:"row",style:"justify-content:space-between"}, h("b",{text:"Quick check"}), listenBtn(()=>c.check.q + ". Choices: " + c.check.options.join(". "))), h("div",{class:"q small",text:c.check.q}), opts, fb); }
-  show("learn", progressBar(i, m.learn.length),
-    h("div",{class:"card stack"}, h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{text:c.h}), listenBtn(()=>text)), c.p.map(t=>h("p",{style:"margin:0",text:t})), drawViz(c.viz), h("div",{class:"example",style:"white-space:pre-line",text:c.ex})),
-    checkEl, h("div",{class:"row"}, i>0 ? h("button",{class:"btn",onclick:()=>learn(m,i-1,st),text:"Back"}) : null, nextBtn));
+    checkEl = h("div",{class:"card stack check"}, h("div",{class:"row between"}, h("span",{class:"eyebrow",text:"Quick check"}), listenBtn(()=>c.check.q + ". Choices: " + c.check.options.join(". "))), h("div",{class:"q small",text:c.check.q}), opts, fb); }
+  show("learn", h("div",{class:"row between"}, h("button",{class:"linkbtn",onclick:()=>{ clock.on=false; mission(m); },text:"← Leave lesson"}), h("span",{class:"note",text:`Card ${i+1} of ${m.learn.length}`})), progressBar(i, m.learn.length),
+    h("div",{class:"card stack"}, h("div",{class:"row between",style:"flex-wrap:nowrap;align-items:flex-start"}, h("h1",{text:c.h}), listenBtn(()=>text)), c.p.map(t=>h("p",{class:"big",text:t})), drawViz(c.viz), h("div",{class:"example",style:"white-space:pre-line",text:c.ex})),
+    checkEl, h("div",{class:"actionbar"}, i>0 ? h("button",{class:"btn",onclick:()=>learn(m,i-1,st),text:"Back"}) : h("span"), nextBtn));
   autoSpeak(text);
 }
-function run(m, mode){
-  const n = mode === "practice" ? 6 : 5, qs = buildQuestions(m, n), st = {a:0,c:0,r:0};
-  clockStart(); let i = 0;
+/* one question engine for practice, checks, warm-ups and test reviews */
+function engine(label, qs, hints, onEnd, onLeave){
+  const n = qs.length, st = {a:0,c:0,r:0}; clockStart(); let i = 0;
   const ask = () => {
     const q = qs[i], t0 = Date.now(); let answered = false;
-    const fb = h("div"), nextRow = h("div",{class:"row"}), hintBox = h("p",{class:"lead"});
+    const fb = h("div"), nextSlot = h("div"), hintBox = h("p",{class:"lead"});
     const finish = (ok, shown, extra) => { if (answered) return; answered = true;
       st.a++; if (ok) st.c++; if (Date.now()-t0 < 3000) st.r++;
+      if (q.gen){ if (!ok) S.missed[q.gen] = (S.missed[q.gen]||0)+1; else if (S.missed[q.gen]) S.missed[q.gen]--; save(); }
       fb.replaceChildren(h("div",{class:"fb "+(ok?"good":"bad")}, h("b",{text: ok ? pick(["Correct.","Yes, that's it.","Right.","Nice work."]) : `Not this time. The answer is ${shown}.`}), q.explain, extra||null));
-      nextRow.replaceChildren(h("button",{class:"btn primary",text: i===n-1?"Finish":"Next question", onclick:()=>{ i++; i<n ? ask() : end(); }}));
-      nextRow.firstChild.focus(); autoSpeak((ok ? "Correct. " : `Not this time. The answer is ${shown}. `) + q.explain); };
-    const numBox = (label, onValue) => { const inp = h("input",{type:"text",inputmode:"decimal",class:"num",id:"numAnswer",autocomplete:"off","aria-label":"Your answer"});
+      const nb = h("button",{class:"btn primary",text: i===n-1?"Finish":"Next question", onclick:()=>{ i++; i<n ? ask() : onEnd(st, clockStop()); }});
+      nextSlot.replaceChildren(nb); nb.focus(); autoSpeak((ok ? "Correct. " : `Not this time. The answer is ${shown}. `) + q.explain); };
+    const numBox = (lab, onValue) => { const inp = h("input",{type:"text",inputmode:"decimal",class:"num",id:"numAnswer",autocomplete:"off","aria-label":"Your answer"});
       const go = () => { const v = parseFloat(inp.value.replace(",",".")); if (isNaN(v)){ inp.focus(); return; } inp.disabled = true; btn.disabled = true; onValue(v); };
       const btn = h("button",{class:"btn",text:"Check",onclick:go}); inp.addEventListener("keydown",e=>{ if (e.key==="Enter") go(); });
-      return h("div",{class:"numrow"}, h("label",{for:"numAnswer",class:"q",text:label}), inp, btn); };
+      return h("div",{class:"numrow"}, h("label",{for:"numAnswer",class:"q",text:lab}), inp, btn); };
     let body, readText = q.q;
     if (q.type === "mc"){ readText += ". Choices: " + q.options.join(". ");
       body = h("div",{class:"opts"}, q.options.map(o => h("button",{class:"opt",text:o,onclick:ev=>{ if (answered) return; const ok = o===q.answer;
@@ -251,32 +289,41 @@ function run(m, mode){
       const check = h("button",{class:"btn",text:"Check",disabled:true,onclick:()=>{ check.disabled = true; segs.forEach(b=>b.disabled=true);
         finish(pk.v===q.v && pk.closed===wantClosed && pk.right===wantRight, `x ${q.sym} ${q.v}`, numberLine(q.v,q.sym)); }});
       const draw = () => { holder.replaceChildren(lineBuilder(q.lo, pk, nn => { if (answered) return; pk.v = nn; draw(); })); check.disabled = answered || pk.v==null || pk.closed==null || pk.right==null; };
-      const seg = (label, key, val) => { const b = h("button",{class:"opt seg",type:"button",text:label,onclick:()=>{ pk[key] = val; segs.filter(z=>z.dataset.key===key).forEach(z=>z.classList.toggle("sel", z===b)); draw(); }}); b.dataset.key = key; return b; };
+      const seg = (lab, key, val) => { const b = h("button",{class:"opt seg",type:"button",text:lab,onclick:()=>{ pk[key] = val; segs.filter(z=>z.dataset.key===key).forEach(z=>z.classList.toggle("sel", z===b)); draw(); }}); b.dataset.key = key; return b; };
       const segs = [seg("Open circle","closed",false), seg("Closed circle","closed",true), seg("← Arrow left","right",false), seg("Arrow right →","right",true)];
       draw(); body = h("div",{class:"stack"}, h("b",{text:"1. Tap the number on the line."}), holder, h("b",{text:"2. Choose the circle."}), h("div",{class:"opts two"}, segs[0], segs[1]), h("b",{text:"3. Choose the arrow."}), h("div",{class:"opts two"}, segs[2], segs[3]), h("div",null,check));
     } else { body = numBox(q.label||"x =", v => finish(Math.abs(v-q.answer)<1e-9, q.answer)); }
-    show("run", h("div",{class:"row",style:"justify-content:space-between"}, h("span",{class:"pill now",text: mode==="practice"?"Practice":"Check"}), h("span",{class:"lead",text:`Question ${i+1} of ${n}`})),
+    show("run", h("div",{class:"row between"}, h("button",{class:"linkbtn",onclick:()=>{ clock.on=false; onLeave(); },text:"← Leave"}), h("span",{class:"pill now",text:label}), h("span",{class:"note",text:`Question ${i+1} of ${n}`})),
       progressBar(i,n),
-      h("div",{class:"card stack"}, h("div",{class:"row",style:"justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"}, h("div",{class:"q",text:q.q}), listenBtn(()=>readText)), drawViz(q.viz), body,
-        mode==="practice" && q.hint ? h("div",null,h("button",{class:"linkbtn",text:"Need a hint?",onclick:()=>{ hintBox.textContent = q.hint; autoSpeak(q.hint); }}),hintBox) : null, fb, nextRow));
+      h("div",{class:"card stack"}, h("div",{class:"row between",style:"align-items:flex-start;flex-wrap:nowrap"}, h("div",{class:"q",text:q.q}), listenBtn(()=>readText)), drawViz(q.viz), body,
+        hints && q.hint ? h("div",null,h("button",{class:"linkbtn",text:"Need a hint?",onclick:()=>{ hintBox.textContent = q.hint; autoSpeak(q.hint); }}),hintBox) : null, fb),
+      h("div",{class:"actionbar"}, h("span"), nextSlot));
     autoSpeak(readText);
   };
-  const end = () => {
-    const secs = clockStop(), p = prog(m.key);
-    const e = {t:m.key,k:mode==="practice"?"P":"Q",s:Math.floor(clock.start/1000),m:secs,a:st.a,c:st.c,r:st.r};
-    if (mode === "practice"){ p.practice = true; const pts = logEntry(e);
-      return show("done", h("div",{class:"card stack center"}, h("h2",{text:`Practice done: ${st.c} of ${st.a}`}), earned(pts), h("p",{class:"lead",text:"Next is the 5-question check. You need 4 right."}),
-        h("div",{class:"row center"}, h("button",{class:"btn primary",text:"Go to the check",onclick:()=>run(m,"quiz")}), breakBtn(()=>mission(m)), h("button",{class:"btn",text:"Back to chapter",onclick:()=>mission(m)}))));
-    }
-    const d = dayKey(Date.now()); p.tries[d] = (p.tries[d]||0)+1; p.quizBest = Math.max(p.quizBest, st.c); if (st.c >= 4) p.passed = true; const pts = logEntry(e);
-    if (p.passed) return show("done", h("div",{class:"card stack center"}, h("h2",{text:`Passed: ${st.c} of 5`}), earned(pts), h("p",{class:"lead",text:"4 of 5 is all you need. This check is finished and you do not need to redo it."}),
-      h("div",{class:"row center"}, h("button",{class:"btn primary",text:"Last step: explain it",onclick:()=>teach(m)}), breakBtn(()=>mission(m)))));
-    const left = 2 - p.tries[d];
-    show("done", h("div",{class:"card stack center"}, h("h2",{text:`You got ${st.c} of 5`}), earned(pts),
-      h("p",{class:"lead",text: left>0 ? "Look at the lesson again, then try one more time." : "That is two tries today. Stop here. You get fresh tries tomorrow."}),
-      h("div",{class:"row center"}, left>0 ? h("button",{class:"btn primary",text:"Read the lesson",onclick:()=>learn(m,0)}) : null, h("button",{class:"btn",text:"Back to chapter",onclick:()=>mission(m)}))));
-  };
   ask();
+}
+function run(m, mode){
+  const start = () => Math.floor(clock.start/1000), back = () => mission(m);
+  if (mode === "practice") return engine("Practice", buildQuestions(m,6), true, (st,secs) => { prog(m.key).practice = true; const pts = logEntry({t:m.key,k:"P",s:start(),m:secs,a:st.a,c:st.c,r:st.r});
+    doneScreen(`Practice done: ${st.c} of ${st.a}`, pts, "Next is the 5-question check. You need 4 right.", [h("button",{class:"btn primary",text:"Go to the check",onclick:()=>run(m,"quiz")}), breakBtn(back), h("button",{class:"btn",text:"Back to chapter",onclick:back})]); }, back);
+  engine("Check", buildQuestions(m,5), false, (st,secs) => { const p = prog(m.key), d = todayKey(); p.tries[d] = (p.tries[d]||0)+1; p.quizBest = Math.max(p.quizBest, st.c); if (st.c >= 4) p.passed = true;
+    const pts = logEntry({t:m.key,k:"Q",s:start(),m:secs,a:st.a,c:st.c,r:st.r});
+    if (p.passed) return doneScreen(`Passed: ${st.c} of 5`, pts, "4 of 5 is all you need. This check is finished and you do not need to redo it.", [h("button",{class:"btn primary",text:"Last step: explain it",onclick:()=>teach(m)}), breakBtn(back)]);
+    const left = 2 - p.tries[d];
+    doneScreen(`You got ${st.c} of 5`, pts, left>0 ? "Look at the lesson again, then try one more time." : "That is two tries today. Stop here. You get fresh tries tomorrow.", [left>0 ? h("button",{class:"btn primary",text:"Read the lesson",onclick:()=>learn(m,0)}) : null, h("button",{class:"btn",text:"Back to chapter",onclick:back})]); }, back);
+}
+function warmup(pool){
+  const gens = uniq(pool.flatMap(m => m.gens)), missed = gens.filter(g => S.missed[g] > 0).sort((a,b)=>S.missed[b]-S.missed[a]).slice(0,3);
+  const rest = shuffle(gens.filter(g => !missed.includes(g))), order = shuffle([...missed, ...rest].slice(0,5)); while (order.length < 5) order.push(pick(gens));
+  engine("Warm-up", order.map(makeQ), true, (st,secs) => { S.warm = todayKey(); const pts = logEntry({t:"warmup",k:"W",s:Math.floor(clock.start/1000),m:secs,a:st.a,c:st.c,r:st.r});
+    doneScreen(`Warm-up done: ${st.c} of ${st.a}`, pts, "Questions you miss come back in tomorrow's warm-up, so they get easier.", [h("button",{class:"btn primary",text:"All chapters",onclick:home})]); }, home);
+}
+const testKey = t => "test-" + String(t.id).replace(/[^a-z0-9]/gi,"").slice(0,8);
+function review(t){
+  const gens = uniq((t.topics||[]).map(missionByKey).filter(Boolean).flatMap(m => m.gens)); if (!gens.length) return home();
+  const order = []; const sh = shuffle(gens); for (let i=0;i<8;i++) order.push(sh[i % sh.length]);
+  engine("Test review", shuffle(order).map(makeQ), true, (st,secs) => { const pts = logEntry({t:testKey(t),k:"R",s:Math.floor(clock.start/1000),m:secs,a:st.a,c:st.c,r:st.r});
+    doneScreen(`Review done: ${st.c} of ${st.a}`, pts, st.c >= 6 ? "You are in good shape for this test." : "Open the chapters with the questions you missed and read the lesson again.", [h("button",{class:"btn primary",text:"All chapters",onclick:home}), breakBtn(home)]); }, home);
 }
 function teach(m){
   clockStart();
@@ -287,19 +334,23 @@ function teach(m){
   ta.addEventListener("input",()=>{ const w = words(); count.textContent = w<12 ? `${w} words. Write at least 12.` : `${w} words. That is enough.`; btn.disabled = w<12; });
   btn.addEventListener("click",()=>{ const secs = clockStop(); prog(m.key).teach = true;
     const pts = logEntry({t:m.key,k:"T",s:Math.floor(clock.start/1000),m:secs,x:ta.value.trim().slice(0,500)});
-    show("done", h("div",{class:"card stack center"}, h("h2",{text: missionDone(prog(m.key)) ? "Chapter complete" : "Explanation sent"}), earned(pts), h("p",{class:"lead",text:"Good work. This is a good moment for a break."}),
-      h("div",{class:"row center"}, breakBtn(home), h("button",{class:"btn primary",text:"All chapters",onclick:home})))); });
-  show("teach", h("div",null,h("button",{class:"linkbtn",onclick:()=>mission(m),text:"← Back"})),
-    h("div",{class:"card stack"}, h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{text:"Explain it in your own words"}), listenBtn(()=>m.teach)), h("label",{for:"teachText",class:"q small",text:m.teach}),
-      h("p",{class:"lead",text:"There is no perfect answer. Write it the way you would tell a friend."}), ta, count, h("div",null,btn)));
+    doneScreen(missionDone(prog(m.key)) ? "Chapter complete" : "Explanation sent", pts, "Good work. This is a good moment for a break.", [breakBtn(home), h("button",{class:"btn primary",text:"All chapters",onclick:home})]); });
+  show("teach", h("div",null,h("button",{class:"linkbtn",onclick:()=>{ clock.on=false; mission(m); },text:"← Back"})),
+    h("div",{class:"card stack"}, h("div",{class:"row between",style:"flex-wrap:nowrap;align-items:flex-start"}, h("h1",{text:"Explain it in your own words"}), listenBtn(()=>m.teach)), h("label",{for:"teachText",class:"q small",text:m.teach}),
+      h("p",{class:"lead",text:"There is no perfect answer. Write it the way you would tell a friend."}), ta, count), h("div",{class:"actionbar"}, h("span"), btn));
   autoSpeak(m.teach);
+}
+function lookView(){
+  show("look", h("div",null,h("button",{class:"linkbtn",onclick:home,text:"← All chapters"})), h("h1",{text:"Pick your look"}),
+    h("div",{class:"grid"}, LOOKS.map(([k,name,c1,c2]) => { const b = h("button",{class:"chapter-card"+(S.look===k?" picked":""),onclick:()=>{ S.look = k; save(); applyLook(); lookView(); }},
+      (() => { const sw = h("span",{class:"icon","aria-hidden":"true"}); sw.style.background = `linear-gradient(135deg, ${c1} 55%, ${c2} 55%)`; return sw; })(),
+      h("div",{class:"stack",style:"gap:4px"}, h("h3",{text:name}), h("span",{class:"note",text:S.look===k?"This is your look":"Tap to use"}))); return b; })));
 }
 
 /* ===== saving to the family database ===== */
 const sb = (window.supabase && window.CONFIG) ? window.supabase.createClient(CONFIG.url, CONFIG.key, {auth:{persistSession:false, autoRefreshToken:false}}) : null;
 let DEVICE = null; try { DEVICE = localStorage.getItem("mm_device"); } catch(e){}
 let PENDING = []; try { PENDING = JSON.parse(localStorage.getItem("mm_pending") || "[]"); } catch(e){}
-let ASSIGN = {}; try { ASSIGN = JSON.parse(localStorage.getItem("mm_assign") || "{}"); } catch(e){}
 let flushing = false;
 function savePending(){ try { localStorage.setItem("mm_pending", JSON.stringify(PENDING)); } catch(e){} }
 function syncText(){ return PENDING.length ? `${PENDING.length} ${PENDING.length===1?"step is":"steps are"} waiting to save. Check the Wi-Fi.` : "All your work is saved."; }
@@ -310,25 +361,32 @@ function queueSync(e){
 }
 async function flush(){
   if (flushing || !sb || !DEVICE || !PENDING.length) return;
-  flushing = true; let badCode = false;
+  flushing = true; let badCode = false; const snap = PENDING.slice(), keep = []; let idx = 0;
   try {
-    while (PENDING.length){
-      const {error} = await sb.from("activity").insert(Object.assign({}, PENDING[0], {device:DEVICE}));
-      if (error && error.code !== "23505"){ if (error.code === "42501") badCode = true; break; }
-      PENDING.shift(); savePending();
+    for (; idx < snap.length; idx++){
+      const {error} = await sb.from("activity").insert(Object.assign({}, snap[idx], {device:DEVICE}));
+      if (!error || error.code === "23505") continue;                  /* saved, or already saved */
+      keep.push(snap[idx]);
+      if (error.code === "42501"){ badCode = true; idx++; break; }     /* setup code no longer valid */
+      if (!error.code){ idx++; break; }                                /* network problem: stop and retry later */
     }
-  } catch(e){}
+  } catch(e){ keep.push(...snap.slice(idx, idx+1)); idx++; }
+  PENDING = keep.concat(snap.slice(idx), PENDING.slice(snap.length)); savePending();
   flushing = false; syncNote();
   if (badCode){ DEVICE = null; try { localStorage.removeItem("mm_device"); } catch(e){} if (!clock.on) setup("The setup code stopped working. Ask a parent to enter it again."); }
 }
-async function loadAssign(){
-  if (!sb) return;
-  try { const {data, error} = await sb.from("assignments").select("topic,assigned,due"); if (error || !data) return;
-    ASSIGN = {}; data.forEach(r => { ASSIGN[r.topic] = r; }); try { localStorage.setItem("mm_assign", JSON.stringify(ASSIGN)); } catch(e){}
-    if (VIEW === "home") home(); } catch(e){}
+async function loadCloud(){
+  if (!sb) return; let changed = false;
+  const get = async (table, cols, apply) => { try { const {data, error} = await sb.from(table).select(cols); if (!error && data){ apply(data); changed = true; } } catch(e){} };
+  await Promise.all([
+    get("assignments","topic,assigned,due", d => { CLOUD.assign = {}; d.forEach(r => { CLOUD.assign[r.topic] = r; }); }),
+    get("settings","key,value", d => { CLOUD.settings = {}; d.forEach(r => { CLOUD.settings[r.key] = r.value || {}; }); }),
+    get("tests","id,title,test_date,topics", d => { CLOUD.tests = d; })
+  ]);
+  if (changed){ try { localStorage.setItem("mm_cloud", JSON.stringify(CLOUD)); } catch(e){} if (VIEW === "home") home(); }
 }
 window.addEventListener("online", flush);
-document.addEventListener("visibilitychange", () => { if (!document.hidden){ flush(); if (VIEW === "home") loadAssign(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ flush(); if (VIEW === "home") loadCloud(); } });
 
 function setup(note){
   const inp = h("input",{type:"text",id:"setupCode",autocomplete:"off",autocapitalize:"characters",placeholder:"MM-XXXX-XXXX"});
@@ -340,15 +398,18 @@ function setup(note){
     btn.disabled = true; msg.textContent = "Checking...";
     try { const {data, error} = await sb.rpc("valid_device", {c:code});
       if (error) msg.textContent = "Could not check the code. Check the internet and try again.";
-      else if (data === true){ DEVICE = code; try { localStorage.setItem("mm_device", code); } catch(e){} home(); flush(); loadAssign(); return; }
+      else if (data === true){ DEVICE = code; try { localStorage.setItem("mm_device", code); } catch(e){} home(); flush(); loadCloud(); return; }
       else msg.textContent = "That code is not right. Check it and try again.";
     } catch(e){ msg.textContent = "Could not check the code. Check the internet and try again."; }
     btn.disabled = false; };
   btn.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
-  show("setup", h("div",{class:"card stack"}, h("h2",{text:"One-time setup"}), h("p",{class:"lead",text:"A parent enters the setup code once. After that this device opens straight to the chapters."}),
+  show("setup", h("div",{class:"card stack"}, h("h1",{text:"One-time setup"}), h("p",{class:"lead",text:"A parent enters the setup code once. After that this device opens straight to the chapters."}),
     h("label",{class:"fld",for:"setupCode"},"Setup code",inp), h("div",null,btn), msg));
 }
 
 /* ===== start ===== */
-(() => { const rt = $("#readToggle"); if (rt) rt.addEventListener("click", () => { S.readAloud = !S.readAloud; save(); headerInfo(); if (S.readAloud) speak("Read to me is on."); else stopSpeak(); }); })();
-if (DEVICE) { home(); flush(); loadAssign(); } else setup();
+applyLook();
+(() => { const rt = $("#readToggle"); if (rt) rt.addEventListener("click", () => { S.readAloud = !S.readAloud; save(); headerInfo(); if (S.readAloud) speak("Read to me is on."); else stopSpeak(); });
+  const lk = $("#lookBtn"); if (lk) lk.addEventListener("click", () => { if (DEVICE && !clock.on) lookView(); });
+  const hm = $("#homeLink"); if (hm) hm.addEventListener("click", () => { if (DEVICE && !clock.on) home(); }); })();
+if (DEVICE) { home(); flush(); loadCloud(); } else setup();

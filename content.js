@@ -4,7 +4,7 @@ window.CONTENT = {
   week: "6th grade",
   parentName: "Dad",
   missions: [
-    { key:"eq1", subject:"Math", color:"#0F6E7A", title:"One-step equations", blurb:"Find the mystery number x.",
+    { key:"eq1", subject:"Math", icon:"=", color:"#0F6E7A", title:"One-step equations", blurb:"Find the mystery number x.",
       learn:[
         {h:"An equation is a balance", p:["An equation says two sides are equal. The equals sign is the middle of a scale.","x is a mystery number. Your job is to find the number that keeps the scale balanced."], ex:"x + 7 = 19 means: some number plus 7 makes 19.",
          check:{q:"In x + 7 = 19, what is x?", options:["A mystery number","The answer 19","A plus sign"], answer:"A mystery number"}},
@@ -16,7 +16,7 @@ window.CONTENT = {
       gens:["eqSteps","eqSolve","eqWrite","eqCheck"],
       teach:"Your friend missed class. Explain how to solve x + 9 = 15, and how you know your answer is right." },
 
-    { key:"ineq1", subject:"Math", color:"#7A4FBF", title:"One-step inequalities", blurb:"Find all the numbers that work.",
+    { key:"ineq1", subject:"Math", icon:"<", color:"#7A4FBF", title:"One-step inequalities", blurb:"Find all the numbers that work.",
       learn:[
         {h:"More than one answer", p:["An equation has one answer. An inequality has many.","< means less than. > means greater than. The small end always points at the smaller side.","≤ and ≥ have a line under them. That line means the number itself also counts."], ex:"x > 5 means any number bigger than 5: 6, 7, 5.5, 100...",
          check:{q:"Does 5 make x > 5 true?", options:["No, 5 is not bigger than 5","Yes"], answer:"No, 5 is not bigger than 5"}},
@@ -28,7 +28,7 @@ window.CONTENT = {
       gens:["inBuild","inSolve","inMember","inLine","inWords"],
       teach:"Explain the difference between x > 5 and x ≥ 5. How would each one look on a number line?" },
 
-    { key:"lin1", subject:"Math", color:"#C2571A", title:"Tables, rules and graphs", blurb:"Find the rule that links x and y.",
+    { key:"lin1", subject:"Math", icon:"xy", color:"#C2571A", title:"Tables, rules and graphs", blurb:"Find the rule that links x and y.",
       learn:[
         {h:"Two numbers that travel together", p:["In many situations one number depends on another.","The one you choose or change is the independent variable (x). The one that responds is the dependent variable (y)."], ex:"The cost depends on how many tickets you buy.\nTickets = independent. Cost = dependent.",
          check:{q:"Your score depends on how many questions you get right. Which one is dependent?", options:["Your score","The questions you get right"], answer:"Your score"}},
@@ -40,7 +40,7 @@ window.CONTENT = {
       gens:["linRule","linEval","linMissing","linDep"],
       teach:"Explain how you find the rule from a table of x and y values. Use an example." },
 
-    { key:"am1", subject:"Math", color:"#1E8E5A", title:"Adding vs multiplying rules", blurb:"Tell y = x + a apart from y = ax.",
+    { key:"am1", subject:"Math", icon:"+\u00D7", color:"#1E8E5A", title:"Adding vs multiplying rules", blurb:"Tell y = x + a apart from y = ax.",
       learn:[
         {h:"Two kinds of rules", p:["Additive: you add the same number to x every time. It looks like y = x + a.","Multiplicative: you multiply x by the same number every time. It looks like y = ax."], ex:"y = x + 4 is additive.\ny = 4x is multiplicative.",
          check:{q:"y = 6x is...", options:["Multiplicative","Additive"], answer:"Multiplicative"}},

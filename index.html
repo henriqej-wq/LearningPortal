@@ -9,20 +9,20 @@
 <meta name="apple-mobile-web-app-title" content="Learning OH">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><b>Learning Portal OH</b></div>
-  <div class="tools"><span class="chip" id="pointsChip">Level 1</span><button class="toggle" id="readToggle" type="button" aria-pressed="false" hidden>Read to me: Off</button></div>
+  <button class="brand" id="homeLink" type="button" aria-label="Learning Portal OH, home"><span class="mark" aria-hidden="true">✦</span><b>Learning Portal OH</b></button>
+  <div class="tools"><span class="chip hideable" id="pointsChip">Level 1</span><button class="toggle hideable" id="lookBtn" type="button">My look</button><button class="toggle" id="readToggle" type="button" aria-pressed="false" hidden>Read to me: Off</button></div>
 </header>
 <main id="app">
   <div class="card"><h2>Loading your chapters</h2><p class="lead">One moment.</p></div>
 </main>
 <script src="vendor/supabase.js"></script>
-<script src="config.js?v=2"></script>
-<script src="content.js?v=2"></script>
-<script src="common.js?v=2"></script>
-<script src="student.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="content.js?v=3"></script>
+<script src="common.js?v=3"></script>
+<script src="student.js?v=3"></script>
 </body>
 </html>
