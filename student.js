@@ -33,7 +33,7 @@ function miniGraph(){
   svg.append(s("text",{x:X(5)-6,y:Y(7)+22,"font-size":13},"y = x + 2"));
   return svg;
 }
-function gridTable(v){ const t = h("table",{class:"xy facts"}); t.append(h("tr",null,v.head.map(x=>h("th",{text:String(x)})))); v.rows.forEach(r => t.append(h("tr",null,r.map((x,i)=>h(i===0?"th":"td",{text:String(x)}))))); return h("div",{class:"tblwrap"},t); }
+function gridTable(v){ const t = h("table",{class:"xy facts"}); t.append(h("tr",null,v.head.map(x=>h("th",{text:String(x)})))); v.rows.forEach(r => t.append(h("tr",null,r.map((x,i)=>h(i===0&&!v.plain?"th":"td",{text:String(x)}))))); return h("div",{class:"tblwrap"},t); }
 function geoGrid(v){ /* latitude and longitude grid with one dot */
   const W=380, H=250, L=58, T=14, R=W-34, B=H-40, lats=[60,30,0,-30,-60], lons=[-90,-60,-30,0,30,60,90];
   const X = lon => L + (lon+90)/180*(R-L), Y = lat => T + (60-lat)/120*(B-T), lab = (n,pos,neg) => n===0 ? "0\u00B0" : Math.abs(n)+"\u00B0"+(n>0?pos:neg);
@@ -43,7 +43,20 @@ function geoGrid(v){ /* latitude and longitude grid with one dot */
   svg.append(s("text",{x:(L+R)/2,y:H-4,"text-anchor":"middle","font-size":12},"Yellow lines: equator and prime meridian"));
   if (v.lat != null) svg.append(s("circle",{cx:X(v.lon),cy:Y(v.lat),r:9,fill:"var(--bad)",stroke:"var(--ink)","stroke-width":2}));
   return svg; }
-function drawViz(v){ if(!v) return null; if(v.type==="line") return numberLine(v.v,v.sym); if(v.type==="table") return xyTable(v.rows); if(v.type==="graph") return miniGraph(); if(v.type==="grid") return gridTable(v); if(v.type==="geo") return geoGrid(v); return null; }
+function shapeViz(v){ /* labeled shapes for area and volume */
+  const W=390, H=180, svg = s("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",style:"max-width:500px",role:"img","aria-label":"A "+v.kind+" with its measurements"});
+  const fill = "color-mix(in srgb, var(--brand) 30%, transparent)", st = {fill, stroke:"var(--ink)","stroke-width":3,"stroke-linejoin":"round"};
+  const txt = (x,y,t,anchor) => svg.append(s("text",{x,y,"text-anchor":anchor||"middle","font-size":16,"font-weight":700},t));
+  const dash = (x1,y1,x2,y2) => svg.append(s("line",{x1,y1,x2,y2,stroke:"var(--accent)","stroke-width":3,"stroke-dasharray":"6 5"}));
+  const u = v.u || "";
+  if (v.kind === "rectangle"){ svg.append(s("rect",Object.assign({x:60,y:30,width:210,height:105},st))); txt(165,160,`b = ${v.b} ${u}`); txt(52,88,`h = ${v.h} ${u}`,"end"); }
+  else if (v.kind === "parallelogram"){ svg.append(s("polygon",Object.assign({points:"110,30 310,30 250,135 50,135"},st))); dash(110,30,110,135); txt(150,160,`b = ${v.b} ${u}`); txt(118,88,`h = ${v.h} ${u}`,"start"); }
+  else if (v.kind === "triangle"){ svg.append(s("polygon",Object.assign({points:"40,140 290,140 130,28"},st))); dash(130,28,130,140); txt(165,164,`b = ${v.b} ${u}`); txt(138,95,`h = ${v.h} ${u}`,"start"); }
+  else if (v.kind === "trapezoid"){ svg.append(s("polygon",Object.assign({points:"110,34 230,34 300,138 40,138"},st))); dash(110,34,110,138); txt(170,24,`b1 = ${v.b} ${u}`); txt(170,162,`b2 = ${v.b2} ${u}`); txt(118,92,`h = ${v.h} ${u}`,"start"); }
+  else if (v.kind === "prism"){ svg.append(s("polygon",Object.assign({points:"100,40 250,40 290,20 140,20"},st))); svg.append(s("polygon",Object.assign({points:"250,40 290,20 290,110 250,130"},st))); svg.append(s("rect",Object.assign({x:100,y:40,width:150,height:90},st)));
+    txt(175,152,`l = ${v.l} ${u}`); txt(296,128,`w = ${v.w} ${u}`,"start"); txt(92,90,`h = ${v.h} ${u}`,"end"); }
+  return svg; }
+function drawViz(v){ if(!v) return null; if(v.type==="shape") return shapeViz(v); if(v.type==="line") return numberLine(v.v,v.sym); if(v.type==="table") return xyTable(v.rows); if(v.type==="graph") return miniGraph(); if(v.type==="grid") return gridTable(v); if(v.type==="geo") return geoGrid(v); return null; }
 
 /* ===== question generators ===== */
 function mc(q, correct, wrongs, explain, hint, viz){ const options = shuffle(uniq([correct, ...wrongs])).slice(0,4); if(!options.includes(correct)) options[0]=correct; return {type:"mc", q, answer:correct, options:shuffle(options), explain, hint, viz}; }
@@ -149,6 +162,73 @@ GEN.devTable = function(){ const viz = {type:"grid", head:DEV.head, rows:DEV.row
   const col = rnd(0,2), label = ["literacy rate","life expectancy","GDP per capita"][col]; let a, b; do { a = pick(names); b = pick(names); } while (a === b || DEV.num[a][col] === DEV.num[b][col]);
   const hi = DEV.num[a][col] > DEV.num[b][col] ? a : b, lo = hi === a ? b : a, row = n => DEV.rows.find(x=>x[0]===n)[col+1];
   return mc(`Look at the table. Which country has the higher ${label}: ${a} or ${b}?`, hi, [lo], `${hi} has ${row(hi)} and ${lo} has ${row(lo)}.`, `Find the ${label} column and compare the two rows.`, viz); };
+
+/* STAAR grade 6 reference sheet: area, volume and unit conversions */
+const sq = u => "square " + ({cm:"centimeters", m:"meters", in:"inches", ft:"feet"})[u];
+const cu = u => "cubic " + ({cm:"centimeters", m:"meters", in:"inches", ft:"feet"})[u];
+const unit = () => pick(["cm","m","in","ft"]);
+GEN.areaRect = function(){ const kind = pick(["rectangle","parallelogram"]), b = rnd(3,15), hh = rnd(2,12), u = unit();
+  return {type:"num", q:`Find the area of the ${kind}. Use A = bh.`, label:"A =", answer:b*hh, explain:`A = b × h = ${b} × ${hh} = ${b*hh} ${sq(u)}.`, hint:"Multiply the base by the height.", viz:{type:"shape", kind, b, h:hh, u}}; };
+GEN.areaTri = function(){ let b, hh; do { b = rnd(3,16); hh = rnd(2,12); } while ((b*hh) % 2); const u = unit();
+  return {type:"num", q:"Find the area of the triangle. Use A = ½bh.", label:"A =", answer:b*hh/2, explain:`b × h = ${b} × ${hh} = ${b*hh}. Half of ${b*hh} is ${b*hh/2} ${sq(u)}.`, hint:"Multiply base by height, then take half.", viz:{type:"shape", kind:"triangle", b, h:hh, u}}; };
+GEN.areaTrap = function(){ let b1, b2, hh; do { b1 = rnd(3,9); b2 = b1 + rnd(2,8); hh = rnd(2,10); } while (((b1+b2)*hh) % 2); const u = unit();
+  return {type:"num", q:"Find the area of the trapezoid. Use A = ½(b1 + b2)h.", label:"A =", answer:(b1+b2)*hh/2, explain:`Add the bases: ${b1} + ${b2} = ${b1+b2}. Multiply by the height: ${b1+b2} × ${hh} = ${(b1+b2)*hh}. Take half: ${(b1+b2)*hh/2} ${sq(u)}.`, hint:"Add the two bases first. Then multiply by the height and take half.", viz:{type:"shape", kind:"trapezoid", b:b1, b2, h:hh, u}}; };
+GEN.areaPick = function(){ const F = {"triangle":"A = ½bh", "rectangle":"A = bh", "parallelogram":"A = bh", "trapezoid":"A = ½(b1 + b2)h"}, k = pick(Object.keys(F));
+  return mc(`Which formula on the reference sheet finds the area of a ${k}?`, F[k], ["A = ½bh","A = bh","A = ½(b1 + b2)h","V = Bh"].filter(x=>x!==F[k]), `The reference sheet gives ${F[k]} for a ${k}.`, "V is for volume, not area."); };
+GEN.areaWord = function(){ let b, hh; do { b = rnd(4,14); hh = rnd(3,10); } while ((b*hh) % 2); const tri = Math.random() < 0.5;
+  return tri ? {type:"num", q:`A sail is shaped like a triangle. Its base is ${b} feet and its height is ${hh} feet. What is its area in square feet?`, label:"A =", answer:b*hh/2, explain:`A = ½ × ${b} × ${hh} = ${b*hh/2} square feet.`, hint:"Triangle: half of base times height."}
+    : {type:"num", q:`A rug is a rectangle ${b} feet long and ${hh} feet wide. What is its area in square feet?`, label:"A =", answer:b*hh, explain:`A = ${b} × ${hh} = ${b*hh} square feet.`, hint:"Rectangle: base times height."}; };
+GEN.volLwh = function(){ const l = rnd(3,10), w = rnd(2,6), hh = rnd(2,8), u = unit();
+  return {type:"num", q:"Find the volume of the rectangular prism. Use V = Bh.", label:"V =", answer:l*w*hh, explain:`B is the area of the base: ${l} × ${w} = ${l*w}. Then V = B × h = ${l*w} × ${hh} = ${l*w*hh} ${cu(u)}.`, hint:"First find B, the area of the base: length times width.", viz:{type:"shape", kind:"prism", l, w, h:hh, u}}; };
+GEN.volBh = function(){ const B = rnd(6,40), hh = rnd(2,9), u = unit();
+  return {type:"num", q:`The base of a rectangular prism has an area of ${B} ${sq(u)}. The height is ${hh} ${u}. What is the volume?`, label:"V =", answer:B*hh, explain:`V = B × h = ${B} × ${hh} = ${B*hh} ${cu(u)}.`, hint:"Multiply the base area by the height."}; };
+GEN.volMissing = function(){ const B = rnd(6,30), hh = rnd(2,9), u = unit();
+  return {type:"num", q:`A rectangular prism has a volume of ${B*hh} ${cu(u)}. Its base has an area of ${B} ${sq(u)}. What is the height?`, label:"h =", answer:hh, explain:`V = B × h, so h = V ÷ B = ${B*hh} ÷ ${B} = ${hh} ${u}.`, hint:"Undo the multiplying: divide the volume by the base area."}; };
+GEN.volBase = function(){ return pick([
+  () => mc("In V = Bh, what does the capital B stand for?", "The area of the base", ["The length of the base","The height","The perimeter"], "Capital B is the area of the base: length times width for a rectangular prism.", "It is a capital letter because it is an area, not a length."),
+  () => { const l = rnd(3,9), w = rnd(2,6); return {type:"num", q:`The base of a rectangular prism is ${l} cm long and ${w} cm wide. What is B, the area of the base, in square cm?`, label:"B =", answer:l*w, explain:`B = ${l} × ${w} = ${l*w} square centimeters.`, hint:"Length times width."}; },
+  () => mc("Volume is measured in...", "Cubic units", ["Square units","Plain units"], "Volume fills space in three directions, so it uses cubic units.", "Area uses square units. Volume goes one step further.") ])(); };
+const CONV = [["mile","miles","yard","yards",1760],["yard","yards","foot","feet",3],["foot","feet","inch","inches",12],["kilometer","kilometers","meter","meters",1000],["meter","meters","centimeter","centimeters",100],["centimeter","centimeters","millimeter","millimeters",10],
+  ["gallon","gallons","quart","quarts",4],["quart","quarts","pint","pints",2],["pint","pints","cup","cups",2],["cup","cups","fluid ounce","fluid ounces",8],["liter","liters","milliliter","milliliters",1000],
+  ["ton","tons","pound","pounds",2000],["pound","pounds","ounce","ounces",16],["kilogram","kilograms","gram","grams",1000],["gram","grams","milligram","milligrams",1000]];
+const convN = f => f >= 1000 ? rnd(2,9) : rnd(2,12);
+GEN.convDown = function(){ const [b1,bp,s1,sp,f] = pick(CONV), n = convN(f);
+  return {type:"num", q:`How many ${sp} are in ${n} ${bp}?`, label:"=", answer:n*f, explain:`1 ${b1} = ${f.toLocaleString("en-US")} ${sp}. Going to a smaller unit, multiply: ${n} × ${f.toLocaleString("en-US")} = ${(n*f).toLocaleString("en-US")}.`, hint:`Find ${b1} on the reference sheet. Bigger unit to smaller unit means multiply.`}; };
+GEN.convUp = function(){ const [b1,bp,s1,sp,f] = pick(CONV), n = convN(f);
+  return {type:"num", q:`${(n*f).toLocaleString("en-US")} ${sp} is how many ${bp}?`, label:"=", answer:n, explain:`1 ${b1} = ${f.toLocaleString("en-US")} ${sp}. Going to a bigger unit, divide: ${(n*f).toLocaleString("en-US")} ÷ ${f.toLocaleString("en-US")} = ${n}.`, hint:`Find ${b1} on the reference sheet. Smaller unit to bigger unit means divide.`}; };
+GEN.convOp = function(){ const [b1,bp,s1,sp,f] = pick(CONV), down = Math.random() < 0.5, F = f.toLocaleString("en-US");
+  return mc(`To change ${down?bp:sp} to ${down?sp:bp}, what do you do?`, `${down?"Multiply":"Divide"} by ${F}`, [`${down?"Divide":"Multiply"} by ${F}`], down ? `${sp[0].toUpperCase()+sp.slice(1)} are smaller, so you need more of them. Multiply.` : `${bp[0].toUpperCase()+bp.slice(1)} are bigger, so you need fewer of them. Divide.`, "Smaller units: more of them. Bigger units: fewer of them."); };
+GEN.convFact = function(){ const [b1,bp,s1,sp,f] = pick(CONV), wrong = uniq([f*2, f===2?4:f/2, f===1000?100:f===100?1000:f===10?100:f+2, f===12?10:f===16?12:f===8?16:f===3?12:f*10]).filter(x => x !== f && Number.isInteger(x)).slice(0,3);
+  return mc(`On the reference sheet, 1 ${b1} = how many ${sp}?`, f.toLocaleString("en-US"), wrong.map(x=>x.toLocaleString("en-US")), `1 ${b1} = ${f.toLocaleString("en-US")} ${sp}.`, "This one is on the reference sheet, so you can look it up on test day."); };
+
+/* ratios, matched to the class notes "Comparing Ratios with a Table" */
+const gcd = (a,b) => b ? gcd(b, a%b) : a;
+const coprime = () => { let a, b; do { a = rnd(1,7); b = rnd(2,9); } while (a === b || gcd(a,b) !== 1); return [a,b]; };
+GEN.ratioScale = function(){ const [a,b] = coprime(), k = rnd(2,9), c = pick([["plates of fajitas","plates of enchiladas","A restaurant sold"],["red beads","blue beads","A bracelet uses"],["cups of flour","cups of sugar","A recipe uses"],["dogs","cats","A shelter has"]]);
+  return {type:"num", q:`${c[2]} ${a} ${c[0]} for every ${b} ${c[1]}. If there are ${a*k} ${c[0]}, how many ${c[1]} are there?`, label:"=", answer:b*k, explain:`${a} × ${k} = ${a*k}, so multiply the other part by ${k} too: ${b} × ${k} = ${b*k}.`, hint:`What do you multiply ${a} by to get ${a*k}? Do the same to ${b}.`}; };
+GEN.ratioTable = function(){ const [a,b] = coprime(), c = pick([["Distance (mi)","Time (min)"],["Hits","At bats"],["Cups of almonds","Cups of raisins"],["Blue paint","Red paint"]]), col = rnd(1,4), top = Math.random() < 0.5;
+  const r1 = [1,2,3,4,5].map(k=>a*k), r2 = [1,2,3,4,5].map(k=>b*k), ans = top ? r1[col] : r2[col]; if (top) r1[col] = "?"; else r2[col] = "?";
+  return {type:"num", q:"What number is missing from the ratio table?", label:"? =", answer:ans, explain:`The first column is ${a} and ${b}. The missing number is in the column that is multiplied by ${col+1}: ${top?a:b} × ${col+1} = ${ans}.`, hint:"Look at the other number in the same column. What was the first column multiplied by to get it?", viz:{type:"grid", head:[c[0], ...r1], rows:[[c[1], ...r2]]}}; };
+GEN.ratioSimplify = function(){ const [a,b] = coprime(), g = rnd(2,12);
+  return mc(`Write the ratio ${a*g}:${b*g} in simplest form.`, `${a}:${b}`, [`${b}:${a}`, `${a*2}:${b*2}`, `${a}:${b+1}`], `Divide both parts by ${g}: ${a*g} ÷ ${g} = ${a} and ${b*g} ÷ ${g} = ${b}.`, "Find the biggest number that divides into both parts."); };
+GEN.ratioEquiv = function(){ const [a,b] = coprime(), k = rnd(2,6), yes = Math.random() < 0.5, n = rnd(2,6);
+  return yes ? mc(`Is ${a}:${b} equivalent to ${a*k}:${b*k}?`, "Yes", ["No"], `Both parts were multiplied by ${k}, so the ratios are equivalent.`, "Were both parts multiplied by the same number?")
+    : mc(`Is ${a}:${b} equivalent to ${a+n}:${b+n}?`, "No", ["Yes"], `${n} was added to both parts. Ratios are multiplicative, so adding does not make an equivalent ratio.`, "Adding is not allowed. Only multiplying or dividing."); };
+GEN.ratioMethod = function(){ return pick([
+  () => mc("Ratios are multiplicative. To find equivalent ratios you must use...", "Multiplication or division only", ["Addition or subtraction only","Any operation you like"], "Your notes say: use multiplication or division only to find equivalent ratios.", "It is in the word multiplicative."),
+  () => mc("What is a proportion?", "A comparison showing two equivalent ratios", ["A ratio in simplest form","The total of two ratios"], "Your notes say: a proportion is a comparison showing two equivalent ratios.", "It has two ratios that are equal.") ])(); };
+GEN.ratioCompare = function(){ const [b1,b2] = pick([[8,10],[4,6],[6,9],[5,10],[4,10],[6,8],[10,15],[3,4],[4,5],[5,6]]), L = b1*b2/gcd(b1,b2); let a1, a2; do { a1 = rnd(1,b1-1); a2 = rnd(1,b2-1); } while (a1*L/b1 === a2*L/b2);
+  const [n1,n2] = shuffle(["Dustin","Adrian","Marlon","Kristy","Jax","Ella","Minh"]).slice(0,2), c = pick([["hits","at bats"],["goals","shots"],["free throws made","free throws taken"]]);
+  const v1 = a1*L/b1, v2 = a2*L/b2, win = v1 > v2 ? n1 : n2;
+  return mc(`${n1} had ${a1} ${c[0]} for every ${b1} ${c[1]}. ${n2} had ${a2} ${c[0]} for every ${b2} ${c[1]}. Who has the better ratio?`, win, [win===n1?n2:n1], `Make the ${c[1]} match at ${L}. ${n1}: ${a1} × ${L/b1} = ${v1} out of ${L}. ${n2}: ${a2} × ${L/b2} = ${v2} out of ${L}. ${win} has more.`, `Extend both tables until the ${c[1]} are the same number.`); };
+GEN.ratioTotal = function(){ const [a,b] = coprime(), k = rnd(2,5), c = pick([["almonds","raisins"],["almonds","sunflower seeds"],["peanuts","pretzels"]]);
+  return {type:"num", q:`A snack mix uses ${a} ${a===1?"cup":"cups"} of ${c[0]} for every ${b} cups of ${c[1]}. If you use ${a*k} cups of ${c[0]}, how many total cups of mix will you make?`, label:"Total =", answer:k*(a+b), explain:`${a} × ${k} = ${a*k} cups of ${c[0]}, so ${b} × ${k} = ${b*k} cups of ${c[1]}. Total: ${a*k} + ${b*k} = ${k*(a+b)} cups.`, hint:`First find the cups of ${c[1]}. Then add the two parts.`}; };
+GEN.ratioMatch = function(){ const sN = pick([5,7]), ps = shuffle(sN===5?[1,2,3,4]:[2,3,4,5,6]).slice(0,2), k = rnd(2,6), useA = Math.random() < 0.5, p = useA ? ps[0] : ps[1];
+  return mc(`The ratio of blue paint to red paint in color A is ${ps[0]}:${sN}. In color B it is ${ps[1]}:${sN}. Which color is the ratio ${p*k}:${sN*k}?`, useA?"Color A":"Color B", [useA?"Color B":"Color A"], `Divide both parts by ${k}: ${p*k}:${sN*k} = ${p}:${sN}. That is color ${useA?"A":"B"}.`, "Simplify the ratio, then see which color it matches."); };
+GEN.ratioRate = function(){ const m = pick([10,15,20,30]), n = rnd(4,30), c = pick(["people ride the race cars","cars go through the car wash","customers are served"]);
+  return {type:"num", q:`${n} ${c} every ${m} minutes. How many per hour?`, label:"Per hour =", answer:n*60/m, explain:`An hour is 60 minutes. ${m} × ${60/m} = 60, so multiply ${n} by ${60/m} too: ${n} × ${60/m} = ${n*60/m}.`, hint:`What do you multiply ${m} by to get 60?`}; };
+GEN.ratioCost = function(){ const sm = rnd(2,4), k = rnd(2,4), price = rnd(2,9);
+  return {type:"num", q:`${sm*k} packs of snacks cost $${sm*k*price}. How much would ${sm} packs cost, in dollars?`, label:"$", answer:sm*price, explain:`${sm*k} ÷ ${k} = ${sm} packs, so divide the cost by ${k} too: $${sm*k*price} ÷ ${k} = $${sm*price}.`, hint:`What do you divide ${sm*k} by to get ${sm}? Do the same to the cost.`}; };
 /* ===== student state (this device) ===== */
 const KEY = "mm_state_v1";
 let S = {entries:[], prog:{}, readAloud:false, look:"night", missed:{}, warm:"", name:"", sound:true, badges:[]};
@@ -181,7 +261,7 @@ function clockStop(){ clock.on = false; return clock.secs; }
 /* ===== read aloud ===== */
 const TTS = ("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
 function speakable(t){ return String(t).replace(/(\d)x\b/g,"$1 x").replace(/→/g,", then ").replace(/÷/g," divided by ").replace(/×/g," times ").replace(/−/g," minus ")
-  .replace(/≤/g," is less than or equal to ").replace(/≥/g," is greater than or equal to ").replace(/</g," is less than ").replace(/>/g," is greater than ").replace(/=/g," equals ").replace(/\(0, 0\)/g,"zero, zero").replace(/\?/g," blank ").replace(/\s+/g," ").trim(); }
+  .replace(/≤/g," is less than or equal to ").replace(/≥/g," is greater than or equal to ").replace(/</g," is less than ").replace(/>/g," is greater than ").replace(/=/g," equals ").replace(/\(0, 0\)/g,"zero, zero").replace(/\u00BD/g," one half ").replace(/\bb1\b/g,"b 1").replace(/\bb2\b/g,"b 2").replace(/\?/g," blank ").replace(/\s+/g," ").trim(); }
 function stopSpeak(){ if (TTS) try { window.speechSynthesis.cancel(); } catch(e){} }
 function speak(t){ if (!TTS) return; try { stopSpeak(); const u = new SpeechSynthesisUtterance(speakable(t)); u.lang = "en-US"; u.rate = 0.92; window.speechSynthesis.speak(u); } catch(e){} }
 function autoSpeak(t){ if (S.readAloud) speak(t); }

@@ -52,6 +52,68 @@ window.CONTENT = {
       gens:["amRule","amTable","amStory","amOrigin"],
       teach:"Explain how you can tell if a rule is additive or multiplicative. Give one example of each." },
 
+    /* ===== Math: ratios, from the 12.10 class notes and homework ===== */
+    { key:"ratio1", subject:"Math", icon:":", title:"Equivalent ratios and tables", blurb:"From your 12.10 notes.",
+      learn:[
+        {h:"Ratios are multiplicative", p:["To find an equivalent ratio, multiply or divide both parts by the same number.","You must use multiplication or division only. Adding the same number to both parts does not work."], viz:{type:"grid", head:["Hits","3","6","9","12"], rows:[["At bats","8","16","24","32"]]}, ex:"Dustin: 3 hits for every 8 at bats.\n× 2 gives 6 and 16. × 3 gives 9 and 24.",
+         check:{q:"To find equivalent ratios you must use...", options:["Multiplication or division only","Addition or subtraction"], answer:"Multiplication or division only"}},
+        {h:"A proportion", p:["A proportion is a comparison showing two equivalent ratios.","Find what one part was multiplied by. Do the same to the other part."], ex:"Guppies to mollies is 4 to 5. With 15 mollies:\n5 × 3 = 15, so 4 × 3 = 12 guppies.",
+         check:{q:"5 plates of fajitas for every 3 enchiladas. With 45 fajitas, how many enchiladas?", options:["27","43","135"], answer:"27"}},
+        {h:"Simplest form", p:["To simplify a ratio, divide both parts by the same number until you cannot divide any more."], ex:"12 parts red for every 8 parts white.\n12 ÷ 4 = 3 and 8 ÷ 4 = 2. Simplest form: 3 red to 2 white.",
+         check:{q:"Volleyball 40 to total 140. In simplest form that is...", options:["2:7","4:14","7:2"], answer:"2:7"}}
+      ],
+      gens:["ratioScale","ratioTable","ratioSimplify","ratioEquiv","ratioMethod"],
+      teach:"Explain how to find an equivalent ratio. Why can you not just add the same number to both parts?" },
+
+    { key:"ratio2", subject:"Math", icon:"vs", title:"Comparing ratios", blurb:"From your 12.10 notes and homework.",
+      learn:[
+        {h:"Make one part match", p:["Scott's mix: 2 cups almonds to 3 cups raisins. Ariel's mix: 3 cups almonds to 5 cups sunflower seeds.","Both use 6 cups of almonds. Scale each ratio until the almonds are 6.","Then add the parts to get the total."], ex:"Scott: × 3 gives 6 and 9. Total 15 cups.\nAriel: × 2 gives 6 and 10. Total 16 cups.\nAriel makes the larger batch.",
+         check:{q:"Scott uses 6 cups of almonds. How many cups of raisins does he need?", options:["9","7","18"], answer:"9"}},
+        {h:"Who has the better ratio?", p:["Dustin had 3 hits for every 8 at bats. Adrian had 4 hits for every 10 at bats.","Extend both tables until the at bats are the same number. Then compare the hits."], viz:{type:"grid", head:["","Hits","At bats"], rows:[["Dustin","15","40"],["Adrian","16","40"]]}, ex:"At 40 at bats, Dustin has 15 hits and Adrian has 16.\nAdrian has the better ratio.",
+         check:{q:"At 40 at bats, who has more hits?", options:["Adrian, with 16","Dustin, with 15"], answer:"Adrian, with 16"}},
+        {h:"Which tank has more fish?", p:["Tank 1: guppies to mollies is 4 to 5. Tank 2: angelfish to mollies is 2 to 3.","Each tank has 15 mollies. Scale each ratio to 15 mollies, then add."], ex:"Tank 1: × 3 gives 12 guppies and 15 mollies. Total 27.\nTank 2: × 5 gives 10 angelfish and 15 mollies. Total 25.\nTank 1 has more fish.",
+         check:{q:"Tank 2 is 2 angelfish to 3 mollies. With 15 mollies, how many angelfish?", options:["10","14","30"], answer:"10"}}
+      ],
+      gens:["ratioCompare","ratioTotal","ratioMatch","ratioRate","ratioCost"],
+      teach:"Dustin had 3 hits for every 8 at bats. Adrian had 4 hits for every 10 at bats. Explain how you can tell who has the better ratio." },
+
+    /* ===== Math: STAAR grade 6 reference sheet ===== */
+    { key:"area1", subject:"Math", icon:"A", title:"Area formulas", blurb:"Triangles, rectangles, parallelograms and trapezoids.",
+      learn:[
+        {h:"Rectangles and parallelograms", p:["Area is the space inside a flat shape. It is measured in square units.","For a rectangle or a parallelogram, multiply the base by the height: A = bh.","In a parallelogram, the height goes straight up, not along the slanted side."], viz:{type:"shape", kind:"parallelogram", b:8, h:5, u:"cm"}, ex:"A = bh = 8 × 5 = 40 square centimeters.",
+         check:{q:"A rectangle has b = 6 and h = 4. What is its area?", options:["24","10","20"], answer:"24"}},
+        {h:"Triangles", p:["A triangle is half of a parallelogram with the same base and height.","So you multiply base by height, then take half: A = ½bh."], viz:{type:"shape", kind:"triangle", b:10, h:6, u:"cm"}, ex:"b × h = 10 × 6 = 60. Half of 60 is 30 square centimeters.",
+         check:{q:"A triangle has b = 8 and h = 5. What is its area?", options:["20","40","13"], answer:"20"}},
+        {h:"Trapezoids", p:["A trapezoid has two bases, b1 and b2. They are the two parallel sides.","Add the bases, multiply by the height, then take half: A = ½(b1 + b2)h."], viz:{type:"shape", kind:"trapezoid", b:4, b2:10, h:6, u:"cm"}, ex:"4 + 10 = 14. 14 × 6 = 84. Half of 84 is 42 square centimeters.",
+         check:{q:"What is the first step for a trapezoid?", options:["Add the two bases","Multiply the two bases","Divide the height by 2"], answer:"Add the two bases"}}
+      ],
+      gens:["areaRect","areaTri","areaTrap","areaPick","areaWord"],
+      teach:"Explain how to find the area of a triangle. Why do you take half?" },
+
+    { key:"vol1", subject:"Math", icon:"V", title:"Volume of a rectangular prism", blurb:"Use V = Bh.",
+      learn:[
+        {h:"What volume is", p:["Volume is the space inside a solid shape, like a box.","It is measured in cubic units."], viz:{type:"shape", kind:"prism", l:5, w:3, h:4, u:"cm"}, ex:"Area covers a flat surface. Volume fills a box.",
+         check:{q:"Volume is measured in...", options:["Cubic units","Square units"], answer:"Cubic units"}},
+        {h:"V = Bh", p:["Capital B is the area of the base. For a rectangular prism, B = length × width.","Then multiply B by the height: V = Bh."], viz:{type:"shape", kind:"prism", l:5, w:3, h:4, u:"cm"}, ex:"B = 5 × 3 = 15. V = 15 × 4 = 60 cubic centimeters.",
+         check:{q:"In V = Bh, the capital B is...", options:["The area of the base","The height","The length of one side"], answer:"The area of the base"}},
+        {h:"Working backward", p:["If you know the volume and the base area, divide to find the height.","h = V ÷ B."], ex:"V = 60 and B = 15. h = 60 ÷ 15 = 4.",
+         check:{q:"V = 40 and B = 8. What is h?", options:["5","32","48"], answer:"5"}}
+      ],
+      gens:["volLwh","volBh","volMissing","volBase"],
+      teach:"Explain how to find the volume of a box using V = Bh. What is the capital B?" },
+
+    { key:"conv1", subject:"Math", icon:"⇄", title:"Unit conversions", blurb:"Length, capacity and weight.",
+      learn:[
+        {h:"The reference sheet has the facts", p:["You get this sheet on the STAAR test, so you do not need to memorize every number. You need to know how to use it.","Find the line with both units. It tells you how many small units are in one big unit."], viz:{type:"grid", plain:true, head:["Length","Capacity","Weight and mass"], rows:[["1 mi = 1,760 yd","1 gal = 4 qt","1 T = 2,000 lb"],["1 yd = 3 ft","1 qt = 2 pt","1 lb = 16 oz"],["1 ft = 12 in.","1 pt = 2 c","1 kg = 1,000 g"],["1 km = 1,000 m","1 c = 8 fl oz","1 g = 1,000 mg"],["1 m = 100 cm","1 L = 1,000 mL",""],["1 cm = 10 mm","",""]]}, ex:"1 yard = 3 feet. 1 pound = 16 ounces.",
+         check:{q:"How many feet are in 1 yard?", options:["3","12","36"], answer:"3"}},
+        {h:"Big to small: multiply", p:["Small units are smaller, so you need more of them.","Going from a bigger unit to a smaller unit, multiply."], ex:"5 yards to feet: 5 × 3 = 15 feet.",
+         check:{q:"4 feet = how many inches?", options:["48","3","16"], answer:"48"}},
+        {h:"Small to big: divide", p:["Big units are bigger, so you need fewer of them.","Going from a smaller unit to a bigger unit, divide."], ex:"32 ounces to pounds: 32 ÷ 16 = 2 pounds.",
+         check:{q:"12 quarts = how many gallons?", options:["3","48","8"], answer:"3"}}
+      ],
+      gens:["convDown","convUp","convOp","convFact"],
+      teach:"Explain how you know when to multiply and when to divide when you change units. Give an example." },
+
     /* ===== Social Studies: Fall final study guide ===== */
     { key:"ss_land", subject:"Social Studies", icon:"▲", title:"Landforms, people and culture", blurb:"Fall final, part 1 of 5.",
       learn:[
