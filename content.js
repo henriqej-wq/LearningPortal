@@ -1,10 +1,35 @@
 /* Chapters, lessons and question types. This is the file that changes when new topics are added.
-   All chapters were cleared on request (Dec 2026); the earlier equations, inequalities, tables and ratios chapters are in the repository history. */
+   All chapters were cleared on request (Dec 2026); the earlier equations, inequalities and tables chapters are in the repository history. */
 window.CONTENT = {
   name: "Learning Portal OH",
   week: "6th grade",
   parentName: "Dad",
   missions: [
+    /* ===== Math: ratios, from the 12.10 class notes and homework ===== */
+    { key:"ratio1", subject:"Math", icon:":", title:"Equivalent ratios and tables", blurb:"From your 12.10 notes.",
+      learn:[
+        {h:"Ratios are multiplicative", p:["To find an equivalent ratio, multiply or divide both parts by the same number.","You must use multiplication or division only. Adding the same number to both parts does not work."], viz:{type:"grid", head:["Hits","3","6","9","12"], rows:[["At bats","8","16","24","32"]]}, ex:"Dustin: 3 hits for every 8 at bats.\n× 2 gives 6 and 16. × 3 gives 9 and 24.",
+         check:{q:"To find equivalent ratios you must use...", options:["Multiplication or division only","Addition or subtraction"], answer:"Multiplication or division only"}},
+        {h:"A proportion", p:["A proportion is a comparison showing two equivalent ratios.","Find what one part was multiplied by. Do the same to the other part."], ex:"Guppies to mollies is 4 to 5. With 15 mollies:\n5 × 3 = 15, so 4 × 3 = 12 guppies.",
+         check:{q:"5 plates of fajitas for every 3 enchiladas. With 45 fajitas, how many enchiladas?", options:["27","43","135"], answer:"27"}},
+        {h:"Simplest form", p:["To simplify a ratio, divide both parts by the same number until you cannot divide any more."], ex:"12 parts red for every 8 parts white.\n12 ÷ 4 = 3 and 8 ÷ 4 = 2. Simplest form: 3 red to 2 white.",
+         check:{q:"Volleyball 40 to total 140. In simplest form that is...", options:["2:7","4:14","7:2"], answer:"2:7"}}
+      ],
+      gens:["ratioScale","ratioTable","ratioSimplify","ratioEquiv","ratioMethod"],
+      teach:"Explain how to find an equivalent ratio. Why can you not just add the same number to both parts?" },
+
+    { key:"ratio2", subject:"Math", icon:"vs", title:"Comparing ratios", blurb:"From your 12.10 notes and homework.",
+      learn:[
+        {h:"Make one part match", p:["Scott's mix: 2 cups almonds to 3 cups raisins. Ariel's mix: 3 cups almonds to 5 cups sunflower seeds.","Both use 6 cups of almonds. Scale each ratio until the almonds are 6.","Then add the parts to get the total."], ex:"Scott: × 3 gives 6 and 9. Total 15 cups.\nAriel: × 2 gives 6 and 10. Total 16 cups.\nAriel makes the larger batch.",
+         check:{q:"Scott uses 6 cups of almonds. How many cups of raisins does he need?", options:["9","7","18"], answer:"9"}},
+        {h:"Who has the better ratio?", p:["Dustin had 3 hits for every 8 at bats. Adrian had 4 hits for every 10 at bats.","Extend both tables until the at bats are the same number. Then compare the hits."], viz:{type:"grid", head:["","Hits","At bats"], rows:[["Dustin","15","40"],["Adrian","16","40"]]}, ex:"At 40 at bats, Dustin has 15 hits and Adrian has 16.\nAdrian has the better ratio.",
+         check:{q:"At 40 at bats, who has more hits?", options:["Adrian, with 16","Dustin, with 15"], answer:"Adrian, with 16"}},
+        {h:"Which tank has more fish?", p:["Tank 1: guppies to mollies is 4 to 5. Tank 2: angelfish to mollies is 2 to 3.","Each tank has 15 mollies. Scale each ratio to 15 mollies, then add."], ex:"Tank 1: × 3 gives 12 guppies and 15 mollies. Total 27.\nTank 2: × 5 gives 10 angelfish and 15 mollies. Total 25.\nTank 1 has more fish.",
+         check:{q:"Tank 2 is 2 angelfish to 3 mollies. With 15 mollies, how many angelfish?", options:["10","14","30"], answer:"10"}}
+      ],
+      gens:["ratioCompare","ratioTotal","ratioMatch","ratioRate","ratioCost"],
+      teach:"Dustin had 3 hits for every 8 at bats. Adrian had 4 hits for every 10 at bats. Explain how you can tell who has the better ratio." },
+
     /* ===== Math: STAAR grade 6 reference sheet ===== */
     { key:"area1", subject:"Math", icon:"A", title:"Area formulas", blurb:"Triangles, rectangles, parallelograms and trapezoids.",
       learn:[
