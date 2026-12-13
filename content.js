@@ -1,10 +1,47 @@
 /* Chapters, lessons and question types. This is the file that changes when new topics are added.
-   All chapters were cleared on request (Dec 2026); the Math chapters from before are in the repository history. */
+   All chapters were cleared on request (Dec 2026); the earlier equations, inequalities, tables and ratios chapters are in the repository history. */
 window.CONTENT = {
   name: "Learning Portal OH",
   week: "6th grade",
   parentName: "Dad",
   missions: [
+    /* ===== Math: STAAR grade 6 reference sheet ===== */
+    { key:"area1", subject:"Math", icon:"A", title:"Area formulas", blurb:"Triangles, rectangles, parallelograms and trapezoids.",
+      learn:[
+        {h:"Rectangles and parallelograms", p:["Area is the space inside a flat shape. It is measured in square units.","For a rectangle or a parallelogram, multiply the base by the height: A = bh.","In a parallelogram, the height goes straight up, not along the slanted side."], viz:{type:"shape", kind:"parallelogram", b:8, h:5, u:"cm"}, ex:"A = bh = 8 × 5 = 40 square centimeters.",
+         check:{q:"A rectangle has b = 6 and h = 4. What is its area?", options:["24","10","20"], answer:"24"}},
+        {h:"Triangles", p:["A triangle is half of a parallelogram with the same base and height.","So you multiply base by height, then take half: A = ½bh."], viz:{type:"shape", kind:"triangle", b:10, h:6, u:"cm"}, ex:"b × h = 10 × 6 = 60. Half of 60 is 30 square centimeters.",
+         check:{q:"A triangle has b = 8 and h = 5. What is its area?", options:["20","40","13"], answer:"20"}},
+        {h:"Trapezoids", p:["A trapezoid has two bases, b1 and b2. They are the two parallel sides.","Add the bases, multiply by the height, then take half: A = ½(b1 + b2)h."], viz:{type:"shape", kind:"trapezoid", b:4, b2:10, h:6, u:"cm"}, ex:"4 + 10 = 14. 14 × 6 = 84. Half of 84 is 42 square centimeters.",
+         check:{q:"What is the first step for a trapezoid?", options:["Add the two bases","Multiply the two bases","Divide the height by 2"], answer:"Add the two bases"}}
+      ],
+      gens:["areaRect","areaTri","areaTrap","areaPick","areaWord"],
+      teach:"Explain how to find the area of a triangle. Why do you take half?" },
+
+    { key:"vol1", subject:"Math", icon:"V", title:"Volume of a rectangular prism", blurb:"Use V = Bh.",
+      learn:[
+        {h:"What volume is", p:["Volume is the space inside a solid shape, like a box.","It is measured in cubic units."], viz:{type:"shape", kind:"prism", l:5, w:3, h:4, u:"cm"}, ex:"Area covers a flat surface. Volume fills a box.",
+         check:{q:"Volume is measured in...", options:["Cubic units","Square units"], answer:"Cubic units"}},
+        {h:"V = Bh", p:["Capital B is the area of the base. For a rectangular prism, B = length × width.","Then multiply B by the height: V = Bh."], viz:{type:"shape", kind:"prism", l:5, w:3, h:4, u:"cm"}, ex:"B = 5 × 3 = 15. V = 15 × 4 = 60 cubic centimeters.",
+         check:{q:"In V = Bh, the capital B is...", options:["The area of the base","The height","The length of one side"], answer:"The area of the base"}},
+        {h:"Working backward", p:["If you know the volume and the base area, divide to find the height.","h = V ÷ B."], ex:"V = 60 and B = 15. h = 60 ÷ 15 = 4.",
+         check:{q:"V = 40 and B = 8. What is h?", options:["5","32","48"], answer:"5"}}
+      ],
+      gens:["volLwh","volBh","volMissing","volBase"],
+      teach:"Explain how to find the volume of a box using V = Bh. What is the capital B?" },
+
+    { key:"conv1", subject:"Math", icon:"⇄", title:"Unit conversions", blurb:"Length, capacity and weight.",
+      learn:[
+        {h:"The reference sheet has the facts", p:["You get this sheet on the STAAR test, so you do not need to memorize every number. You need to know how to use it.","Find the line with both units. It tells you how many small units are in one big unit."], viz:{type:"grid", plain:true, head:["Length","Capacity","Weight and mass"], rows:[["1 mi = 1,760 yd","1 gal = 4 qt","1 T = 2,000 lb"],["1 yd = 3 ft","1 qt = 2 pt","1 lb = 16 oz"],["1 ft = 12 in.","1 pt = 2 c","1 kg = 1,000 g"],["1 km = 1,000 m","1 c = 8 fl oz","1 g = 1,000 mg"],["1 m = 100 cm","1 L = 1,000 mL",""],["1 cm = 10 mm","",""]]}, ex:"1 yard = 3 feet. 1 pound = 16 ounces.",
+         check:{q:"How many feet are in 1 yard?", options:["3","12","36"], answer:"3"}},
+        {h:"Big to small: multiply", p:["Small units are smaller, so you need more of them.","Going from a bigger unit to a smaller unit, multiply."], ex:"5 yards to feet: 5 × 3 = 15 feet.",
+         check:{q:"4 feet = how many inches?", options:["48","3","16"], answer:"48"}},
+        {h:"Small to big: divide", p:["Big units are bigger, so you need fewer of them.","Going from a smaller unit to a bigger unit, divide."], ex:"32 ounces to pounds: 32 ÷ 16 = 2 pounds.",
+         check:{q:"12 quarts = how many gallons?", options:["3","48","8"], answer:"3"}}
+      ],
+      gens:["convDown","convUp","convOp","convFact"],
+      teach:"Explain how you know when to multiply and when to divide when you change units. Give an example." },
+
     /* ===== Social Studies: Fall final study guide ===== */
     { key:"ss_land", subject:"Social Studies", icon:"▲", title:"Landforms, people and culture", blurb:"Fall final, part 1 of 5.",
       learn:[
