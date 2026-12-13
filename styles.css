@@ -331,3 +331,8 @@ body.focus .xp{visibility:hidden}
   .ptab{flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:17px;min-height:52px}
   .phero h2{font-size:32px}
 }
+
+/* fact tables in lessons and questions */
+table.xy.facts{font-size:17px;width:100%}
+table.xy.facts th,table.xy.facts td{padding:8px 12px;text-align:left;vertical-align:top}
+table.xy.facts tr:first-child th{text-align:left}

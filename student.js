@@ -33,7 +33,17 @@ function miniGraph(){
   svg.append(s("text",{x:X(5)-6,y:Y(7)+22,"font-size":13},"y = x + 2"));
   return svg;
 }
-function drawViz(v){ if(!v) return null; if(v.type==="line") return numberLine(v.v,v.sym); if(v.type==="table") return xyTable(v.rows); if(v.type==="graph") return miniGraph(); return null; }
+function gridTable(v){ const t = h("table",{class:"xy facts"}); t.append(h("tr",null,v.head.map(x=>h("th",{text:String(x)})))); v.rows.forEach(r => t.append(h("tr",null,r.map((x,i)=>h(i===0?"th":"td",{text:String(x)}))))); return h("div",{class:"tblwrap"},t); }
+function geoGrid(v){ /* latitude and longitude grid with one dot */
+  const W=380, H=250, L=58, T=14, R=W-34, B=H-40, lats=[60,30,0,-30,-60], lons=[-90,-60,-30,0,30,60,90];
+  const X = lon => L + (lon+90)/180*(R-L), Y = lat => T + (60-lat)/120*(B-T), lab = (n,pos,neg) => n===0 ? "0\u00B0" : Math.abs(n)+"\u00B0"+(n>0?pos:neg);
+  const svg = s("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",style:"max-width:520px",role:"img","aria-label":"Latitude and longitude grid with a dot"});
+  lats.forEach(la => { svg.append(s("line",{x1:L,y1:Y(la),x2:R,y2:Y(la),stroke:la===0?"var(--accent)":"var(--muted)","stroke-width":la===0?3:1.5})); svg.append(s("text",{x:L-8,y:Y(la)+5,"text-anchor":"end","font-size":13},lab(la,"N","S"))); });
+  lons.forEach(lo => { svg.append(s("line",{x1:X(lo),y1:T,x2:X(lo),y2:B,stroke:lo===0?"var(--accent)":"var(--muted)","stroke-width":lo===0?3:1.5})); svg.append(s("text",{x:X(lo),y:B+18,"text-anchor":"middle","font-size":13},lab(lo,"E","W"))); });
+  svg.append(s("text",{x:(L+R)/2,y:H-4,"text-anchor":"middle","font-size":12},"Yellow lines: equator and prime meridian"));
+  if (v.lat != null) svg.append(s("circle",{cx:X(v.lon),cy:Y(v.lat),r:9,fill:"var(--bad)",stroke:"var(--ink)","stroke-width":2}));
+  return svg; }
+function drawViz(v){ if(!v) return null; if(v.type==="line") return numberLine(v.v,v.sym); if(v.type==="table") return xyTable(v.rows); if(v.type==="graph") return miniGraph(); if(v.type==="grid") return gridTable(v); if(v.type==="geo") return geoGrid(v); return null; }
 
 /* ===== question generators ===== */
 function mc(q, correct, wrongs, explain, hint, viz){ const options = shuffle(uniq([correct, ...wrongs])).slice(0,4); if(!options.includes(correct)) options[0]=correct; return {type:"mc", q, answer:correct, options:shuffle(options), explain, hint, viz}; }
@@ -95,7 +105,7 @@ const GEN = {
 /* a question token is a generator name, or "b:<chapter>:<n>" for a written question in a chapter's bank */
 function qTokens(m){ return (m.gens||[]).concat((m.bank||[]).map((_,i)=>`b:${m.key}:${i}`)); }
 function makeQ(tok){ let q;
-  if (tok.startsWith("b:")){ const [,k,i] = tok.split(":"), it = (missionByKey(k).bank||[])[Number(i)]; q = {type:"mc", q:it.q, answer:it.answer, options:shuffle(it.options), explain:it.explain||"", hint:it.hint}; }
+  if (tok.startsWith("b:")){ const [,k,i] = tok.split(":"), it = (missionByKey(k).bank||[])[Number(i)]; q = {type:"mc", q:it.q, answer:it.answer, options:shuffle(it.options), explain:it.explain||"", hint:it.hint, viz:it.viz}; }
   else q = GEN[tok]();
   q.gen = tok; return q; }
 function buildQuestions(m, n){ const out=[], order=shuffle(qTokens(m)); let i=0; while(out.length<n){ out.push(makeQ(order[i%order.length])); i++; } return out; }
@@ -123,6 +133,22 @@ function lineBuilder(lo, st, onPick){
   return svg;
 }
 
+
+/* social studies: latitude and longitude, and reading the development table from the study guide */
+GEN.latlon = function(){ const lat = pick([60,30,-30,-60]), lon = pick([-90,-60,-30,30,60,90]), f = (la,lo) => `${Math.abs(la)}\u00B0${la>0?"N":"S"}, ${Math.abs(lo)}\u00B0${lo>0?"E":"W"}`;
+  const ns = lat>0?"north":"south", ew = lon>0?"east":"west";
+  if (Math.random() < 0.35) return mc("Which two hemispheres is the red dot in?", `${lat>0?"Northern":"Southern"} and ${lon>0?"Eastern":"Western"}`, [`${lat>0?"Southern":"Northern"} and ${lon>0?"Eastern":"Western"}`, `${lat>0?"Northern":"Southern"} and ${lon>0?"Western":"Eastern"}`, `${lat>0?"Southern":"Northern"} and ${lon>0?"Western":"Eastern"}`],
+    `The dot is ${ns} of the equator and ${ew} of the prime meridian.`, "Is it above or below the equator? Left or right of the prime meridian?", {type:"geo", lat, lon});
+  const wrongs = uniq([f(-lat,lon), f(lat,-lon), f(-lat,-lon), f(lat, lon>0?(lon===90?60:lon+30):(lon===-90?-60:lon-30))]).filter(x => x !== f(lat,lon)).slice(0,3);
+  return mc("Where is the red dot? Latitude comes first.", f(lat,lon), wrongs, `It is on the ${Math.abs(lat)}\u00B0 line ${ns} of the equator and the ${Math.abs(lon)}\u00B0 line ${ew} of the prime meridian.`, "Find the line across first (latitude), then the line up and down (longitude).", {type:"geo", lat, lon}); };
+const DEV = {head:["Country","Literacy rate","Life expectancy","GDP per capita"], rows:[["U.S.A.","99%","79","$55,800"],["India","71%","68","$6,200"],["Venezuela","96%","74","$16,700"],["China","96%","76","$14,100"],["Germany","99%","81","$46,900"]], num:{"U.S.A.":[99,79,55800],"India":[71,68,6200],"Venezuela":[96,74,16700],"China":[96,76,14100],"Germany":[99,81,46900]}};
+GEN.devTable = function(){ const viz = {type:"grid", head:DEV.head, rows:DEV.rows}, names = Object.keys(DEV.num), r = Math.random();
+  if (r < 0.2) return mc("Look at the table. Which country is the least developed?", "India", ["China","Venezuela","Germany"], "India has the lowest literacy rate, the lowest life expectancy and the lowest GDP per capita in the table.", "Look for the lowest numbers in every column.", viz);
+  if (r < 0.35) return mc("Look at the table. India's level of economic development would be...", "Developing", ["Developed"], "Its literacy rate, life expectancy and GDP per capita are all low compared with the other countries.", "Low numbers point to a developing country.", viz);
+  if (r < 0.5) return mc("Look at the table. What conclusion can be made about the U.S.A. based on its levels of economic development?", "It would be more developed than the other countries listed", ["It would be less developed than the other countries listed", "It would only be less developed than China"], "The U.S.A. has a 99% literacy rate, a life expectancy of 79 and the highest GDP per capita in the table.", "Compare its numbers with the others.", viz);
+  const col = rnd(0,2), label = ["literacy rate","life expectancy","GDP per capita"][col]; let a, b; do { a = pick(names); b = pick(names); } while (a === b || DEV.num[a][col] === DEV.num[b][col]);
+  const hi = DEV.num[a][col] > DEV.num[b][col] ? a : b, lo = hi === a ? b : a, row = n => DEV.rows.find(x=>x[0]===n)[col+1];
+  return mc(`Look at the table. Which country has the higher ${label}: ${a} or ${b}?`, hi, [lo], `${hi} has ${row(hi)} and ${lo} has ${row(lo)}.`, `Find the ${label} column and compare the two rows.`, viz); };
 /* ===== student state (this device) ===== */
 const KEY = "mm_state_v1";
 let S = {entries:[], prog:{}, readAloud:false, look:"night", missed:{}, warm:"", name:"", sound:true, badges:[]};
