@@ -584,8 +584,26 @@ async function loadCloud(){
   ]);
   if (changed){ try { localStorage.setItem("mm_cloud", JSON.stringify(CLOUD)); } catch(e){} if (VIEW === "home") home(); else if (VIEW === "subject" && NAV.open) subjectView(NAV.open); }
 }
+/* pull everything saved under this setup code, so progress follows him to any device */
+async function pullProgress(){
+  if (!sb || !DEVICE) return;
+  try { const {data, error} = await sb.rpc("device_activity", {c:DEVICE}); if (error || !Array.isArray(data)) return;
+    const have = new Set(S.entries.map(e => e.i)); let added = 0;
+    data.forEach(r => { if (have.has(r.id) || !"LPQTWR".includes(r.kind)) return; const e = {i:r.id, t:r.topic, k:r.kind, s:Math.floor(Date.parse(r.started_at)/1000), m:r.secs||0};
+      if (r.attempted != null) e.a = r.attempted; if (r.correct != null) e.c = r.correct; if (r.rushed != null) e.r = r.rushed; if (r.body != null) e.x = r.body; S.entries.push(e); added++; });
+    if (!added) return;
+    S.entries.sort((a,b) => a.s - b.s); if (S.entries.length > 800) S.entries = S.entries.slice(-800);
+    const tries = {};
+    S.entries.forEach(e => { if (e.k === "W"){ if (dayKey(e.s*1000) === todayKey()) S.warm = todayKey(); return; } if (e.k === "R") return;
+      const p = prog(e.t); if (e.k === "L") p.learn = true; else if (e.k === "P") p.practice = true; else if (e.k === "T") p.teach = true;
+      else if (e.k === "Q"){ p.quizBest = Math.max(p.quizBest, e.c||0); if ((e.c||0) >= 4) p.passed = true; const d = dayKey(e.s*1000); (tries[e.t] = tries[e.t] || {})[d] = (tries[e.t][d]||0) + 1; } });
+    Object.keys(tries).forEach(k => { const p = prog(k); Object.keys(tries[k]).forEach(d => { p.tries[d] = Math.max(p.tries[d]||0, tries[k][d]); }); });
+    newBadges(); save();
+    if (VIEW === "home") home(); else if (VIEW === "subject" && NAV.open) subjectView(NAV.open); else headerInfo();
+  } catch(e){}
+}
 window.addEventListener("online", flush);
-document.addEventListener("visibilitychange", () => { if (!document.hidden){ flush(); if (VIEW === "home") loadCloud(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ flush(); if (VIEW === "home"){ loadCloud(); pullProgress(); } } });
 
 function setup(note){
   const inp = h("input",{type:"text",id:"setupCode",autocomplete:"off",autocapitalize:"characters",placeholder:"MM-XXXX-XXXX"});
@@ -598,7 +616,7 @@ function setup(note){
     btn.disabled = true; msg.textContent = "Checking...";
     try { const {data, error} = await sb.rpc("valid_device", {c:code});
       if (error) msg.textContent = "Could not check the code. Check the internet and try again.";
-      else if (data === true){ DEVICE = code; S.name = nm.value.trim().slice(0,20); save(); try { localStorage.setItem("mm_device", code); } catch(e){} home(); flush(); loadCloud(); return; }
+      else if (data === true){ DEVICE = code; S.name = nm.value.trim().slice(0,20); save(); try { localStorage.setItem("mm_device", code); } catch(e){} home(); flush(); loadCloud(); pullProgress(); return; }
       else msg.textContent = "That code is not right. Check it and try again.";
     } catch(e){ msg.textContent = "Could not check the code. Check the internet and try again."; }
     btn.disabled = false; };
@@ -612,4 +630,4 @@ applyLook();
 (() => { const rt = $("#readToggle"); if (rt) rt.addEventListener("click", () => { S.readAloud = !S.readAloud; save(); headerInfo(); if (S.readAloud) speak("Read to me is on."); else stopSpeak(); });
   const mb = $("#menuBtn"); if (mb) mb.addEventListener("click", () => document.body.classList.toggle("navopen"));
   const sc = $("#scrim"); if (sc) sc.addEventListener("click", () => document.body.classList.remove("navopen")); })();
-if (DEVICE) { home(); flush(); loadCloud(); } else setup();
+if (DEVICE) { home(); flush(); loadCloud(); pullProgress(); } else setup();
