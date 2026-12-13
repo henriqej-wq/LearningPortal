@@ -478,6 +478,7 @@ function renderSide(){
       h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("b",{text:S.name || "Player"}), h("span",{class:"note",text:`${rankName(lvl)} · Level ${lvl}`}), bar((pts%100)/100,"var(--accent)"), h("span",{class:"note",text:`${pts} points`}))),
     item("Home", glyph("⌂"), NAV.cur==="home", home),
     h("div",{class:"navlabel",text:"Subjects"}),
+    subjects.length ? null : h("p",{class:"note",style:"padding:0 10px",text:"No subjects yet."}),
     subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), done = ms.filter(m=>missionDone(prog(m.key))).length;
       return [ item(su, subjTile(su,"sm"), NAV.cur==="s:"+su, ()=>subjectView(su), `${done}/${ms.length}`),
         NAV.open===su ? h("div",{class:"sublist"}, ms.map(m => { const p = prog(m.key), n = stepsDone(p);
@@ -495,6 +496,7 @@ function home(){
   const hero = nx ? (() => { const c = h("div",{class:"hero"}, h("span",{class:"water","aria-hidden":"true",text:nx.m.icon||""}),
         h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text: `${subjOf(nx.m)} · ${stepsDone(prog(nx.m.key)) ? "keep going" : "start here"}`}), h("h1",{text:nx.m.title}), h("p",{text:`Next up: ${nx.st.label}`})),
         h("button",{class:"btn primary big",text:"Let's go \u2192",onclick:nx.st.go})); c.style.background = grad(subjOf(nx.m)); return c; })()
+    : !list.length ? h("div",{class:"hero",style:"background:linear-gradient(135deg,#4D7CFE,#8B5CF6)"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"Getting ready"}), h("h1",{text:"No chapters yet"}), h("p",{text:"Your subjects and chapters will show up here when they are added."})))
     : h("div",{class:"hero",style:"background:linear-gradient(135deg,#12B886,#0EA5B7)"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"All caught up"}), h("h1",{text:"Nothing left for today"}), h("p",{text:"Every chapter on your list is finished or waiting for tomorrow."})));
   const week = Array.from({length:7},(_,k)=>{ const d = new Date(); d.setDate(d.getDate()-(6-k)); const key = dayKey(d.getTime()); return {l:d.toLocaleDateString(undefined,{weekday:"narrow"}), on:S.entries.some(e=>dayKey(e.s*1000)===key), today:k===6}; });
   const tiles = h("div",{class:"stats"},
@@ -513,7 +515,7 @@ function home(){
   const subjects = uniq(list.map(subjOf));
   const cards = h("div",{class:"grid"}, subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), steps = ms.reduce((a,m)=>a+stepsDone(prog(m.key)),0), done = ms.filter(m=>missionDone(prog(m.key))).length;
     const c = h("button",{class:"subject-card",onclick:()=>subjectView(su)}, subjIcon(su,40), h("div",{class:"stack",style:"gap:2px;min-width:0"}, h("h3",{text:su}), h("span",{text:`${done} of ${ms.length} chapters done`})), ring(steps/(ms.length*4||1), "#fff", 60)); c.style.background = grad(su); return c; }));
-  show("home", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:`Hey ${S.name || "there"}`}), h("p",{class:"lead",text:"Here is your next move."})), hero, tiles, extras, h("h2",{text:"Your subjects"}), cards);
+  show("home", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:`Hey ${S.name || "there"}`}), h("p",{class:"lead",text:"Here is your next move."})), hero, tiles, extras, subjects.length ? h("h2",{text:"Your subjects"}) : null, subjects.length ? cards : null);
 }
 function subjectView(su){
   clock.on = false; NAV.open = su; NAV.cur = "s:"+su;

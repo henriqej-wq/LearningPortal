@@ -103,7 +103,7 @@ function progressView(){
   const rewards = ((P.settings.rewards||{}).items||[]).filter(r=>!r.given);
   if (rewards.length) out.push(h("div",{class:"card stack"}, h("h2",{text:"Rewards"}), rewards.sort((x,y)=>x.points-y.points).map(r => h("div",{class:"chapter"}, h("div",{class:"row between"}, h("b",{text:r.name}), h("span",{class:"pill"+(pts>=r.points?" good":""),text: pts>=r.points ? "Earned. Mark it as given in Plan." : `${pts} of ${r.points} points`})), bar(pts/r.points,"var(--accent)")))));
   const pill = (ok, yes, no) => h("span",{class:"pill"+(ok?" good":""),text:ok?yes:no});
-  out.push(h("div",{class:"card stack"}, h("h2",{text:"Progress by chapter"}),
+  out.push(h("div",{class:"card stack"}, h("h2",{text:"Progress by chapter"}), stats.length ? null : h("p",{class:"lead",text:"No chapters are loaded. Add topics in the Topics tab and send them to Claude to build."}),
     stats.map(({m,s,a}) => { const off = a && a.assigned === false, due = a && a.due, late = due && s.steps < 4 && due < todayKey();
       return h("div",{class:"chapter"},
         h("div",{class:"row between"}, h("div",null,h("b",{text:m.title}),h("span",{class:"note",text:`  ${m.subject||"Math"}`})),
@@ -139,7 +139,7 @@ async function shrink(file){
 function topicsView(){
   if (P.ready.topics === false){ bodyEl.replaceChildren(needScript("second")); return; }
   const out = [];
-  out.push(h("div",{class:"card stack"}, h("h2",{text:"Chapters he must learn"}), h("p",{class:"note",text:"Turn a chapter off to hide it on his iPad. Add a finish-by date to move it up his list. Changes show on his iPad the next time he opens the app."}),
+  out.push(h("div",{class:"card stack"}, h("h2",{text:"Chapters he must learn"}), h("p",{class:"note",text:"Turn a chapter off to hide it on his iPad. Add a finish-by date to move it up his list. Changes show on his iPad the next time he opens the app."}), CONTENT.missions.length ? null : h("p",{class:"lead",text:"No chapters are loaded."}),
     CONTENT.missions.map(m => { const a = P.assign.get(m.key) || {topic:m.key, assigned:true, due:null};
       const cb = h("input",{type:"checkbox",id:"as_"+m.key}); cb.checked = a.assigned !== false;
       const dt = h("input",{type:"date",id:"due_"+m.key,class:"txt",style:"width:auto"}); dt.value = a.due || "";
@@ -218,7 +218,7 @@ function planView(){
     P.tests.length ? P.tests.map(t => h("div",{class:"chapter"}, h("div",{class:"row between"}, h("div",null,h("b",{text:t.title}),h("span",{class:"note",text:`  ${niceDate(t.test_date)}${t.test_date < todayKey() ? " · past" : ""}`})),
         h("button",{class:"linkbtn",text:"Delete",onclick:async()=>{ try { const {error} = await sb.from("tests").delete().eq("id", t.id); if (!error){ await loadPlan(); planView(); } } catch(e){} }})),
       h("span",{class:"note",text:(t.topics||[]).map(k=>(missionByKey(k)||{title:k}).title).join(", ") || "No chapters ticked"}))) : h("p",{class:"lead",text:"No tests yet."}),
-    field("Test name",ttitle), field("Date",tdate), h("div",{class:"stack",style:"gap:8px"}, h("b",{text:"Chapters on this test"}), picks.map(p=>p[1])), h("div",null,addTest), tmsg));
+    field("Test name",ttitle), field("Date",tdate), h("div",{class:"stack",style:"gap:8px"}, h("b",{text:"Chapters on this test"}), picks.length ? picks.map(p=>p[1]) : h("span",{class:"note",text:"No chapters are loaded yet."})), h("div",null,addTest), tmsg));
   bodyEl.replaceChildren(...out);
 }
 
