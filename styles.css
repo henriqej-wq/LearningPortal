@@ -336,3 +336,28 @@ body.focus .xp{visibility:hidden}
 table.xy.facts{font-size:17px;width:100%}
 table.xy.facts th,table.xy.facts td{padding:8px 12px;text-align:left;vertical-align:top}
 table.xy.facts tr:first-child th{text-align:left}
+
+/* ===== refresher: flip cards, match, sort, worked example ===== */
+.flip{position:relative;display:block;width:100%;min-height:270px;padding:0;border:0;background:none;perspective:1200px;text-align:center}
+.flip .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;border-radius:26px;border:3px solid rgba(255,255,255,.22);box-shadow:0 8px 0 var(--edge);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s}
+.flip .front{background:linear-gradient(135deg,var(--brand),#8B5CF6);color:#fff}
+.flip .back{background:var(--card);color:var(--ink);border-color:var(--accent);transform:rotateY(180deg)}
+.flip.flipped .front{transform:rotateY(180deg)}
+.flip.flipped .back{transform:rotateY(360deg)}
+.flip .front .eyebrow{color:rgba(255,255,255,.85)}
+.flip .ftxt{font-family:var(--hero);font-size:34px;line-height:1.15;text-wrap:balance}
+.flip .btxt{font-size:23px;line-height:1.35;font-weight:700;text-wrap:balance}
+.listen.on{background:var(--brand);color:#fff}
+.matchgrid{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;align-items:start}
+.mcard{min-height:70px;font-size:18px}
+.mcard.small{font-size:16px;font-weight:400}
+.mcard.right{opacity:.75}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.sortitem{font-family:var(--hero);font-size:34px;text-align:center;padding:26px 16px;border-radius:22px;background:var(--soft);border:3px dashed var(--accent);text-wrap:balance}
+.bucket{min-height:70px;width:100%}
+.bin{display:flex;gap:6px;flex-wrap:wrap;min-height:34px}
+.bin .pill{white-space:normal}
+.steplist{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:10px;font-size:21px}
+.steplist li{background:var(--soft);border-radius:14px;padding:12px 14px;animation:pop .3s ease-out}
+@media (max-width:699px){ .matchgrid{grid-template-columns:1fr} .flip .ftxt{font-size:27px} .flip .btxt{font-size:20px} .sortitem{font-size:26px} }

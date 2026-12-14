@@ -275,9 +275,9 @@ function applyLook(){ if (!LOOKS.some(l => l[0] === S.look)) S.look = "night"; d
 const app = $("#app"); let VIEW = "";
 function headerInfo(){ const rt = $("#readToggle"); if (rt){ rt.hidden = !TTS; rt.textContent = S.readAloud ? "Read to me: On" : "Read to me: Off"; rt.setAttribute("aria-pressed", S.readAloud ? "true" : "false"); rt.classList.toggle("on", !!S.readAloud); }
   const pts = totalPoints(), lv = $("#xpLevel"), xb = $("#xpBar"), xt = $("#xpText"); if (lv) lv.textContent = "LV " + (Math.floor(pts/100)+1); if (xb) xb.style.width = (pts%100) + "%"; if (xt) xt.textContent = `${pts%100} / 100`;
-  document.body.classList.toggle("focus", ["learn","run","teach","break","setup"].includes(VIEW)); document.body.classList.remove("navopen"); renderSide(); }
+  document.body.classList.toggle("focus", ["learn","run","teach","break","setup","refresh"].includes(VIEW)); document.body.classList.remove("navopen"); renderSide(); }
 function segs(p){ const on = [p.learn, p.practice, p.passed, p.teach]; return h("div",{class:"segs","aria-hidden":"true"}, ["Lesson","Practice","Check","Explain"].map((t,i)=>h("i",{class:on[i]?"on":"",title:t}))); }
-function show(name, ...nodes){ VIEW = name; stopSpeak(); app.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); window.scrollTo(0,0); headerInfo(); }
+function show(name, ...nodes){ VIEW = name; if (SEQ){ SEQ.stop(); SEQ = null; } stopSpeak(); app.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); window.scrollTo(0,0); headerInfo(); }
 function bar(frac, color){ const i = h("i"); i.style.width = Math.round(Math.max(0,Math.min(1,frac))*100) + "%"; if (color) i.style.background = color; return h("div",{class:"bar"}, i); }
 function iconTile(m, big){ const t = h("span",{class:"icon"+(big?" big":""),"aria-hidden":"true",text:m.icon || m.title.slice(0,1)}); t.style.background = grad(subjOf(m)); return t; }
 function visibleMissions(){ const rank = m => { const t = testFor(m.key); return (t ? "0"+t.test_date : "1") + ((CLOUD.assign[m.key]||{}).due || "9999-99-99"); };
@@ -292,7 +292,7 @@ function confetti(){ const box = h("div",{class:"confetti","aria-hidden":"true"}
   for (let i=0;i<18;i++){ const d = h("i"); d.style.left = rnd(4,96)+"%"; d.style.background = pick(cols); d.style.animationDelay = (rnd(0,30)/100)+"s"; d.style.setProperty("--dx", rnd(-40,40)+"px"); box.append(d); } return box; }
 function earned(pts){ return h("span",{class:"earned",text:`+${pts} points`}); }
 function doneScreen(title, pts, text, buttons){ const fresh = newBadges(); sfx("win");
-  show("done", h("div",{class:"card stack center done"}, confetti(), h("h1",{text:title}), earned(pts), text ? h("p",{class:"lead",text}) : null,
+  show("done", h("div",{class:"card stack center done"}, confetti(), h("h1",{text:title}), pts ? earned(pts) : null, text ? h("p",{class:"lead",text}) : null,
     fresh.length ? h("b",{text: fresh.length===1 ? "New trophy" : "New trophies"}) : null, fresh.length ? h("div",{class:"medals"}, fresh.map(b => medal(b, true))) : null, h("div",{class:"row center"}, buttons))); }
 function breakBtn(after){ return h("button",{class:"btn",text:"Take a 2-minute break",onclick:()=>breakView(after)}); }
 
@@ -312,7 +312,8 @@ function mission(m){
     h("div",{class:"card path"}, steps.map((st,i) => h("div",{class:"node"+(st.done?" done":"")+(next===st?" current":"")},
       h("span",{class:"num",text: st.done ? "✓" : String(i+1)}),
       h("div",{class:"stack",style:"gap:2px;flex:1;min-width:0"}, h("b",{text:st.name}), h("small",{text:st.sub}), h("small",{class:"note",text:st.pts+" points"})),
-      st.done && !st.can ? h("span",{class:"pill good",text:st.label}) : h("button",{class:"btn"+(next===st?" primary":""), disabled:!st.can, onclick:st.go, text:st.can?st.label:"Locked"})))));
+      st.done && !st.can ? h("span",{class:"pill good",text:st.label}) : h("button",{class:"btn"+(next===st?" primary":""), disabled:!st.can, onclick:st.go, text:st.can?st.label:"Locked"})))),
+    m.refresh ? h("div",{class:"banner"}, h("div",{class:"stack",style:"gap:2px"}, h("b",{text:"Need a refresher first?"}), h("span",{class:"note",text:"Optional. About 3 minutes: flip cards, a matching game and a listen mode. No scores."})), h("button",{class:"btn",text:"Open refresher",onclick:()=>refresher(m)})) : null);
 }
 function progressBar(i,n){ return h("div",{class:"progress"}, Array.from({length:n},(_,k)=>h("i",{class:k<=i?"on":""}))); }
 function breakView(after){
@@ -391,7 +392,7 @@ function run(m, mode){
     const pts = logEntry({t:m.key,k:"Q",s:start(),m:secs,a:st.a,c:st.c,r:st.r});
     if (p.passed) return doneScreen(`Passed: ${st.c} of 5`, pts, "4 of 5 is all you need. This check is finished and you do not need to redo it.", [h("button",{class:"btn primary",text:"Last step: explain it",onclick:()=>teach(m)}), breakBtn(back)]);
     const left = 2 - p.tries[d];
-    doneScreen(`You got ${st.c} of 5`, pts, left>0 ? "Look at the lesson again, then try one more time." : "That is two tries today. Stop here. You get fresh tries tomorrow.", [left>0 ? h("button",{class:"btn primary",text:"Read the lesson",onclick:()=>learn(m,0)}) : null, h("button",{class:"btn",text:"Back to chapter",onclick:back})]); }, back);
+    doneScreen(`You got ${st.c} of 5`, pts, left>0 ? "Do the refresher or read the lesson again, then try one more time." : "That is two tries today. Stop here. You get fresh tries tomorrow.", [m.refresh ? h("button",{class:"btn primary",text:"Do the refresher",onclick:()=>refresher(m)}) : null, left>0 ? h("button",{class:"btn"+(m.refresh?"":" primary"),text:"Read the lesson",onclick:()=>learn(m,0)}) : null, h("button",{class:"btn",text:"Back to chapter",onclick:back})]); }, back);
 }
 function warmup(pool){
   const gens = uniq(pool.flatMap(qTokens)), missed = gens.filter(g => S.missed[g] > 0).sort((a,b)=>S.missed[b]-S.missed[a]).slice(0,3);
@@ -546,6 +547,78 @@ function profileView(){
       h("div",{class:"stack",style:"gap:4px"}, h("h3",{text:nm}), h("span",{class:"note",text:S.look===k?"This is your look":"Tap to use"})), h("span")))));
 }
 
+/* ===== optional refresher: flip cards, a match game, a sort game and a worked example. No scores. ===== */
+let SEQ = null;
+function speakSeq(texts, onIndex, onDone){
+  let i = 0, stopped = false; const ctl = {stop(){ if (stopped) return; stopped = true; stopSpeak(); }};
+  if (!TTS){ if (onDone) onDone(); return ctl; }
+  const next = () => { if (stopped) return; if (i >= texts.length){ stopped = true; if (onDone) onDone(); return; } if (onIndex) onIndex(i);
+    try { const u = new SpeechSynthesisUtterance(speakable(texts[i])); u.lang = "en-US"; u.rate = 0.92; u.onend = () => { if (stopped) return; i++; setTimeout(next, 400); }; u.onerror = () => { if (stopped) return; stopped = true; if (onDone) onDone(); }; window.speechSynthesis.speak(u); }
+    catch(e){ stopped = true; if (onDone) onDone(); } };
+  stopSpeak(); next(); return ctl;
+}
+function refresher(m){
+  const R = m.refresh; if (!R) return mission(m);
+  const stages = ["cards","match"].concat(R.sort ? ["sort"] : [], R.steps ? ["steps"] : []), names = {cards:"Flip cards", match:"Match", sort:"Sort", steps:"Example"};
+  clockStart(); let si = 0;
+  const leave = () => { clock.on = false; mission(m); };
+  const frame = (body, nextBtn) => show("refresh",
+    h("div",{class:"row between"}, h("button",{class:"linkbtn",onclick:leave,text:"← Leave refresher"}), h("span",{class:"pill now",text:"Refresher"}), h("span",{class:"note",text:`Part ${si+1} of ${stages.length}: ${names[stages[si]]}`})),
+    progressBar(si, stages.length), body, h("div",{class:"actionbar"}, h("button",{class:"btn",text:"Skip this part",onclick:advance}), nextBtn));
+  const nextLabel = () => si === stages.length-1 ? "Finish" : "Next part";
+  function advance(){ si++; if (si >= stages.length) return finish(); ({cards:stageCards, match:stageMatch, sort:stageSort, steps:stageSteps})[stages[si]](); }
+  function finish(){ const secs = clockStop(), today = todayKey(), did = S.entries.some(e => e.k === "F" && e.t === m.key && dayKey(e.s*1000) === today);
+    const pts = did ? 0 : logEntry({t:m.key,k:"F",s:Math.floor(clock.start/1000),m:secs}); const st = nextStep(m);
+    doneScreen("Refresher done", pts, st ? `You are ready for the next step: ${st.label}.` : "Nice review.", [st ? h("button",{class:"btn primary",text:`Go to: ${st.label}`,onclick:st.go}) : null, h("button",{class:"btn",text:"Back to chapter",onclick:()=>mission(m)})]); }
+
+  function stageCards(){
+    const cards = R.cards; let i = 0, flipped = false, playing = false; const holder = h("div",{class:"stack"});
+    const nextBtn = h("button",{class:"btn primary",text:nextLabel(),onclick:advance});
+    const draw = () => { const c = cards[i];
+      const card = h("button",{class:"flip"+(flipped?" flipped":""),type:"button","aria-label": flipped ? "Answer side. Tap to flip back." : "Tap to flip the card",onclick:()=>{ if (playing) return; flipped = !flipped; draw(); if (flipped) autoSpeak(c.b); }},
+        h("span",{class:"face front"}, h("span",{class:"eyebrow",text:"Tap to flip"}), h("span",{class:"ftxt",text:c.f})),
+        h("span",{class:"face back"}, h("span",{class:"eyebrow",text:c.f}), h("span",{class:"btxt",text:c.b})));
+      holder.replaceChildren(
+        h("div",{class:"row between"}, h("span",{class:"note",text:`Card ${i+1} of ${cards.length}`}),
+          TTS ? h("button",{class:"listen"+(playing?" on":""),type:"button",onclick:()=>{ if (playing){ SEQ && SEQ.stop(); SEQ = null; playing = false; draw(); return; }
+            playing = true; const start = i; SEQ = speakSeq(cards.slice(start).map(x => x.f + ". " + x.b), k => { i = start + k; flipped = true; draw(); }, () => { playing = false; SEQ = null; draw(); }); draw(); }}, playing ? "■ Stop" : "▶ Listen to all cards") : null),
+        card,
+        h("div",{class:"row center"}, h("button",{class:"btn",disabled:i===0||playing,text:"← Back",onclick:()=>{ i--; flipped = false; draw(); }}),
+          listenBtn(()=>c.f + ". " + c.b),
+          h("button",{class:"btn",disabled:i===cards.length-1||playing,text:"Next card →",onclick:()=>{ i++; flipped = false; draw(); autoSpeak(cards[i].f); }}))); };
+    frame(h("div",{class:"card stack"}, h("h2",{text:"Flip the cards"}), h("p",{class:"lead",text:"Read the front, guess the answer, then tap to flip. Or listen to them all."}), holder), nextBtn); draw(); autoSpeak(cards[0].f);
+  }
+  function stageMatch(){
+    const pairs = shuffle(R.cards).slice(0,4), left = shuffle(pairs), right = shuffle(pairs); let sel = null, done = 0;
+    const msg = h("p",{class:"note",text:"Tap a card on the left, then its match on the right."}), nextBtn = h("button",{class:"btn primary",text:nextLabel(),onclick:advance});
+    const L = left.map(p => { const b = h("button",{class:"opt mcard",type:"button",text:p.f,onclick:()=>{ if (b.disabled) return; L.forEach(z=>z.classList.remove("sel")); b.classList.add("sel"); sel = p; autoSpeak(p.f); }}); return b; });
+    const Rb = right.map(p => { const b = h("button",{class:"opt mcard small",type:"button",text:p.b,onclick:()=>{ if (b.disabled) return; if (!sel){ msg.textContent = "Tap a card on the left first."; return; }
+      if (sel === p){ const lb = L[left.indexOf(p)]; [lb,b].forEach(z=>{ z.disabled = true; z.classList.remove("sel"); z.classList.add("right"); }); sel = null; done++; sfx("ok"); msg.textContent = done === pairs.length ? "All matched." : "Yes. Keep going."; if (done === pairs.length) nextBtn.focus(); }
+      else { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); msg.textContent = "Not that one. Try another."; } }}); return b; });
+    frame(h("div",{class:"card stack"}, h("h2",{text:"Match them up"}), msg, h("div",{class:"matchgrid"}, h("div",{class:"stack"},L), h("div",{class:"stack"},Rb))), nextBtn);
+  }
+  function stageSort(){
+    const items = shuffle(R.sort.items); let i = 0; const lab = {a:R.sort.a, b:R.sort.b};
+    const bins = {a:h("div",{class:"bin"}), b:h("div",{class:"bin"})}, cur = h("div",{class:"sortitem"}), msg = h("p",{class:"note",text:"Tap the group it belongs to."});
+    const nextBtn = h("button",{class:"btn primary",text:nextLabel(),onclick:advance});
+    const choose = k => { if (i >= items.length) return; const [text, ans] = items[i]; bins[ans].append(h("span",{class:"pill good",text})); const ok = k === ans; sfx(ok ? "ok" : "no");
+      msg.textContent = ok ? "Yes." : `That one goes in: ${lab[ans]}.`; i++; drawItem(); };
+    const btnA = h("button",{class:"btn bucket",type:"button",text:lab.a,onclick:()=>choose("a")}), btnB = h("button",{class:"btn bucket",type:"button",text:lab.b,onclick:()=>choose("b")});
+    const drawItem = () => { if (i >= items.length){ cur.textContent = "All sorted."; btnA.disabled = btnB.disabled = true; nextBtn.focus(); return; } cur.textContent = items[i][0]; autoSpeak(items[i][0]); };
+    frame(h("div",{class:"card stack"}, h("h2",{text:"Sort it"}), h("div",{class:"row between"}, msg, listenBtn(()=> i < items.length ? `${items[i][0]}. Is it ${lab.a}, or ${lab.b}?` : "All sorted.")), cur, h("div",{class:"opts two"}, btnA, btnB),
+      h("div",{class:"opts two"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:lab.a}), bins.a), h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:lab.b}), bins.b))), nextBtn); drawItem();
+  }
+  function stageSteps(){
+    const st = R.steps; let n = 0; const list = h("ol",{class:"steplist"}), nextBtn = h("button",{class:"btn primary",text:nextLabel(),onclick:advance});
+    const more = h("button",{class:"btn",type:"button",onclick:()=>{ if (n >= st.s.length) return; list.append(h("li",{text:st.s[n]})); autoSpeak(st.s[n]); n++; label(); }});
+    const label = () => { more.textContent = n >= st.s.length ? "All steps shown" : (n === 0 ? "Show the first step" : `Show step ${n+1} of ${st.s.length}`); more.disabled = n >= st.s.length; };
+    label();
+    frame(h("div",{class:"card stack"}, h("div",{class:"row between",style:"flex-wrap:nowrap;align-items:flex-start"}, h("h2",{text:"Watch one worked out"}), listenBtn(()=> st.q + ". " + st.s.slice(0,n).join(" "))), h("div",{class:"q small",text:st.q}), h("p",{class:"lead",text:"Try to guess each step before you show it."}), list, h("div",null,more)), nextBtn);
+    autoSpeak(st.q);
+  }
+  stageCards();
+}
+
 /* ===== saving to the family database ===== */
 const sb = (window.supabase && window.CONFIG) ? window.supabase.createClient(CONFIG.url, CONFIG.key, {auth:{persistSession:false, autoRefreshToken:false}}) : null;
 let DEVICE = null; try { DEVICE = localStorage.getItem("mm_device"); } catch(e){}
@@ -567,6 +640,7 @@ async function flush(){
       if (!error || error.code === "23505") continue;                  /* saved, or already saved */
       keep.push(snap[idx]);
       if (error.code === "42501"){ badCode = true; idx++; break; }     /* setup code no longer valid */
+      if (error.code === "23514" && snap[idx].kind === "F"){ keep.pop(); continue; }   /* database not updated for refreshers yet: skip it */
       if (!error.code){ idx++; break; }                                /* network problem: stop and retry later */
     }
   } catch(e){ keep.push(...snap.slice(idx, idx+1)); idx++; }
@@ -589,12 +663,12 @@ async function pullProgress(){
   if (!sb || !DEVICE) return;
   try { const {data, error} = await sb.rpc("device_activity", {c:DEVICE}); if (error || !Array.isArray(data)) return;
     const have = new Set(S.entries.map(e => e.i)); let added = 0;
-    data.forEach(r => { if (have.has(r.id) || !"LPQTWR".includes(r.kind)) return; const e = {i:r.id, t:r.topic, k:r.kind, s:Math.floor(Date.parse(r.started_at)/1000), m:r.secs||0};
+    data.forEach(r => { if (have.has(r.id) || !"LPQTWRF".includes(r.kind)) return; const e = {i:r.id, t:r.topic, k:r.kind, s:Math.floor(Date.parse(r.started_at)/1000), m:r.secs||0};
       if (r.attempted != null) e.a = r.attempted; if (r.correct != null) e.c = r.correct; if (r.rushed != null) e.r = r.rushed; if (r.body != null) e.x = r.body; S.entries.push(e); added++; });
     if (!added) return;
     S.entries.sort((a,b) => a.s - b.s); if (S.entries.length > 800) S.entries = S.entries.slice(-800);
     const tries = {};
-    S.entries.forEach(e => { if (e.k === "W"){ if (dayKey(e.s*1000) === todayKey()) S.warm = todayKey(); return; } if (e.k === "R") return;
+    S.entries.forEach(e => { if (e.k === "W"){ if (dayKey(e.s*1000) === todayKey()) S.warm = todayKey(); return; } if (e.k === "R" || e.k === "F") return;
       const p = prog(e.t); if (e.k === "L") p.learn = true; else if (e.k === "P") p.practice = true; else if (e.k === "T") p.teach = true;
       else if (e.k === "Q"){ p.quizBest = Math.max(p.quizBest, e.c||0); if ((e.c||0) >= 4) p.passed = true; const d = dayKey(e.s*1000); (tries[e.t] = tries[e.t] || {})[d] = (tries[e.t][d]||0) + 1; } });
     Object.keys(tries).forEach(k => { const p = prog(k); Object.keys(tries[k]).forEach(d => { p.tries[d] = Math.max(p.tries[d]||0, tries[k][d]); }); });

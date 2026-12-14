@@ -16,6 +16,18 @@ window.CONTENT = {
          check:{q:"Volleyball 40 to total 140. In simplest form that is...", options:["2:7","4:14","7:2"], answer:"2:7"}}
       ],
       gens:["ratioScale","ratioTable","ratioSimplify","ratioEquiv","ratioMethod"],
+      refresh:{
+        cards:[
+          {f:"Ratio", b:"A comparison of two amounts. Example: 3 hits for every 8 at bats."},
+          {f:"Equivalent ratios", b:"Ratios that show the same comparison. 3:8 and 6:16 are equivalent."},
+          {f:"How do you make an equivalent ratio?", b:"Multiply or divide both parts by the same number."},
+          {f:"Can you add the same number to both parts?", b:"No. Ratios are multiplicative. Use multiplication or division only."},
+          {f:"Proportion", b:"A comparison showing two equivalent ratios."},
+          {f:"Simplest form", b:"Divide both parts until you cannot divide any more. 12:8 becomes 3:2."}
+        ],
+        sort:{a:"Equivalent to 2:3", b:"Not equivalent", items:[["4:6","a"],["3:4","b"],["6:9","a"],["4:5","b"],["10:15","a"],["5:6","b"]]},
+        steps:{q:"A restaurant sold 5 plates of fajitas for every 3 plates of enchiladas. They sold 45 plates of fajitas. How many plates of enchiladas?", s:["Write the ratio: 5 fajitas to 3 enchiladas.","Ask: 5 times what makes 45? 5 × 9 = 45.","Do the same to the other part: 3 × 9 = 27.","Answer: 27 plates of enchiladas."]}
+      },
       teach:"Explain how to find an equivalent ratio. Why can you not just add the same number to both parts?" },
 
     { key:"ratio2", subject:"Math", icon:"vs", title:"Comparing ratios", blurb:"From your 12.10 notes and homework.",
@@ -28,6 +40,18 @@ window.CONTENT = {
          check:{q:"Tank 2 is 2 angelfish to 3 mollies. With 15 mollies, how many angelfish?", options:["10","14","30"], answer:"10"}}
       ],
       gens:["ratioCompare","ratioTotal","ratioMatch","ratioRate","ratioCost"],
+      refresh:{
+        cards:[
+          {f:"How do you compare two ratios?", b:"Make one part match. Then compare the other part."},
+          {f:"Scott: 2 cups almonds to 3 cups raisins. He uses 6 cups of almonds.", b:"× 3 gives 6 almonds and 9 raisins. 15 cups total."},
+          {f:"Ariel: 3 cups almonds to 5 cups sunflower seeds. She uses 6 cups of almonds.", b:"× 2 gives 6 almonds and 10 seeds. 16 cups total. Ariel's batch is larger."},
+          {f:"Dustin 3 hits per 8 at bats. Adrian 4 hits per 10 at bats. Who is better?", b:"At 40 at bats: Dustin 15 hits, Adrian 16 hits. Adrian."},
+          {f:"How do you find the total of a mix?", b:"Scale the ratio first. Then add the two parts."},
+          {f:"25 people every 30 minutes. How many per hour?", b:"An hour is 60 minutes. 30 × 2 = 60, so 25 × 2 = 50 people."}
+        ],
+        sort:{a:"Scott's mix, 2:3", b:"Ariel's mix, 3:5", items:[["4:6","a"],["6:10","b"],["6:9","a"],["9:15","b"],["8:12","a"],["12:20","b"]]},
+        steps:{q:"Dustin had 3 hits for every 8 at bats. Adrian had 4 hits for every 10 at bats. Who has the better ratio?", s:["Pick a number of at bats both tables reach: 40.","Dustin: 8 × 5 = 40, so 3 × 5 = 15 hits.","Adrian: 10 × 4 = 40, so 4 × 4 = 16 hits.","16 is more than 15. Adrian has the better ratio."]}
+      },
       teach:"Dustin had 3 hits for every 8 at bats. Adrian had 4 hits for every 10 at bats. Explain how you can tell who has the better ratio." },
 
     /* ===== Math: STAAR grade 6 reference sheet ===== */
@@ -41,6 +65,18 @@ window.CONTENT = {
          check:{q:"What is the first step for a trapezoid?", options:["Add the two bases","Multiply the two bases","Divide the height by 2"], answer:"Add the two bases"}}
       ],
       gens:["areaRect","areaTri","areaTrap","areaPick","areaWord"],
+      refresh:{
+        cards:[
+          {f:"Area", b:"The space inside a flat shape. Measured in square units."},
+          {f:"Rectangle or parallelogram", b:"A = bh. Multiply the base by the height."},
+          {f:"Triangle", b:"A = ½bh. Multiply base by height, then take half."},
+          {f:"Trapezoid", b:"A = ½(b1 + b2)h. Add the two bases, multiply by the height, take half."},
+          {f:"Where is the height of a parallelogram?", b:"Straight up from the base. Not along the slanted side."},
+          {f:"Why does a triangle use ½?", b:"A triangle is half of a parallelogram with the same base and height."}
+        ],
+        sort:{a:"Formula has ½", b:"No ½", items:[["Triangle","a"],["Rectangle","b"],["Trapezoid","a"],["Parallelogram","b"]]},
+        steps:{q:"Find the area of a trapezoid with b1 = 4 cm, b2 = 10 cm and h = 6 cm.", s:["Add the bases: 4 + 10 = 14.","Multiply by the height: 14 × 6 = 84.","Take half: 84 ÷ 2 = 42.","Answer: 42 square centimeters."]}
+      },
       teach:"Explain how to find the area of a triangle. Why do you take half?" },
 
     { key:"vol1", subject:"Math", icon:"V", title:"Volume of a rectangular prism", blurb:"Use V = Bh.",
@@ -53,6 +89,18 @@ window.CONTENT = {
          check:{q:"V = 40 and B = 8. What is h?", options:["5","32","48"], answer:"5"}}
       ],
       gens:["volLwh","volBh","volMissing","volBase"],
+      refresh:{
+        cards:[
+          {f:"Volume", b:"The space inside a solid shape, like a box. Measured in cubic units."},
+          {f:"V = Bh", b:"Volume equals the area of the base times the height."},
+          {f:"What is the capital B?", b:"The area of the base. For a rectangular prism, B = length × width."},
+          {f:"Find B when l = 5 and w = 3", b:"B = 5 × 3 = 15."},
+          {f:"Find h when V = 60 and B = 15", b:"h = V ÷ B = 60 ÷ 15 = 4."},
+          {f:"Area or volume: which uses cubic units?", b:"Volume. Area uses square units."}
+        ],
+        sort:{a:"Area (square units)", b:"Volume (cubic units)", items:[["A rug on the floor","a"],["Water in a fish tank","b"],["A wall to paint","a"],["Sand in a box","b"],["A page in a book","a"],["Space inside a shipping box","b"]]},
+        steps:{q:"Find the volume of a rectangular prism with l = 5 cm, w = 3 cm and h = 4 cm.", s:["Find B, the area of the base: 5 × 3 = 15.","Use V = Bh: 15 × 4 = 60.","Answer: 60 cubic centimeters."]}
+      },
       teach:"Explain how to find the volume of a box using V = Bh. What is the capital B?" },
 
     { key:"conv1", subject:"Math", icon:"⇄", title:"Unit conversions", blurb:"Length, capacity and weight.",
@@ -65,6 +113,18 @@ window.CONTENT = {
          check:{q:"12 quarts = how many gallons?", options:["3","48","8"], answer:"3"}}
       ],
       gens:["convDown","convUp","convOp","convFact"],
+      refresh:{
+        cards:[
+          {f:"1 yard = ? feet", b:"3 feet."},
+          {f:"1 foot = ? inches", b:"12 inches."},
+          {f:"1 pound = ? ounces", b:"16 ounces."},
+          {f:"1 gallon = ? quarts", b:"4 quarts."},
+          {f:"Bigger unit to smaller unit", b:"Multiply. Small units are smaller, so you need more of them."},
+          {f:"Smaller unit to bigger unit", b:"Divide. Big units are bigger, so you need fewer of them."}
+        ],
+        sort:{a:"Multiply", b:"Divide", items:[["Yards to feet","a"],["Ounces to pounds","b"],["Feet to inches","a"],["Meters to kilometers","b"],["Gallons to quarts","a"],["Cups to pints","b"]]},
+        steps:{q:"32 ounces is how many pounds?", s:["Find the fact on the reference sheet: 1 pound = 16 ounces.","Ounces to pounds is small to big, so divide.","32 ÷ 16 = 2.","Answer: 2 pounds."]}
+      },
       teach:"Explain how you know when to multiply and when to divide when you change units. Give an example." },
 
     /* ===== Social Studies: Fall final study guide ===== */
@@ -91,6 +151,18 @@ window.CONTENT = {
         {q:"Raw materials found in nature that are used to produce goods and services are...", options:["Natural resources","Cultures","Landforms","Industries"], answer:"Natural resources", explain:"Natural resources are raw materials from nature.", hint:"Cotton, fossil fuels and iron are examples."},
         {q:"Which of these is a natural resource?", options:["Cotton","A car","A road","A store"], answer:"Cotton", explain:"Cotton is found in nature. The others are made by people.", hint:"Which one comes straight from nature?"}
       ],
+      refresh:{
+        cards:[
+          {f:"Peninsula", b:"Land just off the mainland with water on three sides."},
+          {f:"Isthmus", b:"A narrow strip of land that connects two larger areas of land."},
+          {f:"Island", b:"An area of land surrounded by water."},
+          {f:"Canyon", b:"A deep valley with steep rock sides, often with a river flowing through it."},
+          {f:"Culture", b:"The way of life of a group of people with common values and beliefs."},
+          {f:"Cultural diffusion", b:"Spreading new goods, products or ideas from one culture to another. Example: McDonald's in Europe."},
+          {f:"Natural resource", b:"Raw materials found in nature used to produce goods and services. Examples: cotton, fossil fuels, iron."}
+        ],
+        sort:{a:"Adapt (change yourself)", b:"Modify (change the environment)", items:[["Wearing a jacket","a"],["Building a road","b"],["Stilts on a house","a"],["Building a seawall","b"]]}
+      },
       teach:"Explain the difference between adapting and modifying. Give one example of each." },
 
     { key:"ss_map", subject:"Social Studies", icon:"✛", title:"Maps and the globe", blurb:"Fall final, part 2 of 5.",
@@ -117,6 +189,19 @@ window.CONTENT = {
         {q:"Which of these is an ocean?", options:["Indian","Africa","Europe","Antarctica"], answer:"Indian", explain:"The Indian Ocean is on the map between Africa and Australia. The others are continents.", hint:"Three of these are continents."},
         {q:"Which continent is at the very bottom of the map?", options:["Antarctica","Australia","South America","Africa"], answer:"Antarctica", explain:"Antarctica is at the bottom, below the Antarctic Circle.", hint:"It shares its name with a circle."}
       ],
+      refresh:{
+        cards:[
+          {f:"Latitude", b:"Horizontal lines that measure north and south."},
+          {f:"Longitude", b:"Vertical lines that measure east and west."},
+          {f:"Equator", b:"Divides the Earth into the Northern and Southern hemispheres."},
+          {f:"Prime meridian", b:"Divides the Earth into the Western and Eastern hemispheres."},
+          {f:"Compass", b:"A tool to help find direction on a map."},
+          {f:"Cardinal directions", b:"The four main directions: N, S, E and W."},
+          {f:"Intermediate directions", b:"The points halfway between: NE, SE, NW and SW."},
+          {f:"Scale", b:"The relationship between distance on the map and distance in real life."}
+        ],
+        sort:{a:"Continent", b:"Ocean", items:[["Africa","a"],["Pacific","b"],["Asia","a"],["Indian","b"],["Antarctica","a"],["Atlantic","b"],["Europe","a"],["Arctic","b"]]}
+      },
       teach:"Explain the difference between latitude and longitude. What do the equator and the prime meridian divide?" },
 
     { key:"ss_gov", subject:"Social Studies", icon:"★", title:"Governments and economic systems", blurb:"Fall final, part 3 of 5.",
@@ -142,6 +227,19 @@ window.CONTENT = {
         {q:"Free enterprise is also called a...", options:["Free market","Command economy","Absolute monarchy"], answer:"Free market", explain:"The study guide calls it free enterprise or free market.", hint:"It has the word free in it."},
         {q:"In which system would you find the most privately owned businesses?", options:["Free enterprise","Communist","Socialist"], answer:"Free enterprise", explain:"Low government control means more businesses owned by people.", hint:"Least government control."}
       ],
+      refresh:{
+        cards:[
+          {f:"Limited government", b:"Limits are placed on leaders' powers by a constitution or the people."},
+          {f:"Unlimited government", b:"Those who make the laws are not required to obey them. No limits on leaders' power."},
+          {f:"Democracy", b:"The people participate. Citizens vote directly on each and every issue."},
+          {f:"Dictatorship", b:"Leaders rise to power, or take it by force, and have complete power. Usually military control."},
+          {f:"Absolute monarchy", b:"A king or queen is born into power and governs with complete power."},
+          {f:"Communist", b:"Command economy. High degree of government control."},
+          {f:"Socialist", b:"Some public ownership of land and/or natural resources."},
+          {f:"Free enterprise", b:"Market economy. Low degree of government control. Most privately owned businesses."}
+        ],
+        sort:{a:"Limited government", b:"Unlimited government", items:[["Democracy","a"],["Dictatorship","b"],["Republic","a"],["Absolute monarchy","b"],["Constitutional monarchy","a"]]}
+      },
       teach:"Explain the difference between limited and unlimited government. Give one example of each." },
 
     { key:"ss_econ", subject:"Social Studies", icon:"$", title:"Scarcity, supply and demand", blurb:"Fall final, part 4 of 5.",
@@ -166,6 +264,17 @@ window.CONTENT = {
         {q:"Which belongs to a developed country?", options:["High standard of living","Low literacy rate","Low GDP per capita"], answer:"High standard of living", explain:"Developed countries have a high standard of living.", hint:"Look for the word high."},
         {q:"Which belongs to a developing country?", options:["Low literacy rate","High life expectancy","High GDP per capita"], answer:"Low literacy rate", explain:"Developing countries have a low literacy rate.", hint:"Look for the word low."}
       ],
+      refresh:{
+        cards:[
+          {f:"Scarcity", b:"A shortage of a good. The want is greater than the supply. Example: bottled water during a hurricane."},
+          {f:"Low demand and high supply", b:"The price falls."},
+          {f:"High demand and low supply", b:"The price rises."},
+          {f:"Developed country", b:"High standard of living, high literacy rate, high GDP per capita, high life expectancy."},
+          {f:"Developing country", b:"Low standard of living, low literacy rate, low GDP per capita, low life expectancy."},
+          {f:"In the table, which is more developed: U.S.A. or India?", b:"The U.S.A. India is developing: 71% literacy, life expectancy 68, GDP per capita $6,200."}
+        ],
+        sort:{a:"Developed country", b:"Developing country", items:[["High standard of living","a"],["Low life expectancy","b"],["High literacy rate","a"],["Low literacy rate","b"],["High GDP per capita","a"],["Low GDP per capita","b"],["High life expectancy","a"],["Low standard of living","b"]]}
+      },
       teach:"Explain what happens to the price when demand is high and supply is low. Give an example." },
 
     { key:"ss_ind", subject:"Social Studies", icon:"⬢", title:"Factors of production and industries", blurb:"Fall final, part 5 of 5.",
@@ -193,6 +302,20 @@ window.CONTENT = {
         {q:"A hairstylist works in which type of industry?", options:["Service","Retail","Agriculture","Wholesale"], answer:"Service", explain:"A hairstylist provides a service, not a good.", hint:"No goods are sold."},
         {q:"Target and Nike stores are examples of...", options:["Retail","Wholesale","Manufacturing","Service"], answer:"Retail", explain:"They sell goods in small quantities to consumers.", hint:"You shop there yourself."}
       ],
+      refresh:{
+        cards:[
+          {f:"Land", b:"Natural resources available for production. Examples: cotton, fossil fuels."},
+          {f:"Labor", b:"The human input into production. Examples: fast food workers, factory workers, farmers."},
+          {f:"Entrepreneur", b:"Individuals who organize the factors of production and take risks."},
+          {f:"Capital", b:"Goods used in the supply of other products. Examples: machines, tractors, buildings."},
+          {f:"Agriculture", b:"Growing crops and raising animals for food and labor. Example: dairy farm."},
+          {f:"Manufacturing", b:"Producing goods by hand or machinery, usually in a factory. Example: car factory."},
+          {f:"Wholesale", b:"The middleman. Buys in bulk and sells to retailers. Examples: Costco, Sam's Club."},
+          {f:"Retail", b:"Sells goods in small quantities to consumers. Examples: stores in the mall, Target."},
+          {f:"Service", b:"Provides services rather than goods. Examples: teacher, doctor, hairstylist, lawyer."}
+        ],
+        sort:{a:"Factor of production", b:"Type of industry", items:[["Land","a"],["Retail","b"],["Labor","a"],["Service","b"],["Capital","a"],["Agriculture","b"],["Entrepreneur","a"],["Wholesale","b"]]}
+      },
       teach:"Explain the difference between wholesale and retail. Give one example of each." }
   ]
 };

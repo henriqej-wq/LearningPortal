@@ -70,7 +70,7 @@ async function saveSetting(key, value){ const {error} = await sb.from("settings"
 /* ---------- progress ---------- */
 function chapterStat(k, all){ const es = all.filter(e=>e.t===k), q = es.filter(e=>e.k==="Q"), best = q.length?Math.max(...q.map(e=>e.c)):-1;
   const st = {L:es.some(e=>e.k==="L"), P:es.filter(e=>e.k==="P").sort((a,b)=>b.s-a.s)[0], best, tries:q.length, passed:best>=4, T:es.some(e=>e.k==="T"), secs:es.reduce((a,e)=>a+e.m,0), last:es.length?Math.max(...es.map(e=>e.s)):0};
-  st.steps = (st.L?1:0)+(st.P?1:0)+(st.passed?1:0)+(st.T?1:0); return st; }
+  st.steps = (st.L?1:0)+(st.P?1:0)+(st.passed?1:0)+(st.T?1:0); st.F = es.filter(e=>e.k==="F").length; return st; }
 function copyText(btn, text, done){ navigator.clipboard.writeText(text).then(() => { btn.textContent = done; }, () => { btn.textContent = "Copy did not work on this device"; }); }
 function weekStats(es){ const q = es.filter(e=>e.k==="Q"), qa = q.reduce((a,e)=>a+e.a,0);
   return {mins:Math.round(es.reduce((a,e)=>a+e.m,0)/60), days:new Set(es.map(e=>dayKey(e.s*1000))).size, steps:es.length, check: qa ? Math.round(100*q.reduce((a,e)=>a+e.c,0)/qa) : null}; }
@@ -113,13 +113,13 @@ function progressView(){
           s.P?h("span",{class:"pill good",text:`Practice ${s.P.c} of ${s.P.a}`}):h("span",{class:"pill",text:"Practice: not yet"}),
           s.best<0?h("span",{class:"pill",text:"Check: not yet"}):h("span",{class:"pill "+(s.passed?"good":"bad"),text:`Check ${s.best} of 5, ${s.tries} ${s.tries===1?"try":"tries"}`}),
           pill(s.T,"Explained","Explain: not yet")),
-        h("span",{class:"note",text:`${s.secs?mins(s.secs):"No time yet"}${s.last?` · last worked ${fmtDay(s.last*1000)}`:""}${due?` · finish by ${niceDate(due)}`:""}`})); })));
+        h("span",{class:"note",text:`${s.secs?mins(s.secs):"No time yet"}${s.F?` \u00B7 ${s.F} ${s.F===1?"refresher":"refreshers"}`:""}${s.last?` · last worked ${fmtDay(s.last*1000)}`:""}${due?` · finish by ${niceDate(due)}`:""}`})); })));
   if (!all.length) out.push(h("div",{class:"card"},h("b",{text:"No activity yet"}),h("p",{class:"lead",text:"When he finishes a lesson, practice, check or explanation, it shows here within a minute. If you expected to see activity, check that you signed in with the parent email."})));
   else {
     out.push(h("div",{class:"card stack"}, h("h2",{text:"Study log"}), h("div",{class:"tblwrap"}, h("table",{class:"dash"},
       h("tr",null,["When","What","Step","Active time","Result"].map(t=>h("th",{text:t}))),
       all.slice(0,100).map(e => h("tr",null, h("td",{text:`${fmtDay(e.s*1000)}, ${fmtTime(e.s*1000)}`}), h("td",{text:titleFor(e.t)}), h("td",{text:STEP_NAME[e.k]||e.k}), h("td",{text:mins(e.m)}),
-        h("td",{text: e.k==="T" ? `${(e.x.match(/\S+/g)||[]).length} words` : e.a ? `${e.c} of ${e.a}${e.k==="L"?" quick checks":""}${e.r?`, ${e.r} rushed`:""}` : "Read"})))))));
+        h("td",{text: e.k==="T" ? `${(e.x.match(/\S+/g)||[]).length} words` : e.a ? `${e.c} of ${e.a}${e.k==="L"?" quick checks":""}${e.r?`, ${e.r} rushed`:""}` : e.k==="F" ? "Reviewed" : "Read"})))))));
     const teaches = all.filter(e=>e.k==="T");
     if (teaches.length){ const text = "Please grade these explanations from my 6th grader for understanding (1 to 4) with one sentence each:\n\n" + teaches.map(e => { const m = missionByKey(e.t); return `Topic: ${m?m.title:e.t}\nQuestion: ${m?m.teach:""}\nDate: ${fmtDay(e.s*1000)}\nHis answer: ${e.x}`; }).join("\n\n");
       const cb = h("button",{class:"btn",text:"Copy explanations for Claude to grade",onclick:()=>copyText(cb, text, "Copied. Paste it to Claude.")});
@@ -200,7 +200,7 @@ function planView(){
   const rpts = h("input",{type:"text",inputmode:"numeric",id:"rwPts",class:"num",placeholder:"300"});
   const wmsg = h("span",{class:"note"});
   const saveRewards = async next => { try { await saveSetting("rewards", {items:next}); planView(); } catch(e){ wmsg.textContent = "Could not save. Try again."; } };
-  out.push(h("div",{class:"card stack"}, h("h2",{text:"Rewards"}), h("p",{class:"note",text:`He earns points for finishing steps, not for perfect scores: 10 for a lesson or warm-up, 15 for practice or a test review, up to 25 for a check, 20 for an explanation. He has ${pts} points. The next reward shows on his home screen.`}),
+  out.push(h("div",{class:"card stack"}, h("h2",{text:"Rewards"}), h("p",{class:"note",text:`He earns points for finishing steps, not for perfect scores: 5 for a refresher, 10 for a lesson or warm-up, 15 for practice or a test review, up to 25 for a check, 20 for an explanation. He has ${pts} points. The next reward shows on his home screen.`}),
     items.length ? items.map((r,i) => { const cb = h("input",{type:"checkbox",id:"rw_"+i}); cb.checked = !!r.given;
       cb.addEventListener("change", () => saveRewards(items.map((x,j)=> j===i ? Object.assign({},x,{given:cb.checked}) : x)));
       return h("div",{class:"chapter"}, h("div",{class:"row between"}, h("div",null,h("b",{text:r.name}),h("span",{class:"note",text:`  ${r.points} points`})),

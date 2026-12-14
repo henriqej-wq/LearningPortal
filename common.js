@@ -24,8 +24,8 @@ const newId = () => "e" + Date.now().toString(36) + Math.random().toString(36).s
 const missionByKey = k => CONTENT.missions.find(m => m.key === k);
 
 /* points are for effort: finishing steps, not perfect scores */
-const ptsFor = e => e.k==="L" ? 10 : e.k==="P" ? 15 : e.k==="Q" ? 15 + ((e.c||0) >= 4 ? 10 : 0) : e.k==="T" ? 20 : e.k==="W" ? 10 : e.k==="R" ? 15 : 0;
-const STEP_NAME = {L:"Lesson", P:"Practice", Q:"Check", T:"Explanation", W:"Warm-up", R:"Test review"};
+const ptsFor = e => e.k==="L" ? 10 : e.k==="P" ? 15 : e.k==="Q" ? 15 + ((e.c||0) >= 4 ? 10 : 0) : e.k==="T" ? 20 : e.k==="W" ? 10 : e.k==="R" ? 15 : e.k==="F" ? 5 : 0;
+const STEP_NAME = {L:"Lesson", P:"Practice", Q:"Check", T:"Explanation", W:"Warm-up", R:"Test review", F:"Refresher"};
 const todayKey = () => dayKey(Date.now());
 const daysUntil = d => Math.round((Date.parse(d+"T12:00:00") - Date.parse(todayKey()+"T12:00:00")) / 86400000);
 const niceDate = d => new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
