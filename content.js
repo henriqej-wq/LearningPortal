@@ -1,6 +1,7 @@
 /* Chapters, lessons and question types. This is the file that changes when new topics are added.
    Math: ratios (12.10 class notes), enVision Topics 1 to 5 (family overview pages), measurement (STAAR reference sheet).
    Science: 6.8A potential and kinetic energy, forms of energy; 6.8B energy in systems (teacher review sets and answer keys).
+   English Language Arts: semester 1 review (topics from the Canvas modules).
    Social Studies: Fall Final study guide. */
 window.CONTENT = {
  "name": "Learning Portal OH",
@@ -5575,6 +5576,1198 @@ window.CONTENT = {
     }
    },
    "teach": "Explain how energy gets from the Sun to a hawk in a food web. Why does the hawk not get all of it?"
+  },
+  {
+   "key": "ela_genre",
+   "subject": "English Language Arts",
+   "unit": "Semester 1 review",
+   "icon": "Aa",
+   "title": "Genres: fiction, nonfiction, poetry, drama",
+   "blurb": "This week's genre review.",
+   "learn": [
+    {
+     "h": "Fiction or nonfiction?",
+     "p": [
+      "Fiction is a made-up story. It has characters, a setting, a plot and a theme.",
+      "Nonfiction is about real people, places and events. Its job is to inform, explain or persuade."
+     ],
+     "ex": "The Wild Robot: fiction.\nAn article about how robots are built: nonfiction.",
+     "check": {
+      "q": "A made-up story with characters and a plot is...",
+      "options": [
+       "Fiction",
+       "Nonfiction"
+      ],
+      "answer": "Fiction"
+     }
+    },
+    {
+     "h": "Poetry",
+     "p": [
+      "Poetry is written in lines and stanzas, not sentences and paragraphs.",
+      "Poets use rhyme, rhythm and figurative language to create a feeling or a picture in your mind."
+     ],
+     "ex": "A stanza is a group of lines, like a paragraph in a poem.",
+     "check": {
+      "q": "A group of lines in a poem is called a...",
+      "options": [
+       "Stanza",
+       "Paragraph",
+       "Scene"
+      ],
+      "answer": "Stanza"
+     }
+    },
+    {
+     "h": "Drama",
+     "p": [
+      "Drama is a story written to be performed. It is told through dialogue.",
+      "It is split into acts and scenes. Stage directions tell the actors what to do."
+     ],
+     "ex": "Dr. Jekyll and Mr. Hyde, written as a play: drama.",
+     "check": {
+      "q": "Which genre is written to be performed on a stage?",
+      "options": [
+       "Drama",
+       "Poetry",
+       "Nonfiction"
+      ],
+      "answer": "Drama"
+     }
+    }
+   ],
+   "bank": [
+    {
+     "q": "Which genre tells about real people, places and events?",
+     "answer": "Nonfiction",
+     "options": [
+      "Nonfiction",
+      "Fiction",
+      "Drama",
+      "Poetry"
+     ],
+     "explain": "Nonfiction is factual."
+    },
+    {
+     "q": "Which genre is written in lines and stanzas?",
+     "answer": "Poetry",
+     "options": [
+      "Poetry",
+      "Drama",
+      "Nonfiction",
+      "Fiction"
+     ],
+     "explain": "Poems are built from lines grouped into stanzas."
+    },
+    {
+     "q": "Which genre is told mostly through dialogue and stage directions?",
+     "answer": "Drama",
+     "options": [
+      "Drama",
+      "Poetry",
+      "Nonfiction",
+      "Fiction"
+     ],
+     "explain": "A drama is a script for actors."
+    },
+    {
+     "q": "A story about a robot who learns to live with animals on an island is...",
+     "answer": "Fiction",
+     "options": [
+      "Fiction",
+      "Nonfiction",
+      "Drama"
+     ],
+     "explain": "It is a made-up story told in paragraphs."
+    },
+    {
+     "q": "A biography of a real inventor is...",
+     "answer": "Nonfiction",
+     "options": [
+      "Nonfiction",
+      "Fiction",
+      "Poetry",
+      "Drama"
+     ],
+     "explain": "A biography tells the true story of a real person's life."
+    },
+    {
+     "q": "What is the plot of a story?",
+     "answer": "The events that happen, in order",
+     "options": [
+      "The events that happen, in order",
+      "Where and when it happens",
+      "The lesson of the story",
+      "The person telling the story"
+     ],
+     "explain": "Plot is what happens."
+    },
+    {
+     "q": "What is the setting of a story?",
+     "answer": "Where and when it happens",
+     "options": [
+      "Where and when it happens",
+      "The main problem",
+      "The lesson or message",
+      "The main character"
+     ],
+     "explain": "Setting is the time and place."
+    },
+    {
+     "q": "What is the theme of a story?",
+     "answer": "The message or lesson about life",
+     "options": [
+      "The message or lesson about life",
+      "The list of characters",
+      "The title",
+      "The place it happens"
+     ],
+     "explain": "Theme is the big idea the author wants you to take away."
+    },
+    {
+     "q": "The problem a character faces in a story is called the...",
+     "answer": "Conflict",
+     "options": [
+      "Conflict",
+      "Setting",
+      "Theme",
+      "Stanza"
+     ],
+     "explain": "Conflict is the struggle that drives the plot."
+    },
+    {
+     "q": "What is the main purpose of most nonfiction?",
+     "answer": "To inform or explain",
+     "options": [
+      "To inform or explain",
+      "To be performed on stage",
+      "To rhyme",
+      "To tell a made-up story"
+     ],
+     "explain": "Nonfiction gives real information."
+    },
+    {
+     "q": "\"The wind whispered through the trees\" is an example of...",
+     "answer": "Personification",
+     "options": [
+      "Personification",
+      "Simile",
+      "Rhyme",
+      "Dialogue"
+     ],
+     "explain": "The wind is given a human action: whispering."
+    },
+    {
+     "q": "\"Her smile was as bright as the sun\" is an example of...",
+     "answer": "A simile",
+     "options": [
+      "A simile",
+      "A metaphor",
+      "Personification",
+      "A stage direction"
+     ],
+     "explain": "A simile compares two things using like or as."
+    },
+    {
+     "q": "\"The classroom was a zoo\" is an example of...",
+     "answer": "A metaphor",
+     "options": [
+      "A metaphor",
+      "A simile",
+      "Rhyme",
+      "A fact"
+     ],
+     "explain": "A metaphor says one thing is another, without like or as."
+    },
+    {
+     "q": "Words in a play that tell actors how to move or speak are called...",
+     "answer": "Stage directions",
+     "options": [
+      "Stage directions",
+      "Dialogue",
+      "Stanzas",
+      "Captions"
+     ],
+     "explain": "They are usually in italics or parentheses."
+    },
+    {
+     "q": "Which features would you expect in a nonfiction article?",
+     "answer": "Headings, captions and diagrams",
+     "options": [
+      "Headings, captions and diagrams",
+      "Acts and scenes",
+      "Stanzas and rhyme",
+      "A cast of characters"
+     ],
+     "explain": "Text features help readers find and understand information."
+    },
+    {
+     "q": "Who is the narrator?",
+     "answer": "The voice that tells the story",
+     "options": [
+      "The voice that tells the story",
+      "The author's best friend",
+      "The main problem",
+      "The person who performs it"
+     ],
+     "explain": "The narrator tells the story to the reader."
+    }
+   ],
+   "refresh": {
+    "cards": [
+     {
+      "f": "Fiction",
+      "b": "A made-up story with characters, setting, plot and theme."
+     },
+     {
+      "f": "Nonfiction",
+      "b": "Writing about real people, places and events. It informs or explains."
+     },
+     {
+      "f": "Poetry",
+      "b": "Written in lines and stanzas. Uses rhyme, rhythm and figurative language."
+     },
+     {
+      "f": "Drama",
+      "b": "A story written to be performed. Told through dialogue and stage directions."
+     },
+     {
+      "f": "Theme",
+      "b": "The message or lesson about life."
+     },
+     {
+      "f": "Stanza",
+      "b": "A group of lines in a poem."
+     }
+    ],
+    "sort": {
+     "a": "Fiction",
+     "b": "Nonfiction",
+     "items": [
+      [
+       "A novel about a talking robot",
+       "a"
+      ],
+      [
+       "A news article",
+       "b"
+      ],
+      [
+       "A fairy tale",
+       "a"
+      ],
+      [
+       "A biography",
+       "b"
+      ],
+      [
+       "A science fiction story",
+       "a"
+      ],
+      [
+       "A how-to guide",
+       "b"
+      ]
+     ]
+    },
+    "steps": {
+     "q": "You are given a text. How do you tell which genre it is?",
+     "s": [
+      "Look at the shape. Lines and stanzas mean poetry.",
+      "Character names followed by their words, plus stage directions, mean drama.",
+      "Paragraphs about real facts, with headings or captions, mean nonfiction.",
+      "Paragraphs telling a made-up story mean fiction."
+     ]
+    }
+   },
+   "teach": "Explain how you can tell a poem, a drama, a fiction story and a nonfiction article apart."
+  },
+  {
+   "key": "ela_drama",
+   "subject": "English Language Arts",
+   "unit": "Semester 1 review",
+   "icon": "Act",
+   "title": "Elements of drama and making inferences",
+   "blurb": "From the drama unit (Nov 16 to Dec 4).",
+   "learn": [
+    {
+     "h": "The parts of a play",
+     "p": [
+      "A play is divided into acts. Acts are divided into scenes.",
+      "The cast of characters lists who is in the play. The script is the written text."
+     ],
+     "ex": "Act 1, Scene 2 means the second scene of the first act.",
+     "check": {
+      "q": "A play is divided into acts, and acts are divided into...",
+      "options": [
+       "Scenes",
+       "Stanzas",
+       "Chapters"
+      ],
+      "answer": "Scenes"
+     }
+    },
+    {
+     "h": "Dialogue and stage directions",
+     "p": [
+      "Dialogue is the words the characters say. It comes after the character's name.",
+      "Stage directions tell actors how to move or speak. They are not read aloud."
+     ],
+     "ex": "JIMMY: (quietly, looking at the door) I have to go.\n\"(quietly, looking at the door)\" is the stage direction.",
+     "check": {
+      "q": "In a script, the words in parentheses are usually...",
+      "options": [
+       "Stage directions",
+       "Dialogue",
+       "The title"
+      ],
+      "answer": "Stage directions"
+     }
+    },
+    {
+     "h": "Making inferences",
+     "p": [
+      "An inference is a smart guess. You use clues from the text plus what you already know.",
+      "In a play there is often no narrator to explain feelings, so you infer them from what characters say and do."
+     ],
+     "ex": "A character slams the door and will not speak.\nInference: the character is angry.",
+     "check": {
+      "q": "An inference is based on...",
+      "options": [
+       "Text clues plus what you already know",
+       "Only the title",
+       "A wild guess"
+      ],
+      "answer": "Text clues plus what you already know"
+     }
+    }
+   ],
+   "bank": [
+    {
+     "q": "What is dialogue?",
+     "answer": "The words the characters speak",
+     "options": [
+      "The words the characters speak",
+      "Directions for the actors",
+      "The list of characters",
+      "The place the play happens"
+     ],
+     "explain": "Dialogue is the conversation."
+    },
+    {
+     "q": "What do stage directions do?",
+     "answer": "Tell actors how to move, speak or what the stage looks like",
+     "options": [
+      "Tell actors how to move, speak or what the stage looks like",
+      "Tell the audience the theme",
+      "List the rhyming words",
+      "Give the author's biography"
+     ],
+     "explain": "They guide the performance."
+    },
+    {
+     "q": "What is a script?",
+     "answer": "The written text of a play",
+     "options": [
+      "The written text of a play",
+      "A group of lines in a poem",
+      "A true story",
+      "A summary of a novel"
+     ],
+     "explain": "Actors read from the script."
+    },
+    {
+     "q": "The list of people in a play is called the...",
+     "answer": "Cast of characters",
+     "options": [
+      "Cast of characters",
+      "Glossary",
+      "Table of contents",
+      "Stanza"
+     ],
+     "explain": "It appears at the start of the script."
+    },
+    {
+     "q": "What is a scene?",
+     "answer": "A smaller part of an act, in one time and place",
+     "options": [
+      "A smaller part of an act, in one time and place",
+      "The lesson of the play",
+      "The whole play",
+      "A stage direction"
+     ],
+     "explain": "A new scene usually means a new time or place."
+    },
+    {
+     "q": "A playwright is...",
+     "answer": "The person who writes a play",
+     "options": [
+      "The person who writes a play",
+      "The main actor",
+      "The person who builds the stage",
+      "The narrator"
+     ],
+     "explain": "Playwright means play writer."
+    },
+    {
+     "q": "Objects that actors use on stage are called...",
+     "answer": "Props",
+     "options": [
+      "Props",
+      "Acts",
+      "Captions",
+      "Themes"
+     ],
+     "explain": "A letter, a key or a cup can be props."
+    },
+    {
+     "q": "In a drama, how do you mostly learn what a character is like?",
+     "answer": "From what the character says and does",
+     "options": [
+      "From what the character says and does",
+      "From the table of contents",
+      "From long descriptions by a narrator",
+      "From the rhyme scheme"
+     ],
+     "explain": "Dialogue and actions reveal character."
+    },
+    {
+     "q": "A character keeps checking the clock and tapping her foot. What can you infer?",
+     "answer": "She is impatient or nervous",
+     "options": [
+      "She is impatient or nervous",
+      "She is asleep",
+      "She is very calm",
+      "She is hungry"
+     ],
+     "explain": "The actions are clues to her feelings."
+    },
+    {
+     "q": "A character says \"I'm fine\" while wiping away tears. What can you infer?",
+     "answer": "The character is upset but hiding it",
+     "options": [
+      "The character is upset but hiding it",
+      "The character is truly fine",
+      "The character is laughing",
+      "The character is bored"
+     ],
+     "explain": "The action tells you more than the words."
+    },
+    {
+     "q": "Which is the best evidence for an inference?",
+     "answer": "A quote or detail from the text",
+     "options": [
+      "A quote or detail from the text",
+      "Your favorite part",
+      "The number of pages",
+      "What a friend thinks"
+     ],
+     "explain": "Inferences must be supported by the text."
+    },
+    {
+     "q": "In Dr. Jekyll and Mr. Hyde, one man has two very different sides. That idea, that people can have good and bad in them, is the...",
+     "answer": "Theme",
+     "options": [
+      "Theme",
+      "Setting",
+      "Stage direction",
+      "Cast"
+     ],
+     "explain": "A theme is a message about life."
+    },
+    {
+     "q": "What is a monologue?",
+     "answer": "A long speech by one character",
+     "options": [
+      "A long speech by one character",
+      "A talk between two characters",
+      "A list of props",
+      "The end of a scene"
+     ],
+     "explain": "Mono means one."
+    },
+    {
+     "q": "How is a drama different from a fiction story?",
+     "answer": "It is written as dialogue to be performed",
+     "options": [
+      "It is written as dialogue to be performed",
+      "It is always true",
+      "It never has characters",
+      "It has no plot"
+     ],
+     "explain": "Both tell stories, but a drama is a script."
+    }
+   ],
+   "refresh": {
+    "cards": [
+     {
+      "f": "Act",
+      "b": "A large part of a play."
+     },
+     {
+      "f": "Scene",
+      "b": "A smaller part of an act, in one time and place."
+     },
+     {
+      "f": "Dialogue",
+      "b": "The words the characters speak."
+     },
+     {
+      "f": "Stage directions",
+      "b": "Notes that tell actors how to move or speak. Not read aloud."
+     },
+     {
+      "f": "Playwright",
+      "b": "The person who writes a play."
+     },
+     {
+      "f": "Inference",
+      "b": "A smart guess from text clues plus what you already know."
+     }
+    ],
+    "sort": {
+     "a": "Dialogue",
+     "b": "Stage direction",
+     "items": [
+      [
+       "\"I have to go.\"",
+       "a"
+      ],
+      [
+       "(slams the door)",
+       "b"
+      ],
+      [
+       "\"Where were you?\"",
+       "a"
+      ],
+      [
+       "(whispering)",
+       "b"
+      ],
+      [
+       "\"It wasn't me!\"",
+       "a"
+      ],
+      [
+       "(lights dim)",
+       "b"
+      ]
+     ]
+    },
+    "steps": {
+     "q": "A character in a play reads a letter, crumples it and throws it in the fire. How does the character feel?",
+     "s": [
+      "Find the clues: crumples the letter, throws it in the fire.",
+      "Think about what you know: people destroy things that upset them.",
+      "Put them together: the letter had bad or upsetting news.",
+      "Inference: the character is angry or upset. The evidence is the action."
+     ]
+    }
+   },
+   "teach": "Explain what an inference is. Give an example using something a character does."
+  },
+  {
+   "key": "ela_nonfic",
+   "subject": "English Language Arts",
+   "unit": "Semester 1 review",
+   "icon": "¶",
+   "title": "Text features and text structures",
+   "blurb": "From the nonfiction unit (October).",
+   "learn": [
+    {
+     "h": "Text features",
+     "p": [
+      "Text features are the parts of a nonfiction text that are not the main paragraphs.",
+      "They help you find information and understand it."
+     ],
+     "viz": {
+      "type": "grid",
+      "head": [
+       "Feature",
+       "What it does"
+      ],
+      "rows": [
+       [
+        "Heading",
+        "Tells what a section is about"
+       ],
+       [
+        "Caption",
+        "Explains a picture"
+       ],
+       [
+        "Bold word",
+        "Marks an important term"
+       ],
+       [
+        "Glossary",
+        "Gives meanings of key words"
+       ],
+       [
+        "Diagram",
+        "Shows the parts of something"
+       ]
+      ]
+     },
+     "ex": "Not sure what a section is about? Read the heading first.",
+     "check": {
+      "q": "Which text feature explains a picture?",
+      "options": [
+       "Caption",
+       "Glossary",
+       "Index"
+      ],
+      "answer": "Caption"
+     }
+    },
+    {
+     "h": "Text structures",
+     "p": [
+      "Text structure is how an author organizes the information.",
+      "The five common ones: description, sequence, compare and contrast, cause and effect, problem and solution."
+     ],
+     "ex": "Signal words help you spot the structure.\nFirst, next, finally: sequence.\nBecause, as a result: cause and effect.",
+     "check": {
+      "q": "\"First, next, then, finally\" signal which structure?",
+      "options": [
+       "Sequence",
+       "Compare and contrast",
+       "Problem and solution"
+      ],
+      "answer": "Sequence"
+     }
+    },
+    {
+     "h": "Main idea and details",
+     "p": [
+      "The main idea is what the text is mostly about.",
+      "Supporting details are the facts and examples that prove or explain the main idea."
+     ],
+     "ex": "Main idea: Bees are important to farms.\nDetail: Bees pollinate many fruit crops.",
+     "check": {
+      "q": "The main idea is...",
+      "options": [
+       "What the text is mostly about",
+       "One small fact",
+       "The first word"
+      ],
+      "answer": "What the text is mostly about"
+     }
+    }
+   ],
+   "bank": [
+    {
+     "q": "Which text feature tells you what a section is about?",
+     "answer": "Heading",
+     "options": [
+      "Heading",
+      "Caption",
+      "Glossary",
+      "Index"
+     ],
+     "explain": "Headings label sections."
+    },
+    {
+     "q": "Where would you look to find the meaning of a bold word?",
+     "answer": "The glossary",
+     "options": [
+      "The glossary",
+      "The title page",
+      "The caption",
+      "The heading"
+     ],
+     "explain": "A glossary is a mini dictionary at the back."
+    },
+    {
+     "q": "Which text feature lists topics in ABC order with page numbers?",
+     "answer": "The index",
+     "options": [
+      "The index",
+      "The table of contents",
+      "The glossary",
+      "A caption"
+     ],
+     "explain": "The index is at the back, in alphabetical order."
+    },
+    {
+     "q": "Which text feature lists chapters in the order they appear?",
+     "answer": "The table of contents",
+     "options": [
+      "The table of contents",
+      "The index",
+      "The glossary",
+      "A diagram"
+     ],
+     "explain": "It is at the front of the book."
+    },
+    {
+     "q": "A labeled drawing that shows the parts of something is a...",
+     "answer": "Diagram",
+     "options": [
+      "Diagram",
+      "Caption",
+      "Heading",
+      "Glossary"
+     ],
+     "explain": "Diagrams show how something looks or works."
+    },
+    {
+     "q": "\"Unlike frogs, toads have dry, bumpy skin. Both are amphibians.\" Which text structure is this?",
+     "answer": "Compare and contrast",
+     "options": [
+      "Compare and contrast",
+      "Sequence",
+      "Cause and effect",
+      "Problem and solution"
+     ],
+     "explain": "Unlike and both are signal words for comparing."
+    },
+    {
+     "q": "\"Because the river flooded, the town lost power.\" Which text structure is this?",
+     "answer": "Cause and effect",
+     "options": [
+      "Cause and effect",
+      "Sequence",
+      "Description",
+      "Compare and contrast"
+     ],
+     "explain": "Because signals a cause."
+    },
+    {
+     "q": "\"Too much trash was filling the park. So students started a recycling club.\" Which structure?",
+     "answer": "Problem and solution",
+     "options": [
+      "Problem and solution",
+      "Compare and contrast",
+      "Sequence",
+      "Description"
+     ],
+     "explain": "A problem is stated, then how it was solved."
+    },
+    {
+     "q": "\"First mix the flour. Next add the eggs. Finally bake.\" Which structure?",
+     "answer": "Sequence",
+     "options": [
+      "Sequence",
+      "Cause and effect",
+      "Problem and solution",
+      "Compare and contrast"
+     ],
+     "explain": "Steps in order."
+    },
+    {
+     "q": "A paragraph that tells what a rainforest looks, sounds and smells like uses which structure?",
+     "answer": "Description",
+     "options": [
+      "Description",
+      "Sequence",
+      "Problem and solution",
+      "Cause and effect"
+     ],
+     "explain": "It describes a topic with details."
+    },
+    {
+     "q": "Which signal words point to cause and effect?",
+     "answer": "Because, so, as a result",
+     "options": [
+      "Because, so, as a result",
+      "First, next, last",
+      "Both, unlike, however",
+      "For example, such as"
+     ],
+     "explain": "They link what happened to why."
+    },
+    {
+     "q": "What are supporting details?",
+     "answer": "Facts and examples that explain the main idea",
+     "options": [
+      "Facts and examples that explain the main idea",
+      "The title and author",
+      "The page numbers",
+      "Words in the glossary"
+     ],
+     "explain": "Details back up the main idea."
+    },
+    {
+     "q": "Literary nonfiction is...",
+     "answer": "A true story told like a story",
+     "options": [
+      "A true story told like a story",
+      "A made-up story",
+      "A poem about nature",
+      "A play"
+     ],
+     "explain": "It is factual but uses storytelling."
+    },
+    {
+     "q": "What is the author's purpose in a text that explains how volcanoes erupt?",
+     "answer": "To inform",
+     "options": [
+      "To inform",
+      "To entertain",
+      "To persuade you to buy something"
+     ],
+     "explain": "It gives information."
+    }
+   ],
+   "refresh": {
+    "cards": [
+     {
+      "f": "Text features",
+      "b": "Headings, captions, bold words, diagrams, glossary, index. They help you find and understand information."
+     },
+     {
+      "f": "Text structure",
+      "b": "How the author organizes the information."
+     },
+     {
+      "f": "Sequence",
+      "b": "Events or steps in order. First, next, finally."
+     },
+     {
+      "f": "Compare and contrast",
+      "b": "How things are alike and different. Both, unlike, however."
+     },
+     {
+      "f": "Cause and effect",
+      "b": "What happened and why. Because, so, as a result."
+     },
+     {
+      "f": "Main idea",
+      "b": "What the text is mostly about."
+     }
+    ],
+    "sort": {
+     "a": "Cause and effect words",
+     "b": "Sequence words",
+     "items": [
+      [
+       "because",
+       "a"
+      ],
+      [
+       "first",
+       "b"
+      ],
+      [
+       "as a result",
+       "a"
+      ],
+      [
+       "next",
+       "b"
+      ],
+      [
+       "so",
+       "a"
+      ],
+      [
+       "finally",
+       "b"
+      ]
+     ]
+    },
+    "steps": {
+     "q": "How do you find the text structure of a paragraph?",
+     "s": [
+      "Read it once and ask: what is the author doing?",
+      "Look for signal words: first, because, both, problem.",
+      "Match them: order means sequence, why means cause and effect, alike and different means compare and contrast.",
+      "Check: does the whole paragraph fit that pattern?"
+     ]
+    }
+   },
+   "teach": "Pick two text structures and explain how you can tell them apart. Use signal words."
+  },
+  {
+   "key": "ela_sent",
+   "subject": "English Language Arts",
+   "unit": "Semester 1 review",
+   "icon": ", and",
+   "title": "Sentences, conjunctions and adverbs",
+   "blurb": "From the grammar lessons (September and October).",
+   "learn": [
+    {
+     "h": "Simple and compound sentences",
+     "p": [
+      "A simple sentence has one complete thought: a subject and a verb.",
+      "A compound sentence joins two complete thoughts with a comma and a conjunction."
+     ],
+     "ex": "Simple: The dog barked.\nCompound: The dog barked, and the cat ran.",
+     "check": {
+      "q": "\"The dog barked, and the cat ran.\" This sentence is...",
+      "options": [
+       "Compound",
+       "Simple"
+      ],
+      "answer": "Compound"
+     }
+    },
+    {
+     "h": "Conjunctions: FANBOYS",
+     "p": [
+      "The joining words for compound sentences are for, and, nor, but, or, yet, so. The first letters spell FANBOYS.",
+      "Put a comma before the conjunction when it joins two complete thoughts."
+     ],
+     "ex": "I wanted to play, but it started to rain.",
+     "check": {
+      "q": "Which word is a FANBOYS conjunction?",
+      "options": [
+       "but",
+       "because",
+       "quickly"
+      ],
+      "answer": "but"
+     }
+    },
+    {
+     "h": "Complex sentences and adverbs",
+     "p": [
+      "A complex sentence has one complete thought and one part that cannot stand alone. That part starts with a word like because, when, if or although.",
+      "An adverb describes a verb. It tells how, when or where. Many end in -ly."
+     ],
+     "ex": "Complex: When the bell rang, we went to lunch.\nAdverb: She ran quickly. (How did she run?)",
+     "check": {
+      "q": "\"She ran quickly.\" Which word is the adverb?",
+      "options": [
+       "quickly",
+       "ran",
+       "She"
+      ],
+      "answer": "quickly"
+     }
+    }
+   ],
+   "bank": [
+    {
+     "q": "\"Maria reads every night.\" What kind of sentence is this?",
+     "answer": "Simple",
+     "options": [
+      "Simple",
+      "Compound",
+      "Complex"
+     ],
+     "explain": "One subject, one verb, one complete thought."
+    },
+    {
+     "q": "\"I studied hard, so I passed the test.\" What kind of sentence is this?",
+     "answer": "Compound",
+     "options": [
+      "Compound",
+      "Simple",
+      "Complex"
+     ],
+     "explain": "Two complete thoughts joined by a comma and so."
+    },
+    {
+     "q": "\"Because it was raining, we stayed inside.\" What kind of sentence is this?",
+     "answer": "Complex",
+     "options": [
+      "Complex",
+      "Simple",
+      "Compound"
+     ],
+     "explain": "\"Because it was raining\" cannot stand alone."
+    },
+    {
+     "q": "\"We stayed inside because it was raining.\" What kind of sentence is this?",
+     "answer": "Complex",
+     "options": [
+      "Complex",
+      "Simple",
+      "Compound"
+     ],
+     "explain": "It still has a part starting with because that cannot stand alone."
+    },
+    {
+     "q": "What does FANBOYS stand for?",
+     "answer": "for, and, nor, but, or, yet, so",
+     "options": [
+      "for, and, nor, but, or, yet, so",
+      "first, after, next, before, only, yes, soon",
+      "fast, and, never, because, often, yet, since"
+     ],
+     "explain": "These seven conjunctions join complete thoughts."
+    },
+    {
+     "q": "Which sentence uses the comma correctly?",
+     "answer": "I like pizza, but my sister likes pasta.",
+     "options": [
+      "I like pizza, but my sister likes pasta.",
+      "I like pizza but, my sister likes pasta.",
+      "I like, pizza but my sister likes pasta.",
+      "I like pizza but my sister, likes pasta."
+     ],
+     "explain": "The comma goes before the conjunction."
+    },
+    {
+     "q": "Which conjunction fits best? \"I was tired, ___ I went to bed early.\"",
+     "answer": "so",
+     "options": [
+      "so",
+      "but",
+      "or",
+      "nor"
+     ],
+     "explain": "So shows a result."
+    },
+    {
+     "q": "Which conjunction fits best? \"He wanted to go outside, ___ it was too cold.\"",
+     "answer": "but",
+     "options": [
+      "but",
+      "so",
+      "and",
+      "for"
+     ],
+     "explain": "But shows a contrast."
+    },
+    {
+     "q": "Which is a complete sentence?",
+     "answer": "The team won the game.",
+     "options": [
+      "The team won the game.",
+      "Because the team won.",
+      "Running down the hall.",
+      "When the bell rang."
+     ],
+     "explain": "It has a subject and a verb and makes sense alone."
+    },
+    {
+     "q": "\"When the bell rang.\" Why is this not a complete sentence?",
+     "answer": "It does not finish the thought",
+     "options": [
+      "It does not finish the thought",
+      "It has no capital letter",
+      "It is too short",
+      "It has no adverb"
+     ],
+     "explain": "When makes it depend on another thought."
+    },
+    {
+     "q": "What does an adverb describe?",
+     "answer": "A verb, telling how, when or where",
+     "options": [
+      "A verb, telling how, when or where",
+      "A noun, telling what kind",
+      "A person or place",
+      "The subject only"
+     ],
+     "explain": "Adverbs add detail to the action."
+    },
+    {
+     "q": "\"The turtle moved slowly.\" Which word is the adverb?",
+     "answer": "slowly",
+     "options": [
+      "slowly",
+      "turtle",
+      "moved",
+      "The"
+     ],
+     "explain": "Slowly tells how it moved."
+    },
+    {
+     "q": "\"We will leave tomorrow.\" Which word is the adverb?",
+     "answer": "tomorrow",
+     "options": [
+      "tomorrow",
+      "leave",
+      "We",
+      "will"
+     ],
+     "explain": "Tomorrow tells when."
+    },
+    {
+     "q": "Which word can start the part of a complex sentence that cannot stand alone?",
+     "answer": "although",
+     "options": [
+      "although",
+      "and",
+      "but",
+      "or"
+     ],
+     "explain": "Words like although, because, when and if do this job."
+    },
+    {
+     "q": "\"Sam ran and jumped.\" What kind of sentence is this?",
+     "answer": "Simple",
+     "options": [
+      "Simple",
+      "Compound",
+      "Complex"
+     ],
+     "explain": "One subject doing two things is still one complete thought."
+    }
+   ],
+   "refresh": {
+    "cards": [
+     {
+      "f": "Simple sentence",
+      "b": "One complete thought."
+     },
+     {
+      "f": "Compound sentence",
+      "b": "Two complete thoughts joined by a comma and a FANBOYS word."
+     },
+     {
+      "f": "Complex sentence",
+      "b": "One complete thought plus a part that cannot stand alone."
+     },
+     {
+      "f": "FANBOYS",
+      "b": "for, and, nor, but, or, yet, so."
+     },
+     {
+      "f": "Where does the comma go?",
+      "b": "Before the conjunction in a compound sentence."
+     },
+     {
+      "f": "Adverb",
+      "b": "Describes a verb. Tells how, when or where."
+     }
+    ],
+    "sort": {
+     "a": "Compound",
+     "b": "Complex",
+     "items": [
+      [
+       "I ran, and she walked.",
+       "a"
+      ],
+      [
+       "I ran because I was late.",
+       "b"
+      ],
+      [
+       "It rained, so we left.",
+       "a"
+      ],
+      [
+       "When it rained, we left.",
+       "b"
+      ],
+      [
+       "He called, but nobody answered.",
+       "a"
+      ],
+      [
+       "If you call, I will answer.",
+       "b"
+      ]
+     ]
+    },
+    "steps": {
+     "q": "Is this compound or complex? \"Although it was late, we kept reading.\"",
+     "s": [
+      "Find the two parts: \"Although it was late\" and \"we kept reading\".",
+      "Can each stand alone? \"We kept reading\" can. \"Although it was late\" cannot.",
+      "One complete thought plus one that cannot stand alone.",
+      "Answer: complex."
+     ]
+    }
+   },
+   "teach": "Explain the difference between a compound sentence and a complex sentence. Write one of each."
   },
   {
    "key": "ss_land",

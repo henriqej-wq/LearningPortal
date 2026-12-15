@@ -747,7 +747,8 @@ function renderSide(){
 function home(){
   clock.on = false; NAV.cur = "home";
   const list = visibleMissions(), pts = totalPoints(), today = stepsToday(), goal = dailyGoal(), tests = upcomingTests(), rw = nextReward(), routine = CLOUD.settings.routine || {};
-  let nx = null; for (const m of list){ const st = nextStep(m); if (st){ nx = {m, st}; break; } }
+  let nx = null; const plan0 = todayPlan().find(x => x.m); if (plan0) nx = {m:plan0.m, st:plan0.st};
+  if (!nx) for (const m of list){ const st = nextStep(m); if (st){ nx = {m, st}; break; } }
   const hero = nx ? (() => { const c = h("div",{class:"hero"}, h("span",{class:"water","aria-hidden":"true",text:nx.m.icon||""}),
         h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text: `${subjOf(nx.m)} · ${stepsDone(prog(nx.m.key)) ? "keep going" : "start here"}`}), h("h1",{text:nx.m.title}), h("p",{text:`Next up: ${nx.st.label}`})),
         h("button",{class:"btn primary big",text:"Let's go \u2192",onclick:nx.st.go})); c.style.background = grad(subjOf(nx.m)); return c; })()
@@ -765,6 +766,7 @@ function home(){
     extras.push(h("div",{class:"banner"+(d<=2?" hot":"")}, h("div",null, h("b",{text:`${t.title}: ${d===0?"today":d===1?"tomorrow":"in "+d+" days"}`}), h("span",{class:"note",text:`  ${niceDate(t.test_date)}`})),
       (t.topics||[]).some(k=>missionByKey(k)) ? h("button",{class:"btn"+(d<=2&&!did?" primary":""),text: did ? "Review again" : "Test review",onclick:()=>review(t)}) : null)); });
   const td = todoCard(); if (td) extras.unshift(td);
+  const pc = planCard(); if (pc) extras.unshift(pc);
   const warmPool = list.filter(m => prog(m.key).practice);
   if (warmPool.length) extras.push(h("div",{class:"banner"}, h("div",null, h("b",{text:"5-question warm-up"}), h("span",{class:"note",text: S.warm===todayKey() ? "  Done today." : "  A quick mix from chapters you already practiced."})),
     S.warm===todayKey() ? h("span",{class:"pill good",text:"Done"}) : h("button",{class:"btn",text:"Warm up",onclick:()=>warmup(warmPool)})));
@@ -913,12 +915,35 @@ async function flush(){
 let TODO = null;
 async function loadTodo(){ try { const r = await fetch("todo.json?t=" + Date.now(), {cache:"no-store"}); if (r.ok){ TODO = await r.json(); if (VIEW === "home") home(); } } catch(e){} }
 function todoItems(){ if (!TODO || !Array.isArray(TODO.items)) return []; const t = todayKey(); return TODO.items.filter(i => !i.date || i.date >= t); }
-function todoCard(){ const items = todoItems(); if (!items.length) return null;
-  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"To do from school"}), h("span",{class:"note",text: TODO.updated ? "Checked " + niceDate(String(TODO.updated).slice(0,10)) : ""})),
+function todoCard(){ const items = todoItems().filter(i => i.kind === "test" || i.kind === "study"); if (!items.length) return null;
+  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"Coming up at school"}), h("span",{class:"note",text: TODO.updated ? "Checked " + niceDate(String(TODO.updated).slice(0,10)) : ""})),
     items.map(i => { const ms = (i.chapters||[]).map(missionByKey).filter(Boolean).filter(m => visibleMissions().includes(m)), nextM = ms.find(m => !missionDone(prog(m.key))) || ms[0], d = i.date ? daysUntil(i.date) : null, left = ms.filter(m => !missionDone(prog(m.key))).length;
       return h("div",{class:"todorow" + (d !== null && d <= 1 ? " hot" : "")},
         h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("span",{class:"eyebrow",text: i.subject + (i.kind === "test" ? " · test" : i.kind === "due" ? " · due" : " · study")}), h("b",{text:i.title}), h("span",{class:"note",text:[i.when, ms.length ? (left ? `${left} of ${ms.length} chapters left to study` : "All chapters studied") : null].filter(Boolean).join(" · ")})),
         nextM ? h("button",{class:"btn" + (d !== null && d <= 1 ? " primary" : ""),text:"Study",onclick:()=>mission(nextM)}) : null); })); }
+/* ===== today's plan: where to spend the effort today, from the to-do list and his progress ===== */
+function todayPlan(){ const goal = dailyGoal(), vis = visibleMissions();
+  const items = todoItems().filter(i => (i.kind === "test" || i.kind === "study") && (i.chapters||[]).length).map(i => ({i, d: i.date ? daysUntil(i.date) : 99})).sort((x,y) => x.d - y.d);
+  const steps = [], used = new Set(); let left = goal;
+  items.forEach(({i,d}, ix) => { if (left <= 0) return;
+    const quota = ix === 0 ? (d <= 1 || items.length === 1 ? left : Math.max(1, Math.ceil(goal*2/3))) : left;
+    const ms = (i.chapters||[]).map(missionByKey).filter(m => m && vis.includes(m) && !used.has(m.key))
+      .map((m,n) => ({m, n, p:prog(m.key)})).sort((x,y) => (missionDone(x.p) - missionDone(y.p)) || ((x.p.quizBest ?? -1) - (y.p.quizBest ?? -1)) || (x.n - y.n));
+    let took = 0;
+    for (const {m} of ms){ if (took >= quota) break; const st = nextStep(m); if (!st) continue; used.add(m.key); steps.push({m, st, i, d}); took++; }
+    if (!took && ptToday(i.subject) < 2 && vis.some(m => subjOf(m) === i.subject)){ steps.push({test:i.subject, i, d}); took = 1; }
+    left -= took; });
+  return steps; }
+function whenWord(d){ return d <= 0 ? "today" : d === 1 ? "tomorrow" : d < 7 ? "in " + d + " days" : "coming up"; }
+function planCard(){ const steps = todayPlan(), miss = todoItems().filter(i => i.kind === "missing" || i.kind === "due"); if (!steps.length && !miss.length) return null;
+  const first = steps[0], why = first ? `${first.i.subject} ${first.i.kind === "test" ? "test" : "work"} is ${whenWord(first.d)}, so it comes first.` : "";
+  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"Today's plan"}), h("span",{class:"note",text:`${steps.length} ${steps.length===1?"step":"steps"}`})),
+    why ? h("p",{class:"note",text:why}) : null,
+    steps.map((x,n) => h("div",{class:"todorow" + (x.d <= 1 ? " hot" : "")}, h("span",{class:"plannum",text:String(n+1)}),
+      h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("span",{class:"eyebrow",text:`${x.i.subject} · ${x.i.kind === "test" ? "test " + whenWord(x.d) : "this week"}`}),
+        h("b",{text: x.test ? `${x.test} practice test` : x.m.title}), h("span",{class:"note",text: x.test ? "Every chapter is done. Mixed questions keep it fresh." : `Next: ${x.st.label}`})),
+      h("button",{class:"btn" + (n === 0 ? " primary" : ""),text:"Go",onclick: x.test ? () => practiceTest(x.test) : x.st.go}))),
+    miss.length ? h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"Turn in at school"}), miss.map(i => h("div",{class:"todorow"}, h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("b",{text:`${i.subject}: ${i.title}`}), h("span",{class:"note",text:i.when || ""}))))) : null); }
 async function loadCloud(){
   if (!sb) return; let changed = false;
   const get = async (table, cols, apply) => { try { const {data, error} = await sb.from(table).select(cols); if (!error && data){ apply(data); changed = true; } } catch(e){} };

@@ -370,3 +370,4 @@ table.xy.facts tr:first-child th{text-align:left}
 /* to-do list from school */
 .todorow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-left:8px solid var(--brand);border-radius:16px;background:var(--soft)}
 .todorow.hot{border-left-color:var(--accent)}
+.plannum{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;background:var(--brand);color:#fff}

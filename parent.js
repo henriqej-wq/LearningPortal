@@ -102,7 +102,7 @@ function progressView(){
   if (todo.length) out.push(h("div",{class:"card stack"}, h("div",{class:"row between"}, h("h2",{text:"To do from Canvas"}), h("span",{class:"note",text: TODO.updated ? "Last check: " + niceDate(String(TODO.updated).slice(0,10)) : ""})),
     h("div",{class:"tblwrap"}, h("table",{class:"dash"}, h("tr",null,["Subject","What","When","Chapters studied"].map(t=>h("th",{text:t}))),
       todo.map(i => { const ch = (i.chapters||[]).map(k=>stats.find(x=>x.m.key===k)).filter(Boolean), dn = ch.filter(x=>x.s.steps===4).length;
-        return h("tr",null, h("td",{text:i.subject}), h("td",{text:i.title + (i.note ? " (" + i.note + ")" : "")}), h("td",{text:i.when || ""}), h("td",{text: ch.length ? `${dn} of ${ch.length}` : "No chapter yet"})); }))),
+        return h("tr",null, h("td",{text:i.subject + (i.kind === "missing" ? " · missing" : i.kind === "test" ? " · test" : "")}), h("td",{text:i.title + (i.note ? " (" + i.note + ")" : "")}), h("td",{text:i.when || ""}), h("td",{text: ch.length ? `${dn} of ${ch.length}` : (i.kind === "missing" ? "Turn in at school" : "No chapter yet")})); }))),
     h("p",{class:"note",text:"This list is refreshed when you run the Canvas check in Claude."})));
   const upcoming = P.tests.filter(t => t.test_date >= todayKey());
   if (upcoming.length) out.push(h("div",{class:"card stack"}, h("h2",{text:"Upcoming tests"}), upcoming.map(t => { const d = daysUntil(t.test_date), rv = all.filter(e=>e.k==="R"&&e.t===testKey(t)), chs = (t.topics||[]).map(k=>stats.find(x=>x.m.key===k)).filter(Boolean), ready = chs.filter(x=>x.s.steps===4).length;

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T21:50:00-06:00",
+ "updated": "2026-12-14T22:00:00-06:00",
  "source": "Canvas, current week modules and planner",
  "items": [
   {
@@ -51,9 +51,46 @@
   {
    "subject": "English Language Arts",
    "kind": "study",
-   "title": "Genre review: fiction, nonfiction and poetry",
+   "title": "Genre review: fiction, nonfiction and poetry. No test posted in Canvas",
    "when": "This week in class",
    "date": "2026-12-18",
+   "chapters": [
+    "ela_genre",
+    "ela_drama",
+    "ela_nonfic",
+    "ela_sent"
+   ]
+  },
+  {
+   "subject": "Science",
+   "kind": "missing",
+   "title": "Dangerous Delivery Reflection Questions",
+   "when": "Marked missing in Canvas. Was due Fri Dec 11",
+   "date": null,
+   "chapters": []
+  },
+  {
+   "subject": "Science",
+   "kind": "missing",
+   "title": "Newton's 3rd Law and Net Force Quiz Review",
+   "when": "Marked missing in Canvas. Was due Oct 22",
+   "date": null,
+   "chapters": []
+  },
+  {
+   "subject": "Science",
+   "kind": "missing",
+   "title": "6.6B Pure Substances and Mixtures Vocabulary Practice",
+   "when": "Marked missing in Canvas. Was due Sep 15",
+   "date": null,
+   "chapters": []
+  },
+  {
+   "subject": "English Language Arts",
+   "kind": "missing",
+   "title": "Nonfiction Test Review",
+   "when": "Marked missing in Canvas. Old item",
+   "date": null,
    "chapters": []
   }
  ]
