@@ -1,7 +1,23 @@
 {
- "updated": "2026-12-14T21:45:00-06:00",
+ "updated": "2026-12-14T21:50:00-06:00",
  "source": "Canvas, current week modules and planner",
  "items": [
+  {
+   "subject": "Math",
+   "kind": "test",
+   "title": "Fall final exam. Review: order of operations and combining like terms",
+   "when": "7th period: Tue Dec 15, 2:10 pm",
+   "date": "2026-12-15",
+   "chapters": [
+    "t4_exp",
+    "t4_equiv",
+    "t4_alg",
+    "eq1",
+    "ineq1",
+    "ratio1",
+    "ratio2"
+   ]
+  },
   {
    "subject": "Science",
    "kind": "test",
@@ -19,27 +35,11 @@
    ]
   },
   {
-   "subject": "Math",
-   "kind": "test",
-   "title": "Fall final exam. Review: order of operations and combining like terms",
-   "when": "By period: 7th Tue 2:10 pm \u00b7 5th Thu 8:55 am \u00b7 2nd Thu 2:10 pm \u00b7 4th Fri 8:55 am \u00b7 3rd Fri 11:05 am",
-   "date": "2026-12-18",
-   "chapters": [
-    "t4_exp",
-    "t4_equiv",
-    "t4_alg",
-    "eq1",
-    "ineq1",
-    "ratio1",
-    "ratio2"
-   ]
-  },
-  {
    "subject": "Social Studies",
    "kind": "test",
    "title": "World Cultures fall test",
-   "when": "By period: 7th Tue \u00b7 6th Wed \u00b7 5th or 2nd Thu \u00b7 4th or 3rd Fri",
-   "date": "2026-12-18",
+   "when": "5th period: Thu Dec 17",
+   "date": "2026-12-17",
    "chapters": [
     "ss_land",
     "ss_map",
