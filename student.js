@@ -735,8 +735,10 @@ function renderSide(){
     h("div",{class:"navlabel",text:"Subjects"}),
     subjects.length ? null : h("p",{class:"note",style:"padding:0 10px",text:"No subjects yet."}),
     subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), done = ms.filter(m=>missionDone(prog(m.key))).length;
-      return [ item(su, subjTile(su,"sm"), NAV.cur==="s:"+su, ()=>subjectView(su), `${done}/${ms.length}`),
-        NAV.open===su ? h("div",{class:"sublist"}, ms.map((m,ix) => { const p = prog(m.key), n = stepsDone(p), newUnit = m.unit && (ix === 0 || ms[ix-1].unit !== m.unit);
+      S.navExp = S.navExp || {}; const exp = su in S.navExp ? S.navExp[su] : NAV.open === su;
+      return [ h("div",{class:"navrow"}, item(su, subjTile(su,"sm"), NAV.cur==="s:"+su, ()=>subjectView(su), `${done}/${ms.length}`),
+          h("button",{class:"navtog" + (exp ? " open" : ""),type:"button","aria-expanded":String(exp),"aria-label":(exp ? "Hide " : "Show ") + su + " chapters",onclick:ev=>{ ev.stopPropagation(); S.navExp[su] = !exp; save(); renderSide(); }}, h("span",{"aria-hidden":"true",text:"\u203A"}))),
+        exp ? h("div",{class:"sublist"}, ms.map((m,ix) => { const p = prog(m.key), n = stepsDone(p), newUnit = m.unit && (ix === 0 || ms[ix-1].unit !== m.unit);
           return [newUnit ? h("div",{class:"unitlbl",text:m.unit.split(" · ")[0]}) : null, h("button",{class:"nav sub"+(NAV.cur===m.key?" on":""),type:"button",onclick:()=>go(()=>mission(m))}, h("span",{class:"dot"+(missionDone(p)?" done":n?" some":""),"aria-hidden":"true",text:missionDone(p)?"✓":""}), h("span",{class:"lbl",text:m.title}))]; })) : null ]; }),
     h("div",{class:"navlabel",text:"Me"}),
     item("Trophies", glyph("★"), NAV.cur==="trophies", trophies, `${(S.badges||[]).length}/${BADGES.length}`),
@@ -907,7 +909,7 @@ async function flush(){
       if (!error || error.code === "23505") continue;                  /* saved, or already saved */
       keep.push(snap[idx]);
       if (error.code === "42501"){ badCode = true; idx++; break; }     /* setup code no longer valid */
-      if (error.code === "23514" && snap[idx].kind === "F"){ keep.pop(); continue; }   /* database not updated for refreshers yet: skip it */
+      if (error.code === "23514" && (snap[idx].kind === "F" || snap[idx].kind === "D")){ keep.pop(); continue; }   /* database not updated for refreshers yet: skip it */
       if (!error.code){ idx++; break; }                                /* network problem: stop and retry later */
     }
   } catch(e){ keep.push(...snap.slice(idx, idx+1)); idx++; }
@@ -918,17 +920,29 @@ async function flush(){
 /* ===== to-do list from school (todo.json, written by the Canvas check) ===== */
 let TODO = null;
 async function loadTodo(){ try { const r = await fetch("todo.json?t=" + Date.now(), {cache:"no-store"}); if (r.ok){ TODO = await r.json(); if (VIEW === "home") home(); } } catch(e){} }
+function todoDone(i){ return !!(i && i.id && S.todoDone && S.todoDone[i.id]); }
+function setTodoDone(i, on){ if (!i || !i.id) return; S.todoDone = S.todoDone || {}; if (on) S.todoDone[i.id] = Date.now(); else delete S.todoDone[i.id]; save();
+  PENDING.push({id:newId(), topic:"todo:" + i.id, kind:"D", started_at:new Date().toISOString(), secs:0, attempted:null, correct:null, rushed:null, body: on ? "done" : "undo"}); savePending(); flush(); if (on) sfx("ok"); home(); }
 function todoItems(){ if (!TODO || !Array.isArray(TODO.items)) return []; const t = todayKey(); return TODO.items.filter(i => !i.date || i.date >= t); }
+function todoRow(i){ const vis = visibleMissions(), ms = (i.chapters||[]).map(missionByKey).filter(m => m && vis.includes(m)), d = i.date ? daysUntil(i.date) : null, left = ms.filter(m => !missionDone(prog(m.key))).length, done = todoDone(i), open = NAV.todoOpen === i.id, isTest = i.kind === "test", nextM = ms.find(m => !missionDone(prog(m.key))) || ms[0];
+  const head = h("button",{class:"uprow" + (isTest && !done && d !== null && d <= 1 ? " hot" : "") + (done ? " done" : ""), type:"button", "aria-expanded":String(open), onclick:() => { NAV.todoOpen = open ? null : i.id; home(); }},
+    h("span",{class:"tick" + (done ? " on" : ""),"aria-hidden":"true",text: done ? "\u2713" : ""}),
+    h("div",{class:"stack",style:"gap:0;min-width:0;flex:1;text-align:left"}, h("b",{text:`${i.subject}: ${String(i.title).split(". ")[0]}`}), h("span",{class:"note",text: done ? "Marked as done" : [i.when, ms.length ? (left ? `${left} of ${ms.length} chapters left` : "all chapters studied") : null].filter(Boolean).join(" \u00B7 ")})),
+    isTest && !done && d !== null ? h("span",{class:"pill" + (d <= 1 ? " now" : ""),text:whenWord(d)}) : null, h("span",{class:"chev" + (open ? " open" : ""),"aria-hidden":"true",text:"\u203A"}));
+  if (!open) return head;
+  const link = i.link && /^https:\/\/katyisd\.instructure\.com\//.test(i.link) ? h("a",{class:"btn sm",href:i.link,target:"_blank",rel:"noopener",text:"Open in Canvas"}) : null;
+  return h("div",{class:"upwrap"}, head, h("div",{class:"updetail stack"},
+    h("p",{text:String(i.title)}), i.when ? h("p",{class:"note",text:"When: " + i.when}) : null, i.note ? h("p",{class:"note",text:i.note}) : null,
+    (i.details||[]).length ? h("div",{class:"stack",style:"gap:4px"}, h("span",{class:"eyebrow",text:"From Canvas"}), h("ul",{class:"uplist"}, i.details.map(t => h("li",{text:String(t)})))) : null,
+    ms.length ? h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"Study in the portal"}), h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"}, ms.map(m => h("button",{class:"chip" + (missionDone(prog(m.key)) ? " ok" : ""),type:"button",onclick:()=>mission(m),text:(missionDone(prog(m.key)) ? "\u2713 " : "") + m.title})))) : null,
+    h("div",{class:"row",style:"gap:10px;flex-wrap:wrap"}, nextM && !done ? h("button",{class:"btn sm primary",text:"Study now",onclick:()=>mission(nextM)}) : null, link,
+      h("button",{class:"btn sm",text: done ? "Undo: not done yet" : (i.kind === "missing" || i.kind === "due" ? "I turned it in" : isTest ? "Test is done" : "Mark as done"),onclick:()=>setTodoDone(i, !done)})))); }
 function todoCard(){ const items = todoItems().filter(i => i.kind === "test" || i.kind === "study"); if (!items.length) return null;
-  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"Coming up at school"}), h("span",{class:"note",text: TODO.updated ? "Checked " + niceDate(String(TODO.updated).slice(0,10)) : ""})),
-    items.map(i => { const ms = (i.chapters||[]).map(missionByKey).filter(Boolean).filter(m => visibleMissions().includes(m)), d = i.date ? daysUntil(i.date) : null, left = ms.filter(m => !missionDone(prog(m.key))).length, has = visibleMissions().some(m => subjOf(m) === i.subject);
-      const row = h(has ? "button" : "div",{class:"uprow" + (i.kind === "test" && d !== null && d <= 1 ? " hot" : ""), type: has ? "button" : null, onclick: has ? () => subjectView(i.subject) : null},
-        h("div",{class:"stack",style:"gap:0;min-width:0;flex:1;text-align:left"}, h("b",{text:`${i.subject}: ${String(i.title).split(". ")[0]}`}), h("span",{class:"note",text:[i.when, ms.length ? (left ? `${left} of ${ms.length} chapters left` : "all chapters studied") : null].filter(Boolean).join(" · ")})),
-        i.kind === "test" && d !== null ? h("span",{class:"pill" + (d <= 1 ? " now" : ""),text:whenWord(d)}) : null);
-      return row; })); }
+  const sorted = items.filter(i => !todoDone(i)).concat(items.filter(todoDone));
+  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"Coming up at school"}), h("span",{class:"note",text: TODO.updated ? "Checked " + niceDate(String(TODO.updated).slice(0,10)) : ""})), h("p",{class:"note",text:"Tap one to see the details."}), sorted.map(todoRow)); }
 /* ===== today's plan: where to spend the effort today, from the to-do list and his progress ===== */
 function todayPlan(){ const goal = dailyGoal(), vis = visibleMissions();
-  const items = todoItems().filter(i => (i.kind === "test" || i.kind === "study") && (i.chapters||[]).length).map(i => ({i, d: i.date ? daysUntil(i.date) : 99})).sort((x,y) => x.d - y.d);
+  const items = todoItems().filter(i => !todoDone(i) && (i.kind === "test" || i.kind === "study") && (i.chapters||[]).length).map(i => ({i, d: i.date ? daysUntil(i.date) : 99})).sort((x,y) => x.d - y.d);
   const steps = [], used = new Set(); let left = goal;
   items.forEach(({i,d}, ix) => { if (left <= 0) return;
     const quota = ix === 0 ? (d <= 1 || items.length === 1 ? left : Math.max(1, Math.ceil(goal*2/3))) : left;
@@ -945,8 +959,8 @@ function planCard(){ const steps = todayPlan().slice(1); if (!steps.length) retu
     steps.map((x,n) => h("div",{class:"todorow slim" + (x.d <= 1 ? " hot" : "")}, h("span",{class:"plannum",text:String(n+2)}),
       h("div",{class:"stack",style:"gap:0;min-width:0;flex:1"}, h("b",{text: x.test ? `${x.test} practice test` : x.m.title}), h("span",{class:"note",text: x.test ? "Mixed questions from every chapter" : `${x.i.subject} · ${x.st.label}`})),
       h("button",{class:"btn sm",text:"Go",onclick: x.test ? () => practiceTest(x.test) : x.st.go})))); }
-function turnInCard(){ const t = todayKey(), recent = todoItems().filter(i => (i.kind === "missing" || i.kind === "due") && i.since && (new Date(t) - new Date(i.since)) / 864e5 <= 14).slice(0,2); if (!recent.length) return null;
-  return h("div",{class:"banner"}, h("div",{class:"stack",style:"gap:2px"}, h("span",{class:"eyebrow",text:"Turn in at school"}), recent.map(i => h("b",{text:`${i.subject}: ${i.title}`})), h("span",{class:"note",text:`Ask ${CONTENT.parentName || "a parent"} or your teacher if you already handed it in.`}))); }
+function turnInCard(){ const t = todayKey(), recent = todoItems().filter(i => (i.kind === "missing" || i.kind === "due") && !todoDone(i) && i.since && (new Date(t) - new Date(i.since)) / 864e5 <= 14).slice(0,2); if (!recent.length) return null;
+  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"Turn in at school"}), h("span",{class:"note",text:`Ask ${CONTENT.parentName || "a parent"} or your teacher if you already handed it in.`})), recent.map(todoRow)); }
 async function loadCloud(){
   if (!sb) return; let changed = false;
   const get = async (table, cols, apply) => { try { const {data, error} = await sb.from(table).select(cols); if (!error && data){ apply(data); changed = true; } } catch(e){} };
@@ -961,6 +975,10 @@ async function loadCloud(){
 async function pullProgress(){
   if (!sb || !DEVICE) return;
   try { const {data, error} = await sb.rpc("device_activity", {c:DEVICE}); if (error || !Array.isArray(data)) return;
+    const marks = data.filter(r => r.kind === "D" && String(r.topic).startsWith("todo:")).sort((a,b) => Date.parse(a.started_at) - Date.parse(b.started_at));
+    if (marks.length){ const local = S.todoDone || {}, cloud = {}; marks.forEach(r => { const id = r.topic.slice(5); if (r.body === "undo") delete cloud[id]; else cloud[id] = Date.parse(r.started_at); });
+      const merged = Object.assign({}, cloud); Object.keys(local).forEach(id => { if (!(id in merged) && !marks.some(r => r.topic === "todo:" + id)) merged[id] = local[id]; });
+      if (JSON.stringify(Object.keys(merged).sort()) !== JSON.stringify(Object.keys(local).sort())){ S.todoDone = merged; save(); if (VIEW === "home") home(); } }
     const have = new Set(S.entries.map(e => e.i)); let added = 0;
     data.forEach(r => { if (have.has(r.id) || !"LPQTWRF".includes(r.kind)) return; const e = {i:r.id, t:r.topic, k:r.kind, s:Math.floor(Date.parse(r.started_at)/1000), m:r.secs||0};
       if (r.attempted != null) e.a = r.attempted; if (r.correct != null) e.c = r.correct; if (r.rushed != null) e.r = r.rushed; if (r.body != null) e.x = r.body; S.entries.push(e); added++; });

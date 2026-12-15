@@ -395,3 +395,26 @@ details.subj>summary{cursor:pointer;padding:6px 0;font-size:18px}
   #readToggle{font-size:13px;padding:8px 12px}
 }
 @media (min-width:900px){ .plain .tiles{grid-template-columns:repeat(5,1fr)} }
+
+/* to-do details, done marks, side panel toggles */
+.upwrap{display:flex;flex-direction:column;border:1px solid var(--brand);border-radius:16px;overflow:hidden}
+.upwrap>.uprow{border:0;border-radius:0}
+.updetail{padding:12px 14px 14px;background:var(--card);gap:10px}
+.updetail p{margin:0}
+.uplist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:16px}
+.tick{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-weight:700;font-size:15px}
+.tick.on{background:var(--good,#12B886);border-color:var(--good,#12B886);color:#fff}
+.uprow.done b{text-decoration:line-through;opacity:.6}
+.chev{flex:none;font-size:22px;color:var(--muted);transition:transform .15s}
+.chev.open{transform:rotate(90deg)}
+.chip{border:1px solid var(--line);background:var(--soft);color:inherit;font:inherit;font-size:15px;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip.ok{opacity:.7}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.navrow{display:flex;align-items:center;gap:4px}
+.navrow>.nav{flex:1;min-width:0}
+.navtog{flex:none;width:40px;height:44px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:24px;cursor:pointer;display:grid;place-items:center}
+.navtog span{display:inline-block;transition:transform .15s}
+.navtog.open span{transform:rotate(90deg)}
+.navtog:hover{background:var(--soft)}
+details.tdet>summary{cursor:pointer}
+details.tdet ul{margin:6px 0;padding-left:18px}

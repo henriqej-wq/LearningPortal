@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T22:00:00-06:00",
+ "updated": "2026-12-14T22:10:00-06:00",
  "source": "Canvas, current week modules and planner",
  "items": [
   {
@@ -16,6 +16,14 @@
     "ineq1",
     "ratio1",
     "ratio2"
+   ],
+   "id": "math-fall-final-dec15",
+   "link": "https://katyisd.instructure.com/courses/950982/modules",
+   "details": [
+    "This week's module: Fall Final Review, order of operations and combining like terms",
+    "Review file posted: 12.14 Aca review day",
+    "Canvas calendar: 7th period final exam, Tue Dec 15 at 2:10 pm",
+    "Earlier notes still posted: 12.10 ratios notes and homework key, 12.2 additive and multiplicative notes, 11.16 inequalities notes"
    ]
   },
   {
@@ -32,6 +40,14 @@
     "sci_cons",
     "sci_circ",
     "sci_life"
+   ],
+   "id": "science-cba6-dec16",
+   "link": "https://katyisd.instructure.com/courses/950139/modules",
+   "details": [
+    "Test name in Canvas: CBA #6: Energy Part 2 (6.8A and B2), major grade, no retest",
+    "Review posted: 6th Grade Science Test Review, Energy in Systems 6.8B",
+    "Review posted: PE/KE Gallery Walk Review, plus the review keys",
+    "Extra practice: Virtual Lab Skate or Fly, Legends of Learning Path of Energy, Science Semester 1 Review, Holiday Energy Escape Room"
    ]
   },
   {
@@ -46,6 +62,13 @@
     "ss_gov",
     "ss_econ",
     "ss_ind"
+   ],
+   "id": "wc-fall-test-dec17",
+   "link": "https://katyisd.instructure.com/courses/952316/modules",
+   "details": [
+    "Finals week module: Fall Test Review (Monday), Final Test Gimkit, Final Test Blooket",
+    "Test days by period are listed in the module. 5th period is Thursday Dec 17",
+    "Latest unit: Latin America (map, colonization, government, Amazon rainforest, culture in Mexico). There is no portal chapter for Latin America yet"
    ]
   },
   {
@@ -59,6 +82,14 @@
     "ela_drama",
     "ela_nonfic",
     "ela_sent"
+   ],
+   "id": "ela-genre-review-dec14",
+   "link": "https://katyisd.instructure.com/courses/950699/modules",
+   "details": [
+    "Monday: Genre Review, fiction video and Genre Review Activity",
+    "Tuesday: nonfiction video. Wednesday: poetry video",
+    "Thursday: Grinch Escape Room. Friday: Holiday Trivia",
+    "Also posted: Wild Robot text. No test is posted in Canvas for this week"
    ]
   },
   {
@@ -68,7 +99,13 @@
    "when": "Marked missing in Canvas. Was due Fri Dec 11",
    "date": null,
    "chapters": [],
-   "since": "2026-12-11"
+   "since": "2026-12-11",
+   "id": "sci-missing-dangerous-delivery",
+   "link": "https://katyisd.instructure.com/courses/950139/assignments",
+   "details": [
+    "Canvas lists this as missing. It was due Fri Dec 11 at 4:30 pm",
+    "Category shown in the title: OTHER"
+   ]
   },
   {
    "subject": "Science",
@@ -77,7 +114,13 @@
    "when": "Marked missing in Canvas. Was due Oct 22",
    "date": null,
    "chapters": [],
-   "since": "2026-10-22"
+   "since": "2026-10-22",
+   "id": "sci-missing-newton-review",
+   "link": "https://katyisd.instructure.com/courses/950139/assignments",
+   "details": [
+    "Canvas lists this as missing. It was due Oct 22",
+    "Category shown in the title: OTHER"
+   ]
   },
   {
    "subject": "Science",
@@ -86,7 +129,12 @@
    "when": "Marked missing in Canvas. Was due Sep 15",
    "date": null,
    "chapters": [],
-   "since": "2026-09-15"
+   "since": "2026-09-15",
+   "id": "sci-missing-66b-vocab",
+   "link": "https://katyisd.instructure.com/courses/950139/assignments",
+   "details": [
+    "Canvas lists this as missing. It was due Sep 15"
+   ]
   },
   {
    "subject": "English Language Arts",
@@ -94,7 +142,13 @@
    "title": "Nonfiction Test Review",
    "when": "Marked missing in Canvas. Old item",
    "date": null,
-   "chapters": []
+   "chapters": [],
+   "id": "ela-missing-nonfiction-review",
+   "link": "https://katyisd.instructure.com/courses/950699/assignments",
+   "details": [
+    "Canvas lists this as missing with an October 2025 date, so it may be a leftover item",
+    "It is a typed online entry in Canvas"
+   ]
   }
  ]
 }

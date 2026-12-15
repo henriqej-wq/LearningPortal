@@ -49,9 +49,11 @@ async function loadTodo(){ try { const r = await fetch("todo.json?t=" + Date.now
 async function refresh(){ await Promise.all([loadActivity(), loadTopics(), loadPlan(), loadTodo()]); render(); }
 function render(){ if (bodyEl) (VIEWS[P.tab] || VIEWS.progress)(); }
 async function loadActivity(){
-  try { const {data, error} = await sb.from("activity").select("*").order("started_at",{ascending:false}).limit(4000);
+  try { let {data, error} = await sb.from("activity").select("*").order("started_at",{ascending:false}).limit(4000);
     if (error) P.note = "Could not load the study log. Tap Refresh to try again.";
-    else { P.entries = new Map(data.map(r => [r.id, {i:r.id, t:r.topic, k:r.kind, s:Math.floor(Date.parse(r.started_at)/1000), m:r.secs||0, a:r.attempted||0, c:r.correct||0, r:r.rushed||0, x:r.body||""}]));
+    else { P.done = {}; data.filter(r => r.kind === "D" && String(r.topic).startsWith("todo:")).sort((a,b) => Date.parse(a.started_at) - Date.parse(b.started_at)).forEach(r => { const id = r.topic.slice(5); if (r.body === "undo") delete P.done[id]; else P.done[id] = Date.parse(r.started_at); });
+      data = data.filter(r => r.kind !== "D");
+      P.entries = new Map(data.map(r => [r.id, {i:r.id, t:r.topic, k:r.kind, s:Math.floor(Date.parse(r.started_at)/1000), m:r.secs||0, a:r.attempted||0, c:r.correct||0, r:r.rushed||0, x:r.body||""}]));
       P.note = `Updated ${fmtTime(Date.now())}. This tab refreshes every minute while it is open.`; } }
   catch(e){ P.note = "Could not load the study log. Check the internet and tap Refresh."; }
 }
@@ -100,9 +102,9 @@ function progressView(){
     h("tr",null,["","Last 7 days","7 days before"].map(t=>h("th",{text:t}))), row("Active minutes",a.mins,b.mins,""), row("Days studied",a.days,b.days,""), row("Steps finished",a.steps,b.steps,""), row("Average check score",a.check,b.check,"%"))), h("div",null,cp)));
   const todo = TODO && Array.isArray(TODO.items) ? TODO.items.filter(i => !i.date || i.date >= todayKey()) : [];
   if (todo.length) out.push(h("div",{class:"card stack"}, h("div",{class:"row between"}, h("h2",{text:"To do from Canvas"}), h("span",{class:"note",text: TODO.updated ? "Last check: " + niceDate(String(TODO.updated).slice(0,10)) : ""})),
-    h("div",{class:"tblwrap"}, h("table",{class:"dash"}, h("tr",null,["Subject","What","When","Chapters studied"].map(t=>h("th",{text:t}))),
+    h("div",{class:"tblwrap"}, h("table",{class:"dash"}, h("tr",null,["Subject","What","When","Chapters studied","Marked done"].map(t=>h("th",{text:t}))),
       todo.map(i => { const ch = (i.chapters||[]).map(k=>stats.find(x=>x.m.key===k)).filter(Boolean), dn = ch.filter(x=>x.s.steps===4).length;
-        return h("tr",null, h("td",{text:i.subject + (i.kind === "missing" ? " · missing" : i.kind === "test" ? " · test" : "")}), h("td",{text:i.title + (i.note ? " (" + i.note + ")" : "")}), h("td",{text:i.when || ""}), h("td",{text: ch.length ? `${dn} of ${ch.length}` : (i.kind === "missing" ? "Turn in at school" : "No chapter yet")})); }))),
+        return h("tr",null, h("td",{text:i.subject + (i.kind === "missing" ? " · missing" : i.kind === "test" ? " · test" : "")}), h("td",null, h("details",{class:"tdet"}, h("summary",{text:i.title}), i.note ? h("p",{class:"note",text:i.note}) : null, (i.details||[]).length ? h("ul",null,i.details.map(t=>h("li",{text:String(t)}))) : h("p",{class:"note",text:"No more detail in Canvas."}), i.link && /^https:\/\/katyisd\.instructure\.com\//.test(i.link) ? h("a",{href:i.link,target:"_blank",rel:"noopener",text:"Open in Canvas"}) : null)), h("td",{text:i.when || ""}), h("td",{text: ch.length ? `${dn} of ${ch.length}` : (i.kind === "missing" ? "Turn in at school" : "No chapter yet")}), h("td",{text: (P.done||{})[i.id] ? "Yes, " + fmtDay((P.done||{})[i.id]) : "Not yet"})); }))),
     h("p",{class:"note",text:"This list is refreshed when you run the Canvas check in Claude."})));
   const upcoming = P.tests.filter(t => t.test_date >= todayKey());
   if (upcoming.length) out.push(h("div",{class:"card stack"}, h("h2",{text:"Upcoming tests"}), upcoming.map(t => { const d = daysUntil(t.test_date), rv = all.filter(e=>e.k==="R"&&e.t===testKey(t)), chs = (t.topics||[]).map(k=>stats.find(x=>x.m.key===k)).filter(Boolean), ready = chs.filter(x=>x.s.steps===4).length;
