@@ -44,7 +44,9 @@ function shell(){
   bodyEl.replaceChildren(h("p",{class:"note",text:"Loading..."}));
   refresh(); clearInterval(timer); timer = setInterval(() => { if (!document.hidden && P.tab === "progress") refresh(); }, 60000);
 }
-async function refresh(){ await Promise.all([loadActivity(), loadTopics(), loadPlan()]); render(); }
+let TODO = null;
+async function loadTodo(){ try { const r = await fetch("todo.json?t=" + Date.now(), {cache:"no-store"}); if (r.ok) TODO = await r.json(); } catch(e){} }
+async function refresh(){ await Promise.all([loadActivity(), loadTopics(), loadPlan(), loadTodo()]); render(); }
 function render(){ if (bodyEl) (VIEWS[P.tab] || VIEWS.progress)(); }
 async function loadActivity(){
   try { const {data, error} = await sb.from("activity").select("*").order("started_at",{ascending:false}).limit(4000);
@@ -96,6 +98,12 @@ function progressView(){
   const cp = h("button",{class:"btn",text:"Copy this week's summary",onclick:()=>copyText(cp, summary, "Copied")});
   out.push(h("div",{class:"card stack"}, h("h2",{text:"This week compared with last week"}), h("div",{class:"tblwrap"}, h("table",{class:"dash"},
     h("tr",null,["","Last 7 days","7 days before"].map(t=>h("th",{text:t}))), row("Active minutes",a.mins,b.mins,""), row("Days studied",a.days,b.days,""), row("Steps finished",a.steps,b.steps,""), row("Average check score",a.check,b.check,"%"))), h("div",null,cp)));
+  const todo = TODO && Array.isArray(TODO.items) ? TODO.items.filter(i => !i.date || i.date >= todayKey()) : [];
+  if (todo.length) out.push(h("div",{class:"card stack"}, h("div",{class:"row between"}, h("h2",{text:"To do from Canvas"}), h("span",{class:"note",text: TODO.updated ? "Last check: " + niceDate(String(TODO.updated).slice(0,10)) : ""})),
+    h("div",{class:"tblwrap"}, h("table",{class:"dash"}, h("tr",null,["Subject","What","When","Chapters studied"].map(t=>h("th",{text:t}))),
+      todo.map(i => { const ch = (i.chapters||[]).map(k=>stats.find(x=>x.m.key===k)).filter(Boolean), dn = ch.filter(x=>x.s.steps===4).length;
+        return h("tr",null, h("td",{text:i.subject}), h("td",{text:i.title + (i.note ? " (" + i.note + ")" : "")}), h("td",{text:i.when || ""}), h("td",{text: ch.length ? `${dn} of ${ch.length}` : "No chapter yet"})); }))),
+    h("p",{class:"note",text:"This list is refreshed when you run the Canvas check in Claude."})));
   const upcoming = P.tests.filter(t => t.test_date >= todayKey());
   if (upcoming.length) out.push(h("div",{class:"card stack"}, h("h2",{text:"Upcoming tests"}), upcoming.map(t => { const d = daysUntil(t.test_date), rv = all.filter(e=>e.k==="R"&&e.t===testKey(t)), chs = (t.topics||[]).map(k=>stats.find(x=>x.m.key===k)).filter(Boolean), ready = chs.filter(x=>x.s.steps===4).length;
     return h("div",{class:"chapter"}, h("div",{class:"row between"}, h("b",{text:t.title}), h("span",{class:"pill"+(d<=2?" now":""),text:`${niceDate(t.test_date)} · ${d===0?"today":d===1?"tomorrow":"in "+d+" days"}`})),

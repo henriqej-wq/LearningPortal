@@ -764,6 +764,7 @@ function home(){
   tests.slice(0,2).forEach(t => { const d = daysUntil(t.test_date), did = S.entries.some(e => e.k==="R" && e.t===testKey(t) && dayKey(e.s*1000)===todayKey());
     extras.push(h("div",{class:"banner"+(d<=2?" hot":"")}, h("div",null, h("b",{text:`${t.title}: ${d===0?"today":d===1?"tomorrow":"in "+d+" days"}`}), h("span",{class:"note",text:`  ${niceDate(t.test_date)}`})),
       (t.topics||[]).some(k=>missionByKey(k)) ? h("button",{class:"btn"+(d<=2&&!did?" primary":""),text: did ? "Review again" : "Test review",onclick:()=>review(t)}) : null)); });
+  const td = todoCard(); if (td) extras.unshift(td);
   const warmPool = list.filter(m => prog(m.key).practice);
   if (warmPool.length) extras.push(h("div",{class:"banner"}, h("div",null, h("b",{text:"5-question warm-up"}), h("span",{class:"note",text: S.warm===todayKey() ? "  Done today." : "  A quick mix from chapters you already practiced."})),
     S.warm===todayKey() ? h("span",{class:"pill good",text:"Done"}) : h("button",{class:"btn",text:"Warm up",onclick:()=>warmup(warmPool)})));
@@ -908,6 +909,16 @@ async function flush(){
   flushing = false; syncNote();
   if (badCode){ DEVICE = null; try { localStorage.removeItem("mm_device"); } catch(e){} if (!clock.on) setup("The setup code stopped working. Ask a parent to enter it again."); }
 }
+/* ===== to-do list from school (todo.json, written by the Canvas check) ===== */
+let TODO = null;
+async function loadTodo(){ try { const r = await fetch("todo.json?t=" + Date.now(), {cache:"no-store"}); if (r.ok){ TODO = await r.json(); if (VIEW === "home") home(); } } catch(e){} }
+function todoItems(){ if (!TODO || !Array.isArray(TODO.items)) return []; const t = todayKey(); return TODO.items.filter(i => !i.date || i.date >= t); }
+function todoCard(){ const items = todoItems(); if (!items.length) return null;
+  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"To do from school"}), h("span",{class:"note",text: TODO.updated ? "Checked " + niceDate(String(TODO.updated).slice(0,10)) : ""})),
+    items.map(i => { const ms = (i.chapters||[]).map(missionByKey).filter(Boolean).filter(m => visibleMissions().includes(m)), nextM = ms.find(m => !missionDone(prog(m.key))) || ms[0], d = i.date ? daysUntil(i.date) : null, left = ms.filter(m => !missionDone(prog(m.key))).length;
+      return h("div",{class:"todorow" + (d !== null && d <= 1 ? " hot" : "")},
+        h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("span",{class:"eyebrow",text: i.subject + (i.kind === "test" ? " · test" : i.kind === "due" ? " · due" : " · study")}), h("b",{text:i.title}), h("span",{class:"note",text:[i.when, ms.length ? (left ? `${left} of ${ms.length} chapters left to study` : "All chapters studied") : null].filter(Boolean).join(" · ")})),
+        nextM ? h("button",{class:"btn" + (d !== null && d <= 1 ? " primary" : ""),text:"Study",onclick:()=>mission(nextM)}) : null); })); }
 async function loadCloud(){
   if (!sb) return; let changed = false;
   const get = async (table, cols, apply) => { try { const {data, error} = await sb.from(table).select(cols); if (!error && data){ apply(data); changed = true; } } catch(e){} };
@@ -937,7 +948,7 @@ async function pullProgress(){
   } catch(e){}
 }
 window.addEventListener("online", flush);
-document.addEventListener("visibilitychange", () => { if (!document.hidden){ flush(); if (VIEW === "home"){ loadCloud(); pullProgress(); } } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ flush(); if (VIEW === "home"){ loadCloud(); pullProgress(); loadTodo(); } } });
 
 function setup(note){
   const inp = h("input",{type:"text",id:"setupCode",autocomplete:"off",autocapitalize:"characters",placeholder:"MM-XXXX-XXXX"});
@@ -950,7 +961,7 @@ function setup(note){
     btn.disabled = true; msg.textContent = "Checking...";
     try { const {data, error} = await sb.rpc("valid_device", {c:code});
       if (error) msg.textContent = "Could not check the code. Check the internet and try again.";
-      else if (data === true){ DEVICE = code; S.name = nm.value.trim().slice(0,20); save(); try { localStorage.setItem("mm_device", code); } catch(e){} home(); flush(); loadCloud(); pullProgress(); return; }
+      else if (data === true){ DEVICE = code; S.name = nm.value.trim().slice(0,20); save(); try { localStorage.setItem("mm_device", code); } catch(e){} home(); flush(); loadCloud(); pullProgress(); loadTodo(); return; }
       else msg.textContent = "That code is not right. Check it and try again.";
     } catch(e){ msg.textContent = "Could not check the code. Check the internet and try again."; }
     btn.disabled = false; };
@@ -964,4 +975,4 @@ applyLook();
 (() => { const rt = $("#readToggle"); if (rt) rt.addEventListener("click", () => { S.readAloud = !S.readAloud; save(); headerInfo(); if (S.readAloud) speak("Read to me is on."); else stopSpeak(); });
   const mb = $("#menuBtn"); if (mb) mb.addEventListener("click", () => document.body.classList.toggle("navopen"));
   const sc = $("#scrim"); if (sc) sc.addEventListener("click", () => document.body.classList.remove("navopen")); })();
-if (DEVICE) { home(); flush(); loadCloud(); pullProgress(); } else setup();
+if (DEVICE) { home(); flush(); loadCloud(); pullProgress(); loadTodo(); } else setup();
