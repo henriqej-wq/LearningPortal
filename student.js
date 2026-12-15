@@ -229,6 +229,242 @@ GEN.ratioRate = function(){ const m = pick([10,15,20,30]), n = rnd(4,30), c = pi
   return {type:"num", q:`${n} ${c} every ${m} minutes. How many per hour?`, label:"Per hour =", answer:n*60/m, explain:`An hour is 60 minutes. ${m} × ${60/m} = 60, so multiply ${n} by ${60/m} too: ${n} × ${60/m} = ${n*60/m}.`, hint:`What do you multiply ${m} by to get 60?`}; };
 GEN.ratioCost = function(){ const sm = rnd(2,4), k = rnd(2,4), price = rnd(2,9);
   return {type:"num", q:`${sm*k} packs of snacks cost $${sm*k*price}. How much would ${sm} packs cost, in dollars?`, label:"$", answer:sm*price, explain:`${sm*k} ÷ ${k} = ${sm} packs, so divide the cost by ${k} too: $${sm*k*price} ÷ ${k} = $${sm*price}.`, hint:`What do you divide ${sm*k} by to get ${sm}? Do the same to the cost.`}; };
+
+/* ===== enVision Topics 1 to 5: visuals ===== */
+function dotLine(v){ /* number line from lo to hi with labeled dots: v.pts = [[n,label]] */
+  const lo = v.lo, hi = v.hi, W = 340, H = 78, step = (W-40)/(hi-lo), x = n => 20 + (n-lo)*step, y = 40, every = (hi-lo) > 12 ? 2 : 1;
+  const svg = s("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",style:"max-width:460px",role:"img","aria-label":"Number line"});
+  svg.append(s("line",{x1:6,y1:y,x2:W-6,y2:y,stroke:"var(--muted)","stroke-width":2}));
+  for (let n=lo;n<=hi;n++){ svg.append(s("line",{x1:x(n),y1:y-(n===0?9:5),x2:x(n),y2:y+(n===0?9:5),stroke:"var(--muted)","stroke-width":n===0?3:2})); if (n % every === 0) svg.append(s("text",{x:x(n),y:y+26,"text-anchor":"middle","font-size":12},n)); }
+  (v.pts||[]).forEach(([n,lab]) => { svg.append(s("circle",{cx:x(n),cy:y,r:7,fill:"var(--brand)"})); if (lab) svg.append(s("text",{x:x(n),y:y-14,"text-anchor":"middle","font-size":14,"font-weight":700},lab)); });
+  return svg;
+}
+function planeViz(v){ /* four-quadrant coordinate plane from -5 to 5: v.pts = [[x,y,label]] */
+  const W = 300, u = 25, c = 150, X = n => c + n*u, Y = n => c - n*u;
+  const svg = s("svg",{viewBox:`0 0 ${W} ${W}`,width:"100%",style:"max-width:340px",role:"img","aria-label":"Coordinate plane"});
+  for (let i=-5;i<=5;i++){ svg.append(s("line",{x1:X(i),y1:Y(-5),x2:X(i),y2:Y(5),stroke:"var(--line)"})); svg.append(s("line",{x1:X(-5),y1:Y(i),x2:X(5),y2:Y(i),stroke:"var(--line)"})); }
+  svg.append(s("line",{x1:X(-5.6),y1:Y(0),x2:X(5.6),y2:Y(0),stroke:"var(--muted)","stroke-width":2.5})); svg.append(s("line",{x1:X(0),y1:Y(-5.6),x2:X(0),y2:Y(5.6),stroke:"var(--muted)","stroke-width":2.5}));
+  for (let i=-5;i<=5;i++){ if (!i) continue; svg.append(s("text",{x:X(i),y:Y(0)+13,"text-anchor":"middle","font-size":10},i)); svg.append(s("text",{x:X(0)-5,y:Y(i)+4,"text-anchor":"end","font-size":10},i)); }
+  svg.append(s("text",{x:X(5.6)-2,y:Y(0)-6,"text-anchor":"end","font-size":12,"font-weight":700},"x")); svg.append(s("text",{x:X(0)+7,y:Y(5.6)+9,"font-size":12,"font-weight":700},"y"));
+  if (v.quads) [["I",3,3],["II",-3,3],["III",-3,-3],["IV",3,-3]].forEach(([t,a,b]) => svg.append(s("text",{x:X(a),y:Y(b)+6,"text-anchor":"middle","font-size":18,"font-weight":700,opacity:.55},t)));
+  (v.pts||[]).forEach(([a,b,lab]) => { svg.append(s("circle",{cx:X(a),cy:Y(b),r:7,fill:"var(--brand)"})); if (lab) svg.append(s("text",{x:X(a)+10,y:Y(b)-9,"font-size":15,"font-weight":700},lab)); });
+  return svg;
+}
+const drawVizBase = drawViz;
+drawViz = function(v){ if (v && v.type === "nline") return dotLine(v); if (v && v.type === "plane") return planeViz(v); return drawVizBase(v); };
+
+/* ===== enVision Topics 1 to 5: question generators ===== */
+const dx = n => String(Math.round(n*1000)/1000);                 /* print a decimal without float noise */
+const pz = n => n < 0 ? `(${n})` : String(n);                    /* negative numbers in parentheses */
+const wr = (c, arr) => uniq(arr.map(String)).filter(x => x !== String(c));
+const mcx = (q, c, wrongs, explain, hint, viz) => mc(q, String(c), wr(c, wrongs), explain, hint, viz);
+const fs = (n, d) => d === 1 ? String(n) : `${n}/${d}`;
+const ff = (n, d) => { const g = gcd(n, d); n /= g; d /= g; if (d === 1) return String(n); if (n > d) return `${Math.floor(n/d)} ${n % d}/${d}`; return `${n}/${d}`; };
+const nz = (lo, hi) => { let n; do { n = rnd(lo, hi); } while (!n); return n; };
+const SUP = {0:"⁰",2:"²",3:"³",4:"⁴",5:"⁵"};
+
+/* Topic 1: decimals */
+GEN.decAdd = function(){ const a = rnd(105,950), b = rnd(11,99), sum = a + b*10;
+  return mcx(`${dx(a/100)} + ${dx(b/10)} = ?`, dx(sum/100), [dx((a+b)/100), dx((sum+100)/100), dx((sum-10)/100)], `Line up the decimal points. ${dx(b/10)} is the same as ${(b/10).toFixed(2)}. Then add: ${dx(a/100)} + ${(b/10).toFixed(2)} = ${dx(sum/100)}.`, "Write the numbers one under the other with the decimal points lined up."); };
+GEN.decSub = function(){ const a = rnd(500,990), b = rnd(11,45), d = a - b*10;
+  return mcx(`${dx(a/100)} − ${dx(b/10)} = ?`, dx(d/100), [dx((a-b)/100), dx((d+100)/100), dx((d+10)/100)], `Line up the decimal points. ${dx(b/10)} is the same as ${(b/10).toFixed(2)}. Then subtract: ${dx(a/100)} − ${(b/10).toFixed(2)} = ${dx(d/100)}.`, "Line up the decimal points. Fill empty places with 0."); };
+GEN.decMul = function(){ const a = rnd(12,95), whole = Math.random() < 0.5, b = rnd(2,9), p = a*b;
+  return whole ? mcx(`${dx(a/10)} × ${b} = ?`, dx(p/10), [dx(p), dx(p/100), dx((p+10)/10)], `Multiply as if there is no decimal point: ${a} × ${b} = ${p}. The question has 1 decimal place, so the answer has 1 too: ${dx(p/10)}.`, "Multiply the whole numbers first. Then put the decimal point back.")
+    : mcx(`${dx(a/10)} × ${dx(b/10)} = ?`, dx(p/100), [dx(p/10), dx(p), dx(p/1000)], `Multiply as if there is no decimal point: ${a} × ${b} = ${p}. Count the decimal places in the question: 1 + 1 = 2. So the answer is ${dx(p/100)}.`, "Count the decimal places in both numbers. The answer has that many."); };
+GEN.decEst = function(){ const A = rnd(2,8), B = rnd(2,9), a = A + pick([0.7,0.8,0.9]), b = B + pick([0.1,0.2]);
+  return mcx(`Which is the best estimate for ${dx(a)} × ${dx(b)}?`, (A+1)*B, [A*B, (A+1)*(B+1), (A+1)*B*10], `Round each number to the nearest whole number: ${dx(a)} is about ${A+1} and ${dx(b)} is about ${B}. ${A+1} × ${B} = ${(A+1)*B}.`, "Round each number to the nearest whole number first."); };
+GEN.decWord = function(){ const price = rnd(11,39)*10, n = rnd(2,6), c = pick(["Apples","Grapes","Bananas","Oranges","Peaches"]);
+  return {type:"num", q:`${c} cost $${(price/100).toFixed(2)} a pound. How much do ${n} pounds cost, in dollars?`, label:"$", answer:price*n/100, explain:`Multiply the price by the pounds: ${(price/100).toFixed(2)} × ${n} = ${(price*n/100).toFixed(2)}.`, hint:`Multiply ${price/10} × ${n} first. Then put the decimal point back.`}; };
+GEN.divWhole = function(){ const d = rnd(12,36), q = rnd(11,38);
+  return {type:"num", q:`${d*q} ÷ ${d} = ?`, label:"=", answer:q, explain:`${d} × ${q} = ${d*q}, so ${d*q} ÷ ${d} = ${q}. You can always check a division by multiplying.`, hint:`How many groups of ${d} fit into ${d*q}? Try ${d} × 10 = ${d*10} first.`}; };
+GEN.divDec = function(){ const d = rnd(2,9), q = rnd(3,12);
+  return {type:"num", q:`${dx(d*q/10)} ÷ ${dx(d/10)} = ?`, label:"=", answer:q, explain:`Move the decimal point one place to the right in both numbers: ${d*q} ÷ ${d} = ${q}.`, hint:"Make the divisor a whole number. Move the decimal point the same number of places in both numbers."}; };
+GEN.divDecW = function(){ const q = rnd(12,95), d = rnd(2,8);
+  return mcx(`${dx(q*d/10)} ÷ ${d} = ?`, dx(q/10), [dx(q), dx(q/100), dx((q+10)/10)], `Divide as usual: ${q*d} ÷ ${d} = ${q}. Put the decimal point straight above where it is in ${dx(q*d/10)}: ${dx(q/10)}.`, "Divide like whole numbers. The decimal point in the answer goes straight above the one in the question."); };
+GEN.divMove = function(){ const d = rnd(2,9), q = rnd(3,12), a = d*q;
+  return mcx(`To work out ${dx(a/10)} ÷ ${dx(d/10)}, you can rewrite it as...`, `${a} ÷ ${d}`, [`${dx(a/10)} ÷ ${d}`, `${a} ÷ ${dx(d/10)}`, `${dx(a/100)} ÷ ${d}`], "Move the decimal point one place to the right in both numbers. That makes the divisor a whole number and keeps the answer the same.", "Whatever you do to one number, do to the other."); };
+GEN.divWord = function(){ const sv = pick([0.25,0.5]), n = rnd(6,20), c = pick([["pound bag of trail mix","pound servings","servings"],["liter jug of juice","liter cups","cups"],["meter roll of ribbon","meter pieces","pieces"]]);
+  return {type:"num", q:`A ${dx(sv*n)} ${c[0]} is split into ${dx(sv)} ${c[1]}. How many ${c[2]} is that?`, label:"=", answer:n, explain:`Divide the total by the size of one: ${dx(sv*n)} ÷ ${dx(sv)}. Move the decimal point two places in both: ${dx(sv*n*100)} ÷ ${dx(sv*100)} = ${n}.`, hint:`How many ${dx(sv)}s fit into 1? Then into ${dx(sv*n)}?`}; };
+
+/* Topic 1: fractions */
+const properFrac = () => { let n, d; do { d = rnd(2,8); n = rnd(1,d-1); } while (gcd(n,d) !== 1); return [n,d]; };
+GEN.fracMul = function(){ const [a,b] = properFrac(), [c,d] = properFrac();
+  return mcx(`${a}/${b} × ${c}/${d} = ?`, ff(a*c,b*d), [ff(a*d,b*c), fs(a+c,b+d), ff(a*c,b+d), fs(a*c+1,b*d)], `Multiply the top numbers: ${a} × ${c} = ${a*c}. Multiply the bottom numbers: ${b} × ${d} = ${b*d}. That gives ${a*c}/${b*d}${ff(a*c,b*d) !== fs(a*c,b*d) ? `, which simplifies to ${ff(a*c,b*d)}` : ""}.`, "Top times top. Bottom times bottom. Then simplify."); };
+GEN.fracMulWhole = function(){ const [a,b] = properFrac(), n = b*rnd(1,4);
+  return {type:"num", q:`${n} × ${a}/${b} = ?`, label:"=", answer:n*a/b, explain:`Write ${n} as ${n}/1. Then ${n} × ${a} = ${n*a} on top and 1 × ${b} = ${b} on the bottom. ${n*a}/${b} = ${n*a/b}.`, hint:`Find ${n} ÷ ${b} first. Then multiply by ${a}.`}; };
+GEN.mixedToImp = function(){ const [n,d] = properFrac(), w = rnd(1,5);
+  return mcx(`Write ${w} ${n}/${d} as a fraction.`, `${w*d+n}/${d}`, [`${w+n}/${d}`, `${w*n+d}/${d}`, `${w*d+n}/${n === 1 ? d+1 : n}`, `${w*d}/${d}`], `Multiply the whole number by the bottom number, then add the top number: ${w} × ${d} + ${n} = ${w*d+n}. Keep the same bottom number: ${w*d+n}/${d}.`, "Whole number times the bottom number, plus the top number."); };
+GEN.mixedMul = function(){ const d = pick([2,3,4]), n = rnd(1,d-1), w = rnd(1,4), k = d*rnd(1,3); if (gcd(n,d) !== 1) return GEN.mixedMul();
+  return {type:"num", q:`${w} ${n}/${d} × ${k} = ?`, label:"=", answer:(w*d+n)*k/d, explain:`Write ${w} ${n}/${d} as ${w*d+n}/${d}. Then ${w*d+n}/${d} × ${k} = ${(w*d+n)*k}/${d} = ${(w*d+n)*k/d}.`, hint:"Change the mixed number to a fraction first."}; };
+GEN.recip = function(){ let a, b; do { a = rnd(2,7); b = rnd(2,9); } while (a === b || gcd(a,b) !== 1);
+  return mcx(`What is the reciprocal of ${a}/${b}?`, `${b}/${a}`, [`${a}/${b}`, `1/${b}`, `${b}/${a+1}`], `Flip the fraction. The top and bottom numbers swap places: ${b}/${a}. A number times its reciprocal is always 1.`, "Flip it."); };
+GEN.fracDivWhole = function(){ const n = rnd(2,9), d = rnd(2,6);
+  return {type:"num", q:`${n} ÷ 1/${d} = ?`, label:"=", answer:n*d, explain:`Dividing by 1/${d} is the same as multiplying by ${d}. ${n} × ${d} = ${n*d}. It makes sense: there are ${d} pieces of size 1/${d} in every whole.`, hint:`How many 1/${d} pieces are in 1 whole? Then in ${n} wholes?`}; };
+GEN.fracDivRule = function(){ return pick([
+  () => mcx("To divide by a fraction, you...", "Multiply by its reciprocal", ["Divide the tops and add the bottoms", "Flip the first fraction", "Find a common denominator and add"], "Dividing by a fraction is the same as multiplying by its reciprocal. Keep the first fraction, change ÷ to ×, flip the second fraction.", "Keep, change, flip."),
+  () => { const [a,b] = properFrac(), [c,d] = properFrac(); return mcx(`${a}/${b} ÷ ${c}/${d} is the same as...`, `${a}/${b} × ${d}/${c}`, [`${b}/${a} × ${c}/${d}`, `${a}/${b} × ${c}/${d}`, `${b}/${a} × ${d}/${c}`], "Keep the first fraction. Change ÷ to ×. Flip the second fraction only.", "Only the second fraction flips."); } ])(); };
+GEN.fracDiv = function(){ const [a,b] = properFrac(), [c,d] = properFrac();
+  return mcx(`${a}/${b} ÷ ${c}/${d} = ?`, ff(a*d,b*c), [ff(a*c,b*d), ff(b*c,a*d), fs(a*d+1,b*c), fs(a*d,b*c+1)], `Keep, change, flip: ${a}/${b} × ${d}/${c} = ${a*d}/${b*c}${ff(a*d,b*c) !== fs(a*d,b*c) ? `, which is ${ff(a*d,b*c)}` : ""}.`, "Multiply by the reciprocal of the second fraction."); };
+GEN.mixedDiv = function(){ const d = pick([2,3,4]), n = rnd(1,d-1), w = rnd(1,3), k = rnd(2,5); if (gcd(n,d) !== 1) return GEN.mixedDiv(); const p = w*d+n;
+  return {type:"num", q:`${ff(p*k,d)} ÷ ${w} ${n}/${d} = ?`, label:"=", answer:k, explain:`Write both as fractions: ${p*k}/${d} ÷ ${p}/${d}. Multiply by the reciprocal: ${p*k}/${d} × ${d}/${p} = ${k}.`, hint:"Change the mixed numbers to fractions. Then keep, change, flip."}; };
+
+/* Topic 2: integers, absolute value, coordinate plane */
+GEN.intClassify = function(){ const A = "Whole number, integer and rational number", B = "Integer and rational number", C = "Rational number only";
+  const [n, ans, why] = pick([[String(rnd(0,40)), A, "It is a counting number or zero, so it belongs to all three sets."], [String(-rnd(1,40)), B, "It is negative, so it is not a whole number. It has no fraction or decimal part, so it is an integer. Every integer is also a rational number."], [String(-rnd(1,40)), B, "It is negative, so it is not a whole number. It has no fraction or decimal part, so it is an integer. Every integer is also a rational number."], [`${rnd(1,9)}.${rnd(1,9)}`, C, "It has a decimal part, so it is not a whole number or an integer. It is a rational number."], [`-${pick(["1/2","3/4","2/3","1/4"])}`, C, "It is a fraction, so it is not a whole number or an integer. It is a rational number."], [pick(["1/2","3/4","2/5"]), C, "It is a fraction, so it is not a whole number or an integer. It is a rational number."]]);
+  return mcx(`Which sets does ${n} belong to?`, ans, [A,B,C], why, "Whole numbers: 0, 1, 2, 3... Integers: whole numbers and their opposites. Rational: anything you can write as a fraction."); };
+GEN.intOpp = function(){ const n = nz(-20,20);
+  return mcx(`What is the opposite of ${n}?`, -n, [n, 0, `1/${Math.abs(n) === 1 ? 2 : Math.abs(n)}`], `Opposites are the same distance from 0 on the number line, on different sides. The opposite of ${n} is ${-n}.`, "Same distance from 0, other side."); };
+GEN.intCompare = function(){ let a, b; do { a = rnd(-12,12); b = rnd(-12,12); } while (a === b || (a > 0 && b > 0)); const hi = Math.max(a,b), lo = Math.min(a,b);
+  return mcx(`Which number is greater: ${a} or ${b}?`, hi, [lo], `On a number line, ${hi} is to the right of ${lo}. The number to the right is always greater.`, "Picture a number line. Which one is farther to the right?", {type:"nline", lo:-12, hi:12, pts:[[a,""],[b,""]]}); };
+GEN.intOrder = function(){ const xs = shuffle([-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9]).slice(0,4), up = xs.slice().sort((p,q)=>p-q), j = a => a.join(", ");
+  return mcx(`Which list shows ${j(xs)} in order from least to greatest?`, j(up), [j(up.slice().reverse()), j(xs.slice().sort((p,q)=>Math.abs(p)-Math.abs(q) || p-q)), j([up[1],up[0],up[2],up[3]]), j([up[0],up[1],up[3],up[2]])], `The farthest left on the number line comes first. The most negative number is the least: ${j(up)}.`, "Negative numbers with a bigger digit are smaller. -8 is less than -2."); };
+GEN.intReal = function(){ const n = rnd(2,60); const [t, ans, w, why] = pick([
+  [`A diver is ${n} feet below sea level. Which integer shows this?`, -n, [n, 0], "Below sea level is negative. Sea level is 0."],
+  [`You deposit $${n} into a bank account. Which integer shows this?`, n, [-n, 0], "A deposit adds money, so it is positive."],
+  [`You withdraw $${n} from a bank account. Which integer shows this?`, -n, [n, 0], "A withdrawal takes money out, so it is negative."],
+  [`The temperature is ${n} degrees below zero. Which integer shows this?`, -n, [n, 0], "Below zero is negative."],
+  [`A football team loses ${n} yards on a play. Which integer shows this?`, -n, [n, 0], "A loss is negative."],
+  [`A hill is ${n} feet above sea level. Which integer shows this?`, n, [-n, 0], "Above sea level is positive."] ]);
+  return mcx(t, ans, w, why, "Is it going up or down from zero?"); };
+GEN.absVal = function(){ const n = nz(-25,25);
+  return {type:"num", q:`What is the absolute value of ${n}? This is written |${n}|.`, label:`|${n}| =`, answer:Math.abs(n), explain:`Absolute value is the distance from 0. ${n} is ${Math.abs(n)} steps from 0, so |${n}| = ${Math.abs(n)}. Distance is never negative.`, hint:"How many steps is it from 0 on the number line?"}; };
+GEN.absCompare = function(){ let a, b; do { a = nz(-15,15); b = nz(-15,15); } while (Math.abs(a) === Math.abs(b) || (a > 0 && b > 0)); const win = Math.abs(a) > Math.abs(b) ? a : b, lose = win === a ? b : a;
+  return mcx(`Which number has the greater absolute value: ${a} or ${b}?`, win, [lose], `|${a}| = ${Math.abs(a)} and |${b}| = ${Math.abs(b)}. ${win} is farther from 0, so it has the greater absolute value.`, "Which one is farther from 0? The sign does not matter."); };
+GEN.absReal = function(){ const n = rnd(5,80); const [t, ans, w, why] = pick([
+  [`An account balance is -$${n}. What does |-${n}| tell you?`, `The size of the debt: $${n}`, [`The account has $${n} in it`, "The balance is zero"], "The absolute value is the size of the amount. A balance of -$" + n + " means a debt of $" + n + "."],
+  [`A fish swims at -${n} feet. What does |-${n}| tell you?`, `The fish is ${n} feet from sea level`, [`The fish is ${n} feet above sea level`, "The fish is at sea level"], "Absolute value is distance from 0. Here 0 is sea level."],
+  [`Which debt is bigger: a balance of -$${n} or a balance of -$${n+10}?`, `-$${n+10}`, [`-$${n}`], `|-${n+10}| = ${n+10} is greater than |-${n}| = ${n}. The balance -$${n+10} is the smaller number, but it is the bigger debt.`] ]);
+  return mcx(t, ans, w, why, "Absolute value tells you how far from zero, not which side."); };
+GEN.ratCompare = function(){ const L = [[-2.5,"-2.5"],[-1.5,"-1.5"],[-0.5,"-0.5"],[0.5,"0.5"],[1.5,"1.5"],[-0.75,"-3/4"],[-0.25,"-1/4"],[0.25,"1/4"],[-1.25,"-1 1/4"],[-2,"-2"],[1,"1"],[-3,"-3"]]; let a, b; do { a = pick(L); b = pick(L); } while (a[0] === b[0] || (a[0] > 0 && b[0] > 0)); const hi = a[0] > b[0] ? a : b, lo = hi === a ? b : a;
+  return mcx(`Which number is greater: ${a[1]} or ${b[1]}?`, hi[1], [lo[1]], `On a number line, ${hi[1]} is to the right of ${lo[1]}, so it is greater.`, "Picture both on a number line. The one to the right is greater.", {type:"nline", lo:-3, hi:3, pts:[[a[0],""],[b[0],""]]}); };
+const P = (x,y) => `(${x}, ${y})`;
+GEN.coordRead = function(){ const x = nz(-4,4), y = nz(-4,4);
+  return mcx("What ordered pair is point P?", P(x,y), [P(y,x), P(-x,y), P(x,-y), P(-x,-y)], `Start at the origin. Go ${Math.abs(x)} ${x>0?"right":"left"}, so x = ${x}. Then go ${Math.abs(y)} ${y>0?"up":"down"}, so y = ${y}. The point is ${P(x,y)}.`, "x comes first: left or right. Then y: up or down.", {type:"plane", pts:[[x,y,"P"]]}); };
+GEN.coordQuad = function(){ const x = nz(-9,9), y = nz(-9,9), q = x>0 ? (y>0?"I":"IV") : (y>0?"II":"III");
+  return mcx(`In which quadrant is the point ${P(x,y)}?`, "Quadrant "+q, ["Quadrant I","Quadrant II","Quadrant III","Quadrant IV"], `x is ${x>0?"positive, so go right":"negative, so go left"}. y is ${y>0?"positive, so go up":"negative, so go down"}. That is Quadrant ${q}.`, "Quadrant I is top right. Then count around: II top left, III bottom left, IV bottom right.", {type:"plane", quads:true}); };
+GEN.coordReflect = function(){ const x = nz(-6,6), y = nz(-6,6), ax = pick(["x","y"]), ans = ax === "x" ? P(x,-y) : P(-x,y);
+  return mcx(`Reflect the point ${P(x,y)} across the ${ax}-axis. Where does it land?`, ans, [ax === "x" ? P(-x,y) : P(x,-y), P(-x,-y), P(y,x)], ax === "x" ? `Flipping over the x-axis changes up to down. The x stays the same and the y changes sign: ${ans}.` : `Flipping over the y-axis changes left to right. The y stays the same and the x changes sign: ${ans}.`, `Only one number changes sign. Across the x-axis, the y changes. Across the y-axis, the x changes.`); };
+GEN.coordVocab = function(){ return pick([
+  () => mcx("What is the origin?", "The point (0, 0) where the axes cross", ["The top right quadrant", "The first number in an ordered pair", "The horizontal number line"], "The origin is the point (0, 0). It is where the x-axis and the y-axis cross."),
+  () => mcx("Which axis is the horizontal number line?", "The x-axis", ["The y-axis"], "The x-axis goes left and right. The y-axis goes up and down."),
+  () => mcx("In the ordered pair (x, y), what does the first number tell you?", "How far left or right to go", ["How far up or down to go", "Which quadrant to skip"], "The first number is x: left or right. The second number is y: up or down."),
+  () => { const k = nz(-6,6); return mcx("Which point is on the y-axis?", P(0,k), [P(k,0), P(k,k), P(k,1)], `A point on the y-axis has not moved left or right, so its x is 0: ${P(0,k)}.`, "On the y-axis, x is 0."); },
+  () => { const k = nz(-6,6); return mcx("Which point is on the x-axis?", P(k,0), [P(0,k), P(k,k), P(1,k)], `A point on the x-axis has not moved up or down, so its y is 0: ${P(k,0)}.`, "On the x-axis, y is 0."); } ])(); };
+
+/* Topic 3: integer operations */
+const mixedSigns = (lo, hi) => { let a, b; do { a = nz(lo,hi); b = nz(lo,hi); } while (a > 0 && b > 0); return [a,b]; };
+GEN.intAdd = function(){ const [a,b] = mixedSigns(-12,12), A = Math.abs(a), B = Math.abs(b), same = (a < 0) === (b < 0);
+  return mcx(`${a} + ${pz(b)} = ?`, a+b, [A+B, -(A+B), -(a+b), a-b, a+b+2], same ? `The signs are the same. Add the absolute values: ${A} + ${B} = ${A+B}. Keep the sign: ${a+b}.` : `The signs are different. Subtract the absolute values: ${Math.max(A,B)} − ${Math.min(A,B)} = ${Math.abs(A-B)}. ${a+b === 0 ? "They are opposites, so the sum is 0." : `Use the sign of the number that is farther from 0: ${a+b}.`}`, "Same signs: add and keep the sign. Different signs: subtract and use the sign of the bigger one."); };
+GEN.intAddSign = function(){ const [a,b] = mixedSigns(-15,15), t = a+b, ans = t > 0 ? "Positive" : t < 0 ? "Negative" : "Zero";
+  return mcx(`Without working it out exactly: is ${a} + ${pz(b)} positive, negative or zero?`, ans, ["Positive","Negative","Zero"], t === 0 ? "They are opposites. Opposites always add up to 0." : `${Math.abs(a) > Math.abs(b) ? a : b} is farther from 0, so the sum takes its sign. The sum is ${t}.`, "Which number is farther from 0? The sum takes that sign."); };
+GEN.intInverse = function(){ const n = nz(-20,20);
+  return mcx(`What number do you add to ${n} to get 0?`, -n, [n, 0, -2*n], `A number plus its opposite is 0: ${n} + ${pz(-n)} = 0. The opposite is also called the additive inverse.`, "Think of the opposite."); };
+GEN.intAddWord = function(){ const s0 = -rnd(2,9), up = rnd(3,15); return pick([
+  () => mcx(`The temperature was ${s0}°F in the morning. It rose ${up} degrees. What is the temperature now?`, `${s0+up}°F`, [`${-(s0+up)}°F`, `${s0-up}°F`, `${up-s0}°F`], `Rising means add: ${s0} + ${up} = ${s0+up}.`, "Start at the first number on a number line and move up."),
+  () => { const lose = rnd(3,9), gain = rnd(2,12); return mcx(`A football team loses ${lose} yards, then gains ${gain} yards. What is the total change?`, `${gain-lose} yards`, [`${gain+lose} yards`, `${-(gain+lose)} yards`, `${lose-gain} yards`], `A loss is negative and a gain is positive: -${lose} + ${gain} = ${gain-lose}.`, "Write the loss as a negative number. Then add."); } ])(); };
+GEN.intSubRewrite = function(){ const a = nz(-9,9), b = nz(-9,9), opp = -b < 0 ? `(${-b})` : String(-b);
+  return mcx(`Rewrite ${a} − ${pz(b)} as an addition.`, `${a} + ${opp}`, [`${a} + ${pz(b)}`, `${-a} + ${opp}`, `${-a} + ${pz(b)}`], `Subtracting a number is the same as adding its opposite. The opposite of ${b} is ${-b}, so ${a} − ${pz(b)} = ${a} + ${opp}.`, "Keep the first number. Change − to +. Change the second number to its opposite."); };
+GEN.intSub = function(){ let a, b; do { a = nz(-10,10); b = nz(-10,10); } while (a > 0 && b > 0 && a >= b); const opp = -b < 0 ? `(${-b})` : String(-b);
+  return mcx(`${a} − ${pz(b)} = ?`, a-b, [a+b, b-a, -(a+b), a-b+2, a-b-2], `Add the opposite: ${a} − ${pz(b)} = ${a} + ${opp} = ${a-b}.`, "Change it to adding the opposite. Then use the adding rules."); };
+GEN.intSubWord = function(){ return pick([
+  () => { const t = rnd(1,8), d = t + rnd(2,9); return mcx(`The temperature was ${t}°F. It dropped ${d} degrees. What is the temperature now?`, `${t-d}°F`, [`${d-t}°F`, `${t+d}°F`, `${-(t+d)}°F`], `Dropping means subtract: ${t} − ${d} = ${t-d}.`, "Start at the first number and move down the number line."); },
+  () => { const up = rnd(5,30), dn = rnd(3,20); return {type:"num", q:`A bird is flying at ${up} feet. A fish is at -${dn} feet. How many feet apart are they?`, label:"Feet =", answer:up+dn, explain:`Subtract the lower one from the higher one: ${up} − (-${dn}) = ${up} + ${dn} = ${up+dn}.`, hint:"Count the distance down to 0, then the distance below 0."}; } ])(); };
+GEN.intMul = function(){ const [a,b] = mixedSigns(-9,9), p = a*b;
+  return mcx(`${a} × ${pz(b)} = ?`, p, [-p, a+b, p + (p > 0 ? 1 : -1) * Math.abs(a)], `Multiply the numbers: ${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(p)}. ${p > 0 ? "The signs are the same, so the answer is positive" : "The signs are different, so the answer is negative"}: ${p}.`, "Same signs give a positive answer. Different signs give a negative answer."); };
+GEN.intDiv = function(){ const [q,b] = mixedSigns(-9,9), n = q*b;
+  return mcx(`${n} ÷ ${pz(b)} = ?`, q, [-q, q + (q > 0 ? 1 : -1), n - b], `Divide the numbers: ${Math.abs(n)} ÷ ${Math.abs(b)} = ${Math.abs(q)}. ${q > 0 ? "The signs are the same, so the answer is positive" : "The signs are different, so the answer is negative"}: ${q}.`, "Division uses the same sign rules as multiplication."); };
+GEN.intSign = function(){ const [t, ans] = pick([["a negative number × a negative number","Positive"],["a positive number × a negative number","Negative"],["a negative number ÷ a negative number","Positive"],["a negative number ÷ a positive number","Negative"],["a negative number × a positive number","Negative"]]);
+  return mcx(`What is the sign of the answer? ${t}`, ans, ["Positive","Negative"], ans === "Positive" ? "The signs are the same, so the answer is positive." : "The signs are different, so the answer is negative.", "Same signs: positive. Different signs: negative."); };
+GEN.intMulWord = function(){ const r = rnd(2,9), n = rnd(3,9); const [t, why] = pick([
+  [`A submarine goes down ${r} feet every second. Which integer shows its change in depth after ${n} seconds?`, "Going down is negative"],
+  [`A game takes away ${r} points for each wrong answer. Which integer shows the change after ${n} wrong answers?`, "Losing points is negative"],
+  [`The temperature drops ${r} degrees every hour. Which integer shows the change after ${n} hours?`, "Dropping is negative"] ]);
+  return mcx(t, -r*n, [r*n, -(r+n), r+n], `${why}: -${r} each time. ${n} × (-${r}) = ${-r*n}.`, "Write the change as a negative number. Then multiply."); };
+
+/* Topic 4: exponents, factors, expressions */
+GEN.expEval = function(){ const [b,e] = pick([[2,2],[2,3],[2,4],[2,5],[3,2],[3,3],[3,4],[4,2],[4,3],[5,2],[5,3],[6,2],[7,2],[8,2],[9,2],[10,2],[10,3]]);
+  return {type:"num", q:`What is ${b} to the power of ${e}? It is written ${b}${SUP[e]}.`, label:`${b}${SUP[e]} =`, answer:b**e, explain:`${b}${SUP[e]} means ${Array(e).fill(b).join(" × ")} = ${b**e}. It does not mean ${b} × ${e}.`, hint:`Multiply ${b} by itself. Use ${b} as a factor ${e} times.`}; };
+GEN.expWrite = function(){ const b = rnd(2,9), e = pick([3,4,5].filter(x => x !== b));
+  return mcx(`Write ${Array(e).fill(b).join(" × ")} using an exponent.`, `${b}${SUP[e]}`, [`${e}${SUP[b] || "²"}`, `${b} × ${e}`, `${b}${SUP[e === 5 ? 4 : e+1]}`], `${b} is used as a factor ${e} times. The base is ${b} and the exponent is ${e}: ${b}${SUP[e]}.`, "The base is the number being multiplied. The exponent counts how many times."); };
+GEN.expVocab = function(){ const b = rnd(2,9), e = pick([2,3,4,5]); return pick([
+  () => mcx(`In ${b}${SUP[e]}, what is the ${b} called?`, "The base", ["The exponent","The product","The coefficient"], "The base is the number that gets multiplied by itself."),
+  () => mcx(`In ${b}${SUP[e]}, what is the small ${e} called?`, "The exponent", ["The base","The factor","The term"], "The exponent tells how many times the base is used as a factor."),
+  () => mcx(`What is any number (not 0) to the power of 0? For example ${b}⁰.`, "1", ["0", String(b), "It cannot be done"], `Any number except 0 to the power of 0 is 1. So ${b}⁰ = 1.`) ])(); };
+GEN.ordOps = function(){ const a = rnd(2,9), b = rnd(2,6), c = rnd(2,5), d = rnd(2,5), A = a + 2, k = pick([2,3]);
+  const [e, v, why] = pick([
+    [`${a} + ${b} × ${c}`, a+b*c, `Multiply first: ${b} × ${c} = ${b*c}. Then add: ${a} + ${b*c} = ${a+b*c}.`],
+    [`(${a} + ${b}) × ${c}`, (a+b)*c, `Parentheses first: ${a} + ${b} = ${a+b}. Then multiply: ${a+b} × ${c} = ${(a+b)*c}.`],
+    [`${A}² − ${k} × 3`, A*A-k*3, `Exponent first: ${A}² = ${A*A}. Then multiply: ${k} × 3 = ${k*3}. Then subtract: ${A*A} − ${k*3} = ${A*A-k*3}.`],
+    [`${a*d} ÷ ${d} + ${b} × ${c}`, a+b*c, `Divide and multiply first: ${a*d} ÷ ${d} = ${a} and ${b} × ${c} = ${b*c}. Then add: ${a} + ${b*c} = ${a+b*c}.`] ]);
+  return {type:"num", q:`${e} = ?`, label:"=", answer:v, explain:why, hint:"Parentheses, exponents, multiply and divide, add and subtract. In that order."}; };
+GEN.ordFirst = function(){ const a = rnd(2,9), b = rnd(2,9), c = rnd(2,6); return pick([
+  () => mcx(`In ${a} + ${b} × ${c}, what do you do first?`, `${b} × ${c}`, [`${a} + ${b}`, `${a} + ${c}`], "Multiplication comes before addition."),
+  () => mcx(`In (${a} + ${b}) × ${c}, what do you do first?`, `${a} + ${b}`, [`${b} × ${c}`, `${a} × ${c}`], "Anything inside parentheses comes first."),
+  () => mcx(`In ${a} + ${b}² × ${c}, what do you do first?`, `${b}²`, [`${a} + ${b}`, `${b} × ${c}`, `2 × ${c}`], "Exponents come before multiplication and addition.") ])(); };
+GEN.ordGroup = function(){ const a = rnd(2,8), b = rnd(2,8), c = rnd(2,5);
+  return mcx(`Where do the parentheses go to make this true?  ${a} + ${b} × ${c} = ${(a+b)*c}`, `(${a} + ${b}) × ${c}`, [`${a} + (${b} × ${c})`], `(${a} + ${b}) × ${c} = ${a+b} × ${c} = ${(a+b)*c}. Without parentheses you multiply first and get ${a+b*c}.`, "Try each one. Do the part in parentheses first."); };
+GEN.gcfFind = function(){ let g, m, n; do { g = rnd(2,12); m = rnd(1,5); n = rnd(2,5); } while (m === n || gcd(m,n) !== 1 || g*Math.max(m,n) > 60);
+  return {type:"num", q:`What is the greatest common factor (GCF) of ${g*m} and ${g*n}?`, label:"GCF =", answer:g, explain:`${g} goes into both: ${g*m} = ${g} × ${m} and ${g*n} = ${g} × ${n}. No bigger number divides both, so the GCF is ${g}.`, hint:"List the factors of each number. Pick the biggest one that is in both lists."}; };
+GEN.lcmFind = function(){ let a, b; do { a = rnd(2,12); b = rnd(2,12); } while (a === b || a*b/gcd(a,b) > 72 || b % a === 0 || a % b === 0); const L = a*b/gcd(a,b);
+  return {type:"num", q:`What is the least common multiple (LCM) of ${a} and ${b}?`, label:"LCM =", answer:L, explain:`Multiples of ${a}: ${[1,2,3,4,5,6].map(k=>a*k).join(", ")}... Multiples of ${b}: ${[1,2,3,4,5,6].map(k=>b*k).join(", ")}... The first one in both lists is ${L}.`, hint:"Count by each number. Stop at the first number that is in both lists."}; };
+GEN.lcmWord = function(){ const [a,b,x,y] = pick([[10,8,"Hot dogs","buns"],[6,8,"Juice boxes","snack bags"],[4,6,"Pencils","erasers"],[9,6,"Cups","plates"],[12,8,"Markers","notebooks"]]), L = a*b/gcd(a,b);
+  return {type:"num", q:`${x} come in packs of ${a}. ${y[0].toUpperCase()+y.slice(1)} come in packs of ${b}. What is the smallest number of each you can buy to have the same number of both?`, label:"=", answer:L, explain:`You need the least common multiple of ${a} and ${b}. Count by ${a}s and by ${b}s. The first number in both lists is ${L}.`, hint:`Count by ${a}s and by ${b}s until you find a match.`}; };
+const PF = {12:"2 × 2 × 3",18:"2 × 3 × 3",20:"2 × 2 × 5",24:"2 × 2 × 2 × 3",28:"2 × 2 × 7",30:"2 × 3 × 5",36:"2 × 2 × 3 × 3",40:"2 × 2 × 2 × 5",42:"2 × 3 × 7",45:"3 × 3 × 5",50:"2 × 5 × 5",63:"3 × 3 × 7"};
+GEN.primeFact = function(){ const n = Number(pick(Object.keys(PF))), p = n % 2 ? 3 : 2;
+  return mcx(`What is the prime factorization of ${n}?`, PF[n], [`${p} × ${n/p}`, `1 × ${n}`, PF[n].replace(/^(\d) × \1/, (m,d) => String(d*d))], `Keep splitting until every factor is prime: ${n} = ${PF[n]}. Every number in the answer has to be prime.`, "Use a factor tree. Stop only when every branch ends in a prime number."); };
+GEN.primeOrComp = function(){ const pr = Math.random() < 0.5, n = pr ? pick([2,3,5,7,11,13,17,19,23,29,31,37]) : pick([4,6,9,15,21,25,27,33,35,39,49,51]), f = [2,3,5,7].find(k => n % k === 0 && k < n);
+  return mcx(`Is ${n} a prime number or a composite number?`, pr ? "Prime" : "Composite", ["Prime","Composite"], pr ? `${n} has exactly two factors: 1 and ${n}. That makes it prime.` : `${n} = ${f} × ${n/f}, so it has more than two factors. That makes it composite.`, "Prime: only 1 and itself divide it. Composite: something else divides it too."); };
+GEN.gcfDist = function(){ let g, m, n; do { g = rnd(2,9); m = rnd(1,5); n = rnd(2,6); } while (m === n || gcd(m,n) !== 1);
+  return mcx(`Use the GCF to rewrite ${g*m} + ${g*n}.`, `${g}(${m} + ${n})`, [`${g}(${m} + ${g*n})`, `${g}(${g*m} + ${g*n})`, `${g}(${m+1} + ${n})`], `The GCF of ${g*m} and ${g*n} is ${g}. ${g*m} = ${g} × ${m} and ${g*n} = ${g} × ${n}, so ${g*m} + ${g*n} = ${g}(${m} + ${n}).`, "Find the GCF. Divide both numbers by it. Put what is left inside the parentheses."); };
+GEN.algWrite = function(){ const n = rnd(2,12), m = rnd(2,9); const [t, ans, w, why] = pick([
+  [`${n} more than a number x`, `x + ${n}`, [`${n}x`, `x − ${n}`, `x ÷ ${n}`], "More than means add."],
+  [`${n} less than a number x`, `x − ${n}`, [`${n} − x`, `x + ${n}`, `${n}x`], `Less than means subtract from the number. Start with x, then take away ${n}.`],
+  [`the product of ${n} and a number x`, `${n}x`, [`x + ${n}`, `x ÷ ${n}`, `x − ${n}`], `Product means multiply. ${n} times x is written ${n}x.`],
+  [`the quotient of a number x and ${n}`, `x ÷ ${n}`, [`${n}x`, `x − ${n}`, `${n} ÷ x`], "Quotient means divide. The first thing named goes first."],
+  [`${n} times a number x, plus ${m}`, `${n}x + ${m}`, [`${n}(x + ${m})`, `${n+m}x`, `x + ${n*m}`], `${n} times x is ${n}x. Then add ${m}.`],
+  [`a number x decreased by ${n}`, `x − ${n}`, [`${n} − x`, `x + ${n}`, `x ÷ ${n}`], "Decreased by means subtract."] ]);
+  return mcx(`Which expression means: ${t}?`, ans, w, why, "Look for the key word: more than, less than, product, quotient."); };
+GEN.algEval = function(){ const a = rnd(2,9), b = rnd(1,9), x = rnd(2,9);
+  if (Math.random() < 0.2){ const X = x*2; return {type:"num", q:`Frames cost $${a}.50 each. The cost of p frames is ${a}.5p. What is the cost, in dollars, when p = ${X}?`, label:"$", answer:(a*2+1)*x, explain:`Put ${X} where p is: ${a}.5 × ${X} = ${(a*2+1)*x}.`, hint:`${a}.5p means ${a}.5 times p.`}; }
+  const [e, v, why] = pick([
+    [`${a}x + ${b}`, a*x+b, `${a} × ${x} + ${b} = ${a*x} + ${b} = ${a*x+b}`],
+    [`${a}x − ${b}`, a*x-b, `${a} × ${x} − ${b} = ${a*x} − ${b} = ${a*x-b}`],
+    [`x² + ${b}`, x*x+b, `${x}² + ${b} = ${x*x} + ${b} = ${x*x+b}`],
+    [`${a}(x + ${b})`, a*(x+b), `${a} × (${x} + ${b}) = ${a} × ${x+b} = ${a*(x+b)}`] ]);
+  return {type:"num", q:`Evaluate ${e} when x = ${x}.`, label:"=", answer:v, explain:`Put ${x} where x is: ${why}.`, hint:"Swap the letter for the number. This is called substitution. Then follow the order of operations."}; };
+GEN.algParts = function(){ const a = rnd(2,9), b = rnd(1,9), v = pick(["x","n","p","y"]); return pick([
+  () => mcx(`In ${a}${v} + ${b}, what is the coefficient?`, a, [v, b === a ? b+1 : b, `${a}${v}`], `The coefficient is the number multiplied by the variable. Here it is ${a}.`, "It is the number stuck to the letter."),
+  () => mcx(`In ${a}${v} + ${b}, what is the variable?`, v, [a, b === a ? b+1 : b, "+"], `The variable is the letter. It stands for a number we do not know yet.`, "It is the letter."),
+  () => mcx(`How many terms are in ${a}${v} + ${b} + ${a+1}?`, "3", ["2","4","1"], `Terms are the parts separated by + or −. Here: ${a}${v}, ${b} and ${a+1}.`, "Count the parts between the plus and minus signs."),
+  () => mcx(`Which one is an equation?`, `${a}${v} + ${b} = ${a*3+b}`, [`${a}${v} + ${b}`, `${a}${v}`, `${a} + ${b}`], "An equation has an equals sign. An expression does not.", "Look for the equals sign.") ])(); };
+GEN.algReal = function(){ const p = rnd(3,15); const [t, v, cost] = pick([[`Tickets cost $${p} each. Which expression is the cost of t tickets?`,"t",true],[`Each box holds ${p} books. Which expression is the number of books in b boxes?`,"b",true],[`You have ${p} more stickers than Mia, who has m stickers. Which expression is how many you have?`,"m",false],[`A ${p}-foot rope has f feet cut off. Which expression is the length left?`,"f",null]]);
+  const ans = cost === true ? `${p}${v}` : cost === false ? `${v} + ${p}` : `${p} − ${v}`;
+  return mcx(t, ans, [`${p}${v}`, `${v} + ${p}`, `${p} − ${v}`, `${v} ÷ ${p}`], cost === true ? `The same amount for each one means multiply: ${p} × ${v} = ${p}${v}.` : cost === false ? `More than means add ${p} to Mia's number.` : `Cutting off means subtract from the ${p} feet.`, "Try it with a real number in place of the letter. What would you do?"); };
+GEN.distExpand = function(){ const a = rnd(2,9), b = rnd(1,9), minus = Math.random() < 0.3, o = minus ? "−" : "+";
+  return mcx(`Which expression is equivalent to ${a}(x ${o} ${b})?`, `${a}x ${o} ${a*b}`, [`${a}x ${o} ${b}`, `x ${o} ${a*b}`, `${a+b}x`, `${a*b}x`], `Distributive Property: multiply ${a} by both parts inside. ${a} × x = ${a}x and ${a} × ${b} = ${a*b}. So ${a}x ${o} ${a*b}.`, "The number outside multiplies everything inside the parentheses."); };
+GEN.likeTerms = function(){ const a = rnd(2,9), b = rnd(1,9), c = rnd(2,9);
+  return mcx(`Simplify: ${a}x + ${b} + ${c}x`, `${a+c}x + ${b}`, [`${a+b+c}x`, `${a*c}x + ${b}`, `${a+c}x + ${b}x`, `${a+c} + ${b}x`], `${a}x and ${c}x are like terms. Combine them: ${a} + ${c} = ${a+c}, so ${a+c}x. The ${b} has no x, so it stays on its own.`, "Only terms with the same letter can be combined."); };
+GEN.likeWhich = function(){ const a = rnd(2,9), b = rnd(2,9);
+  return mcx("Which pair are like terms?", `${a}x and ${b === a ? b+1 : b}x`, [`${a}x and ${a}`, `${a}x and ${b}y`, `${a}x and ${a}x²`], "Like terms have the same variable to the same power. Only the number in front can be different.", "Same letter, same power."); };
+GEN.equivCheck = function(){ const a = rnd(2,6), b = rnd(1,6), yes = Math.random() < 0.5, x = rnd(1,3);
+  return yes ? mcx(`Are ${a}(x + ${b}) and ${a}x + ${a*b} equivalent expressions?`, "Yes", ["No"], `Test with x = ${x}: ${a}(${x} + ${b}) = ${a*(x+b)} and ${a} × ${x} + ${a*b} = ${a*x+a*b}. They match, and the Distributive Property shows they always will.`, "Pick a number for x. Put it in both. Do you get the same value?")
+    : mcx(`Are ${a}(x + ${b}) and ${a}x + ${b} equivalent expressions?`, "No", ["Yes"], `Test with x = ${x}: ${a}(${x} + ${b}) = ${a*(x+b)} but ${a} × ${x} + ${b} = ${a*x+b}. They do not match. The ${a} must multiply the ${b} too.`, "Pick a number for x. Put it in both. Do you get the same value?"); };
+GEN.propName = function(){ const a = rnd(2,9), b = rnd(2,9); const O = ["Commutative Property","Associative Property","Distributive Property","Identity Property"]; const [t, ans, why] = pick([
+  [`${a} + x = x + ${a}`, O[0], "The order changed. Commutative means you can swap the order when you add or multiply."],
+  [`${a} × x = x × ${a}`, O[0], "The order changed. Commutative means you can swap the order when you add or multiply."],
+  [`(x + ${a}) + ${b} = x + (${a} + ${b})`, O[1], "The grouping changed. Associative means you can move the parentheses when you add or multiply."],
+  [`${a}(x + ${b}) = ${a}x + ${a*b}`, O[2], "The number outside was multiplied by each part inside. That is the Distributive Property."],
+  [`x + 0 = x`, O[3], "Adding 0 does not change a number. That is the Identity Property."],
+  [`x × 1 = x`, O[3], "Multiplying by 1 does not change a number. That is the Identity Property."] ]);
+  return mcx(`Which property does this show?  ${t}`, ans, O, why, "Did the order change, the grouping change, or did a number get shared out?"); };
+
+/* Topic 5 extras: equations with decimals, the flip rule */
+GEN.eqDec = function(){ return pick([
+  () => { const x = rnd(11,95), a = rnd(11,60); return mcx(`Solve: x + ${dx(a/10)} = ${dx((x+a)/10)}`, `x = ${dx(x/10)}`, [`x = ${dx((x+2*a)/10)}`, `x = ${dx((x+10)/10)}`, `x = ${dx(x)}`], `Subtract ${dx(a/10)} from both sides: ${dx((x+a)/10)} − ${dx(a/10)} = ${dx(x/10)}.`, "Undo the adding. Subtract the same number from both sides."); },
+  () => { const n = rnd(2,6), c = rnd(125,499); return mcx(`A pack of ${n} roller covers costs $${(n*c/100).toFixed(2)}. Solve ${n}c = ${(n*c/100).toFixed(2)} to find the cost of one.`, `c = ${(c/100).toFixed(2)}`, [`c = ${(n*n*c/100).toFixed(2)}`, `c = ${((n*c-n*100)/100).toFixed(2)}`, `c = ${((c+100)/100).toFixed(2)}`], `Divide both sides by ${n}: ${(n*c/100).toFixed(2)} ÷ ${n} = ${(c/100).toFixed(2)}.`, "Undo the multiplying. Divide both sides by the same number."); },
+  () => { const d = pick([2,3,4,5]), x = d*rnd(2,9), k = rnd(1,d-1); if (gcd(k,d) !== 1) return GEN.eqSolve(); return mcx(`Solve: ${k}/${d} x = ${k*x/d}`, `x = ${x}`, [`x = ${k*x/d}`, `x = ${x + d}`, `x = ${k*x}`], `Multiply both sides by the reciprocal, ${d}/${k}: ${k*x/d} × ${d}/${k} = ${x}.`, "Multiply both sides by the reciprocal of the fraction."); } ])(); };
+GEN.inFlip = function(){ const a = rnd(2,6), v = rnd(2,8), sym = pick(["<",">"]), fl = sym === "<" ? ">" : "<";
+  return mcx(`Solve: -${a}x ${sym} ${a*v}`, `x ${fl} -${v}`, [`x ${sym} -${v}`, `x ${sym} ${v}`, `x ${fl} ${v}`], `Divide both sides by -${a}. When you multiply or divide an inequality by a negative number, the symbol flips: x ${fl} -${v}.`, "Dividing by a negative number flips the symbol."); };
 /* ===== student state (this device) ===== */
 const KEY = "mm_state_v1";
 let S = {entries:[], prog:{}, readAloud:false, look:"night", missed:{}, warm:"", name:"", sound:true, badges:[]};
@@ -332,7 +568,7 @@ function learn(m, i, st){
     doneScreen("Lesson done", pts, "Next is practice: 6 questions with hints.", [h("button",{class:"btn primary",text:"Start practice",onclick:()=>run(m,"practice")}), breakBtn(()=>mission(m)), h("button",{class:"btn",text:"Back to chapter",onclick:()=>mission(m)})]); });
   let checkEl = null;
   if (c.check){ const fb = h("p",{class:"note",text: st.done.has(i) ? "Answered." : ""});
-    const opts = h("div",{class:"opts"}, c.check.options.map(o => h("button",{class:"opt",text:o,disabled:st.done.has(i),onclick:ev=>{ if (st.done.has(i)) return; st.done.add(i); st.a++; const ok = o === c.check.answer; if (ok) st.c++;
+    const opts = h("div",{class:"opts"}, (c.check._o || (c.check._o = shuffle(c.check.options.slice()))).map(o => h("button",{class:"opt",text:o,disabled:st.done.has(i),onclick:ev=>{ if (st.done.has(i)) return; st.done.add(i); st.a++; const ok = o === c.check.answer; if (ok) st.c++;
       [...opts.children].forEach(b => { b.disabled = true; if (b.textContent === c.check.answer) b.classList.add("right"); }); if (!ok) ev.currentTarget.classList.add("wrong");
       fb.textContent = ok ? "Yes. Tap Next." : "Not quite. The green one is right. Tap Next."; nextBtn.disabled = false; }})));
     checkEl = h("div",{class:"card stack check"}, h("div",{class:"row between"}, h("span",{class:"eyebrow",text:"Quick check"}), listenBtn(()=>c.check.q + ". Choices: " + c.check.options.join(". "))), h("div",{class:"q small",text:c.check.q}), opts, fb); }
@@ -500,8 +736,8 @@ function renderSide(){
     subjects.length ? null : h("p",{class:"note",style:"padding:0 10px",text:"No subjects yet."}),
     subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), done = ms.filter(m=>missionDone(prog(m.key))).length;
       return [ item(su, subjTile(su,"sm"), NAV.cur==="s:"+su, ()=>subjectView(su), `${done}/${ms.length}`),
-        NAV.open===su ? h("div",{class:"sublist"}, ms.map(m => { const p = prog(m.key), n = stepsDone(p);
-          return h("button",{class:"nav sub"+(NAV.cur===m.key?" on":""),type:"button",onclick:()=>go(()=>mission(m))}, h("span",{class:"dot"+(missionDone(p)?" done":n?" some":""),"aria-hidden":"true",text:missionDone(p)?"✓":""}), h("span",{class:"lbl",text:m.title})); })) : null ]; }),
+        NAV.open===su ? h("div",{class:"sublist"}, ms.map((m,ix) => { const p = prog(m.key), n = stepsDone(p), newUnit = m.unit && (ix === 0 || ms[ix-1].unit !== m.unit);
+          return [newUnit ? h("div",{class:"unitlbl",text:m.unit.split(" · ")[0]}) : null, h("button",{class:"nav sub"+(NAV.cur===m.key?" on":""),type:"button",onclick:()=>go(()=>mission(m))}, h("span",{class:"dot"+(missionDone(p)?" done":n?" some":""),"aria-hidden":"true",text:missionDone(p)?"✓":""}), h("span",{class:"lbl",text:m.title}))]; })) : null ]; }),
     h("div",{class:"navlabel",text:"Me"}),
     item("Trophies", glyph("★"), NAV.cur==="trophies", trophies, `${(S.badges||[]).length}/${BADGES.length}`),
     item("My profile", glyph("☺"), NAV.cur==="profile", profileView),
@@ -540,13 +776,17 @@ function subjectView(su){
   clock.on = false; NAV.open = su; NAV.cur = "s:"+su;
   const ms = visibleMissions().filter(m=>subjOf(m)===su), steps = ms.reduce((a,m)=>a+stepsDone(prog(m.key)),0), done = ms.filter(m=>missionDone(prog(m.key))).length;
   const head = h("div",{class:"hero slim"}, h("div",{class:"row",style:"gap:16px;flex-wrap:nowrap"}, subjIcon(su,44), h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:su}), h("p",{text:`${done} of ${ms.length} chapters done`}))), ring(steps/(ms.length*4||1), "#fff", 68)); head.style.background = grad(su);
-  show("subject", head, ms.length ? h("div",{class:"grid"}, ms.map(m => { const p = prog(m.key), a = CLOUD.assign[m.key], t = testFor(m.key), n = stepsDone(p), st = nextStep(m);
+  const card = m => { const p = prog(m.key), a = CLOUD.assign[m.key], t = testFor(m.key), n = stepsDone(p), st = nextStep(m);
     return h("button",{class:"chapter-card"+(missionDone(p)?" done":""), onclick:()=>mission(m)}, iconTile(m),
       h("div",{class:"stack",style:"gap:6px;min-width:0"}, h("h3",{text:m.title}), segs(p), h("span",{class:"note",text: missionDone(p) ? "Finished" : st ? `${n} of 4 steps · next: ${st.label}` : `${n} of 4 steps`}),
         t ? h("span",{class:"pill now",text:"On the test"}) : (a && a.due ? h("span",{class:"note",text:"Finish by "+niceDate(a.due)}) : null)),
-      ring(n/4, subjCols(su)[0])); })) : h("div",{class:"card"},h("p",{class:"lead",text:"No chapters here yet."})),
+      ring(n/4, subjCols(su)[0])); };
+  const groups = []; ms.forEach(m => { const u = m.unit || ""; let g = groups.find(x => x.u === u); if (!g) groups.push(g = {u, ms:[]}); g.ms.push(m); });
+  const list = ms.length ? groups.map(g => { const d = g.ms.filter(m=>missionDone(prog(m.key))).length; return [ g.u ? h("div",{class:"unithead"}, h("h2",{text:g.u}), h("span",{class:"note",text:`${d} of ${g.ms.length} done`})) : null, h("div",{class:"grid"}, g.ms.map(card)) ]; }) : h("div",{class:"card"},h("p",{class:"lead",text:"No chapters here yet."}));
+  show("subject", head,
     ms.length ? h("div",{class:"banner"}, h("div",{class:"stack",style:"gap:2px"}, h("b",{text:`${su} practice test`}), h("span",{class:"note",text: ptToday(su) >= 2 ? "Two done today. Fresh ones tomorrow." : "15 mixed questions from every chapter here. New questions each time. No hints."})),
-      ptToday(su) >= 2 ? h("span",{class:"pill good",text:"Done for today"}) : h("button",{class:"btn primary",text:"Start practice test",onclick:()=>practiceTest(su)})) : null);
+      ptToday(su) >= 2 ? h("span",{class:"pill good",text:"Done for today"}) : h("button",{class:"btn primary",text:"Start practice test",onclick:()=>practiceTest(su)})) : null,
+    list);
 }
 function trophies(){
   clock.on = false; NAV.cur = "trophies"; newBadges();

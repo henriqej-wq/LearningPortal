@@ -361,3 +361,8 @@ table.xy.facts tr:first-child th{text-align:left}
 .steplist{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:10px;font-size:21px}
 .steplist li{background:var(--soft);border-radius:14px;padding:12px 14px;animation:pop .3s ease-out}
 @media (max-width:699px){ .matchgrid{grid-template-columns:1fr} .flip .ftxt{font-size:27px} .flip .btxt{font-size:20px} .sortitem{font-size:26px} }
+
+/* topic headings inside a subject */
+.unithead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 2px -4px}
+.unithead h2{margin:0;font-size:20px}
+.unitlbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 8px 2px}
