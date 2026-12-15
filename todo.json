@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T22:10:00-06:00",
+ "updated": "2026-12-14T22:24:00-06:00",
  "source": "Canvas, current week modules and planner",
  "items": [
   {
@@ -24,6 +24,23 @@
     "Review file posted: 12.14 Aca review day",
     "Canvas calendar: 7th period final exam, Tue Dec 15 at 2:10 pm",
     "Earlier notes still posted: 12.10 ratios notes and homework key, 12.2 additive and multiplicative notes, 11.16 inequalities notes"
+   ]
+  },
+  {
+   "subject": "Math",
+   "kind": "due",
+   "title": "Fall Final Review: order of operations and combining like terms",
+   "when": "Finish before the final exam: Tue Dec 15, 2:10 pm",
+   "date": "2026-12-15",
+   "note": "Canvas gives no due date. The day comes from the final exam time.",
+   "chapters": [],
+   "id": "math-fall-final-review-assignment",
+   "link": "https://katyisd.instructure.com/courses/950982/assignments/15291242",
+   "details": [
+    "Graded assignment in this week's module, worth 100 points",
+    "It is done in an online tool that opens from Canvas",
+    "Canvas shows it as not submitted yet",
+    "No due date is set in Canvas. The final exam is 7th period, Tue Dec 15 at 2:10 pm"
    ]
   },
   {
@@ -54,7 +71,7 @@
    "subject": "Social Studies",
    "kind": "test",
    "title": "World Cultures fall test",
-   "when": "5th period: Thu Dec 17",
+   "when": "5th period: Thu Dec 17, 8:55 am",
    "date": "2026-12-17",
    "chapters": [
     "ss_land",
@@ -67,6 +84,7 @@
    "link": "https://katyisd.instructure.com/courses/952316/modules",
    "details": [
     "Finals week module: Fall Test Review (Monday), Final Test Gimkit, Final Test Blooket",
+    "Final exam calendar: 5th period final exam, Thu Dec 17 at 8:55 am",
     "Test days by period are listed in the module. 5th period is Thursday Dec 17",
     "Latest unit: Latin America (map, colonization, government, Amazon rainforest, culture in Mexico). There is no portal chapter for Latin America yet"
    ]
@@ -90,6 +108,23 @@
     "Tuesday: nonfiction video. Wednesday: poetry video",
     "Thursday: Grinch Escape Room. Friday: Holiday Trivia",
     "Also posted: Wild Robot text. No test is posted in Canvas for this week"
+   ]
+  },
+  {
+   "subject": "English Language Arts",
+   "kind": "due",
+   "title": "Genre Review Activity",
+   "when": "This week in class. No due date in Canvas",
+   "date": "2026-12-18",
+   "note": "Worth 0 points. Listed under Monday in the Finals Week module.",
+   "chapters": [],
+   "id": "ela-genre-review-activity",
+   "link": "https://katyisd.instructure.com/courses/950699/assignments/15269634",
+   "details": [
+    "Activity in the Finals Week module, listed under Monday Dec 14",
+    "It is done in an online tool that opens from Canvas",
+    "Canvas shows it as not submitted yet",
+    "Worth 0 points and no due date is set"
    ]
   },
   {
@@ -123,6 +158,21 @@
    ]
   },
   {
+   "subject": "English Language Arts",
+   "kind": "missing",
+   "title": "Nonfiction Test Review",
+   "when": "Marked missing in Canvas. Was due Oct 20",
+   "date": null,
+   "chapters": [],
+   "id": "ela-missing-nonfiction-review",
+   "link": "https://katyisd.instructure.com/courses/950699/assignments",
+   "details": [
+    "Canvas lists this as missing with an October 2025 date, so it may be a leftover item",
+    "It is a typed online entry in Canvas"
+   ],
+   "since": "2026-10-20"
+  },
+  {
    "subject": "Science",
    "kind": "missing",
    "title": "6.6B Pure Substances and Mixtures Vocabulary Practice",
@@ -134,20 +184,6 @@
    "link": "https://katyisd.instructure.com/courses/950139/assignments",
    "details": [
     "Canvas lists this as missing. It was due Sep 15"
-   ]
-  },
-  {
-   "subject": "English Language Arts",
-   "kind": "missing",
-   "title": "Nonfiction Test Review",
-   "when": "Marked missing in Canvas. Old item",
-   "date": null,
-   "chapters": [],
-   "id": "ela-missing-nonfiction-review",
-   "link": "https://katyisd.instructure.com/courses/950699/assignments",
-   "details": [
-    "Canvas lists this as missing with an October 2025 date, so it may be a leftover item",
-    "It is a typed online entry in Canvas"
    ]
   }
  ]
