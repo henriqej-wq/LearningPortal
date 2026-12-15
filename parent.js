@@ -9,7 +9,7 @@ function bar(frac, color){ const i = h("i"); i.style.width = Math.round(Math.max
 const field = (label, control) => h("label",{class:"fld",for:control.id}, label, control);
 const needScript = which => h("div",{class:"card stack"}, h("h2",{text:"One more setup step"}), h("p",{class:"lead",text:`This section needs the ${which} setup script in Supabase. Claude gave it to you in the chat. Run it in the SQL Editor, then tap Refresh.`}));
 const testKey = t => "test-" + String(t.id).replace(/[^a-z0-9]/gi,"").slice(0,8);
-const titleFor = k => { const m = missionByKey(k); if (m) return m.title; if (k === "warmup") return "Mixed warm-up"; const t = P.tests.find(x => testKey(x) === k); return t ? t.title : k; };
+const titleFor = k => { const m = missionByKey(k); if (m) return m.title; if (k === "warmup") return "Mixed warm-up"; if (String(k).startsWith("ptest:")) return k.slice(6) + " practice test"; const t = P.tests.find(x => testKey(x) === k); return t ? t.title : k; };
 
 /* ---------- sign in ---------- */
 function loginView(note){

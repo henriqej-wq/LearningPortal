@@ -343,12 +343,12 @@ function learn(m, i, st){
 }
 /* one question engine for practice, checks, warm-ups and test reviews */
 function engine(label, qs, hints, onEnd, onLeave){
-  const n = qs.length, st = {a:0,c:0,r:0}; clockStart(); let i = 0;
+  const n = qs.length, st = {a:0,c:0,r:0,log:[]}; clockStart(); let i = 0;
   const ask = () => {
     const q = qs[i], t0 = Date.now(); let answered = false;
     const fb = h("div"), nextSlot = h("div"), hintBox = h("p",{class:"lead"});
     const finish = (ok, shown, extra) => { if (answered) return; answered = true;
-      st.a++; if (ok) st.c++; if (Date.now()-t0 < 3000) st.r++; sfx(ok ? "ok" : "no");
+      st.a++; if (ok) st.c++; if (Date.now()-t0 < 3000) st.r++; sfx(ok ? "ok" : "no"); st.log.push({ch:q.ch, ok});
       if (q.gen){ if (!ok) S.missed[q.gen] = (S.missed[q.gen]||0)+1; else if (S.missed[q.gen]) S.missed[q.gen]--; save(); }
       fb.replaceChildren(h("div",{class:"fb "+(ok?"good":"bad")}, h("b",{text: ok ? pick(["Correct.","Yes, that's it.","Right.","Nice work."]) : `Not this time. The answer is ${shown}.`}), q.explain, extra||null));
       const nb = h("button",{class:"btn primary",text: i===n-1?"Finish":"Next question", onclick:()=>{ i++; i<n ? ask() : onEnd(st, clockStop()); }});
@@ -406,6 +406,24 @@ function review(t){
   const order = []; const sh = shuffle(gens); for (let i=0;i<8;i++) order.push(sh[i % sh.length]);
   engine("Test review", shuffle(order).map(makeQ), true, (st,secs) => { const pts = logEntry({t:testKey(t),k:"R",s:Math.floor(clock.start/1000),m:secs,a:st.a,c:st.c,r:st.r});
     doneScreen(`Review done: ${st.c} of ${st.a}`, pts, st.c >= 6 ? "You are in good shape for this test." : "Open the chapters with the questions you missed and read the lesson again.", [h("button",{class:"btn primary",text:"All chapters",onclick:home}), breakBtn(home)]); }, home);
+}
+/* a repeatable mixed test across every chapter of one subject */
+const ptKey = su => "ptest:" + su;
+const ptToday = su => S.entries.filter(e => e.k === "R" && e.t === ptKey(su) && dayKey(e.s*1000) === todayKey()).length;
+function practiceTest(su){
+  const ms = visibleMissions().filter(m => subjOf(m) === su); if (!ms.length) return subjectView(su);
+  const used = new Set(), picks = [];
+  for (let i=0; i<15; i++){ const m = ms[i % ms.length], all = qTokens(m), fresh = all.filter(t => !used.has(t)), t = pick(fresh.length ? fresh : all); if (t.startsWith("b:")) used.add(t); picks.push([t, m.key]); }
+  engine("Practice test", shuffle(picks).map(x => { const q = makeQ(x[0]); q.ch = x[1]; return q; }), false, (st, secs) => {
+    const pts = logEntry({t:ptKey(su),k:"R",s:Math.floor(clock.start/1000),m:secs,a:st.a,c:st.c,r:st.r});
+    const rows = ms.map(m => { const l = st.log.filter(x => x.ch === m.key); return {m, a:l.length, c:l.filter(x=>x.ok).length}; }).filter(r => r.a);
+    const weak = rows.filter(r => r.c < r.a).sort((x,y) => x.c/x.a - y.c/y.a)[0], fresh = newBadges(); sfx("win");
+    show("done", h("div",{class:"card stack center done"}, confetti(), h("h1",{text:`Practice test: ${st.c} of ${st.a}`}), earned(pts),
+      h("p",{class:"lead",text: st.c >= 12 ? "You are in good shape for this test." : "The chapters with the lowest scores below are the ones to review."}),
+      h("div",{class:"stack",style:"gap:8px;width:100%;max-width:520px;text-align:left"}, rows.map(r => h("div",{class:"row between"}, h("span",{text:r.m.title}), h("span",{class:"pill"+(r.c===r.a?" good":""),text:`${r.c} of ${r.a}`})))),
+      fresh.length ? h("div",{class:"medals"}, fresh.map(b => medal(b, true))) : null,
+      h("div",{class:"row center"}, weak && weak.m.refresh ? h("button",{class:"btn primary",text:`Refresher: ${weak.m.title}`,onclick:()=>refresher(weak.m)}) : null, h("button",{class:"btn",text:`Back to ${su}`,onclick:()=>subjectView(su)}))));
+  }, () => subjectView(su));
 }
 function teach(m){
   clockStart();
@@ -526,7 +544,9 @@ function subjectView(su){
     return h("button",{class:"chapter-card"+(missionDone(p)?" done":""), onclick:()=>mission(m)}, iconTile(m),
       h("div",{class:"stack",style:"gap:6px;min-width:0"}, h("h3",{text:m.title}), segs(p), h("span",{class:"note",text: missionDone(p) ? "Finished" : st ? `${n} of 4 steps · next: ${st.label}` : `${n} of 4 steps`}),
         t ? h("span",{class:"pill now",text:"On the test"}) : (a && a.due ? h("span",{class:"note",text:"Finish by "+niceDate(a.due)}) : null)),
-      ring(n/4, subjCols(su)[0])); })) : h("div",{class:"card"},h("p",{class:"lead",text:"No chapters here yet."})));
+      ring(n/4, subjCols(su)[0])); })) : h("div",{class:"card"},h("p",{class:"lead",text:"No chapters here yet."})),
+    ms.length ? h("div",{class:"banner"}, h("div",{class:"stack",style:"gap:2px"}, h("b",{text:`${su} practice test`}), h("span",{class:"note",text: ptToday(su) >= 2 ? "Two done today. Fresh ones tomorrow." : "15 mixed questions from every chapter here. New questions each time. No hints."})),
+      ptToday(su) >= 2 ? h("span",{class:"pill good",text:"Done for today"}) : h("button",{class:"btn primary",text:"Start practice test",onclick:()=>practiceTest(su)})) : null);
 }
 function trophies(){
   clock.on = false; NAV.cur = "trophies"; newBadges();
