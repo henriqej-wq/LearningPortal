@@ -444,3 +444,12 @@ details.tdet ul{margin:6px 0;padding-left:18px}
 }
 @media (max-width:480px){ .xp .xpt{display:none} .xp{gap:8px} }
 .card.done .medals{grid-template-columns:repeat(auto-fit,minmax(150px,200px));justify-content:center}
+
+/* work to turn in: the loudest card on the home screen */
+.shell .card.turnin{border-color:var(--bad);border-left:10px solid var(--bad)}
+.shell .card.turnin.quiet{border-color:var(--line);border-left-width:2px}
+.uprow.late{border-color:var(--bad);border-left:6px solid var(--bad)}
+.upwrap:has(>.uprow.late){border-color:var(--bad)}
+.upwrap>.uprow.late{border-left:6px solid var(--bad)}
+.nav .cnt.alert,.nav.on .cnt.alert{background:var(--bad);color:#2A0A06;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+details.older>summary{cursor:pointer;color:var(--muted);font-size:15px;font-weight:700;padding:10px 2px;min-height:44px}

@@ -726,12 +726,13 @@ function renderSide(){
   const brand = h("button",{class:"brand",type:"button",onclick:()=>{ if (DEVICE && !clock.on) go(home); }}, h("span",{class:"mark","aria-hidden":"true",text:"OH"}), h("b",{text:"Learning Portal OH"}));
   if (!DEVICE){ side.replaceChildren(brand); return; }
   const pts = totalPoints(), lvl = Math.floor(pts/100)+1, list = visibleMissions(), subjects = uniq(list.map(subjOf));
-  const item = (label, lead, active, fn, right) => h("button",{class:"nav"+(active?" on":""),type:"button",onclick:()=>go(fn)}, lead, h("span",{class:"lbl",text:label}), right ? h("span",{class:"cnt",text:right}) : null);
+  const item = (label, lead, active, fn, right, alert) => h("button",{class:"nav"+(active?" on":""),type:"button",onclick:()=>go(fn)}, lead, h("span",{class:"lbl",text:label}), right ? h("span",{class:"cnt"+(alert?" alert":""),title:alert?"Work to turn in":null,text:right}) : null);
+  const owed = deliverables().now.length;
   const glyph = t => h("span",{class:"glyph","aria-hidden":"true",text:t});
   side.replaceChildren(...[brand,
     h("div",{class:"me"}, h("span",{class:"avatar","aria-hidden":"true",text:(S.name||"?").slice(0,1).toUpperCase()}),
       h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("b",{text:S.name || "Player"}), h("span",{class:"note",text:`${rankName(lvl)} · Level ${lvl}`}), bar((pts%100)/100,"var(--accent)"), h("span",{class:"note",text:`${pts} points`}))),
-    item("Home", glyph("⌂"), NAV.cur==="home", home),
+    item("Home", glyph("⌂"), NAV.cur==="home", home, owed ? String(owed) : null, true),
     h("div",{class:"navlabel",text:"Subjects"}),
     subjects.length ? null : h("p",{class:"note",style:"padding:0 10px",text:"No subjects yet."}),
     subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), done = ms.filter(m=>missionDone(prog(m.key))).length;
@@ -768,7 +769,7 @@ function home(){
     extras.push(h("div",{class:"banner"+(d<=2?" hot":"")}, h("div",null, h("b",{text:`${t.title}: ${d===0?"today":d===1?"tomorrow":"in "+d+" days"}`}), h("span",{class:"note",text:`  ${niceDate(t.test_date)}`})),
       (t.topics||[]).some(k=>missionByKey(k)) ? h("button",{class:"btn"+(d<=2&&!did?" primary":""),text: did ? "Review again" : "Test review",onclick:()=>review(t)}) : null)); });
   const td = todoCard(); if (td) extras.unshift(td);
-  const ti = turnInCard(); if (ti) extras.splice(1,0,ti);
+  const ti = turnInCard();
   const pc = planCard();
   const warmPool = list.filter(m => prog(m.key).practice);
   if (warmPool.length) extras.push(h("div",{class:"banner"}, h("div",null, h("b",{text:"5-question warm-up"}), h("span",{class:"note",text: S.warm===todayKey() ? "  Done today." : "  A quick mix from chapters you already practiced."})),
@@ -776,7 +777,7 @@ function home(){
   const subjects = uniq(list.map(subjOf));
   const cards = h("div",{class:"grid"}, subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), steps = ms.reduce((a,m)=>a+stepsDone(prog(m.key)),0), done = ms.filter(m=>missionDone(prog(m.key))).length;
     const c = h("button",{class:"subject-card",onclick:()=>subjectView(su)}, subjIcon(su,40), h("div",{class:"stack",style:"gap:2px;min-width:0"}, h("h3",{text:su}), h("span",{text:`${done} of ${ms.length} chapters done`})), ring(steps/(ms.length*4||1), "#fff", 60)); c.style.background = grad(su); return c; }));
-  show("home", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:`Hey ${S.name || "there"}`}), h("p",{class:"lead",text:"Here is your next move."})), hero, pc, tiles, extras, subjects.length ? h("h2",{text:"Your subjects"}) : null, subjects.length ? cards : null);
+  show("home", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:`Hey ${S.name || "there"}`}), h("p",{class:"lead",text:"Here is your next move."})), hero, ti, pc, tiles, extras, subjects.length ? h("h2",{text:"Your subjects"}) : null, subjects.length ? cards : null);
 }
 function subjectView(su){
   clock.on = false; NAV.open = su; NAV.cur = "s:"+su;
@@ -925,10 +926,12 @@ function setTodoDone(i, on){ if (!i || !i.id) return; S.todoDone = S.todoDone ||
   PENDING.push({id:newId(), topic:"todo:" + i.id, kind:"D", started_at:new Date().toISOString(), secs:0, attempted:null, correct:null, rushed:null, body: on ? "done" : "undo"}); savePending(); flush(); if (on) sfx("ok"); home(); }
 function todoItems(){ if (!TODO || !Array.isArray(TODO.items)) return []; const t = todayKey(); return TODO.items.filter(i => !i.date || i.date >= t); }
 function todoRow(i){ const vis = visibleMissions(), ms = (i.chapters||[]).map(missionByKey).filter(m => m && vis.includes(m)), d = i.date ? daysUntil(i.date) : null, left = ms.filter(m => !missionDone(prog(m.key))).length, done = todoDone(i), open = NAV.todoOpen === i.id, isTest = i.kind === "test", nextM = ms.find(m => !missionDone(prog(m.key))) || ms[0];
-  const head = h("button",{class:"uprow" + (isTest && !done && d !== null && d <= 1 ? " hot" : "") + (done ? " done" : ""), type:"button", "aria-expanded":String(open), onclick:() => { NAV.todoOpen = open ? null : i.id; home(); }},
+  const isMiss = i.kind === "missing", isDue = i.kind === "due";
+  const tag = done ? null : isMiss ? h("span",{class:"pill bad",text:"Missing"}) : (isTest || isDue) && d !== null ? h("span",{class:"pill" + (d <= 1 ? " now" : ""),text:(isDue ? "due " : "") + whenWord(d)}) : null;
+  const head = h("button",{class:"uprow" + ((isTest || isDue) && !done && d !== null && d <= 1 ? " hot" : "") + (isMiss && !done ? " late" : "") + (done ? " done" : ""), type:"button", "aria-expanded":String(open), onclick:() => { NAV.todoOpen = open ? null : i.id; home(); }},
     h("span",{class:"tick" + (done ? " on" : ""),"aria-hidden":"true",text: done ? "\u2713" : ""}),
     h("div",{class:"stack",style:"gap:0;min-width:0;flex:1;text-align:left"}, h("b",{text:`${i.subject}: ${String(i.title).split(". ")[0]}`}), h("span",{class:"note",text: done ? "Marked as done" : [i.when, ms.length ? (left ? `${left} of ${ms.length} chapters left` : "all chapters studied") : null].filter(Boolean).join(" \u00B7 ")})),
-    isTest && !done && d !== null ? h("span",{class:"pill" + (d <= 1 ? " now" : ""),text:whenWord(d)}) : null, h("span",{class:"chev" + (open ? " open" : ""),"aria-hidden":"true",text:"\u203A"}));
+    tag, h("span",{class:"chev" + (open ? " open" : ""),"aria-hidden":"true",text:"\u203A"}));
   if (!open) return head;
   const link = i.link && /^https:\/\/katyisd\.instructure\.com\//.test(i.link) ? h("a",{class:"btn sm",href:i.link,target:"_blank",rel:"noopener",text:"Open in Canvas"}) : null;
   return h("div",{class:"upwrap"}, head, h("div",{class:"updetail stack"},
@@ -959,8 +962,16 @@ function planCard(){ const steps = todayPlan().slice(1); if (!steps.length) retu
     steps.map((x,n) => h("div",{class:"todorow slim" + (x.d <= 1 ? " hot" : "")}, h("span",{class:"plannum",text:String(n+2)}),
       h("div",{class:"stack",style:"gap:0;min-width:0;flex:1"}, h("b",{text: x.test ? `${x.test} practice test` : x.m.title}), h("span",{class:"note",text: x.test ? "Mixed questions from every chapter" : `${x.i.subject} · ${x.st.label}`})),
       h("button",{class:"btn sm",text:"Go",onclick: x.test ? () => practiceTest(x.test) : x.st.go})))); }
-function turnInCard(){ const t = todayKey(), recent = todoItems().filter(i => (i.kind === "missing" || i.kind === "due") && !todoDone(i) && i.since && (new Date(t) - new Date(i.since)) / 864e5 <= 14).slice(0,2); if (!recent.length) return null;
-  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"Turn in at school"}), h("span",{class:"note",text:`Ask ${CONTENT.parentName || "a parent"} or your teacher if you already handed it in.`})), recent.map(todoRow)); }
+function deliverables(){ const t = todayKey(), open = todoItems().filter(i => (i.kind === "missing" || i.kind === "due") && !todoDone(i));
+  const age = i => i.since ? (new Date(t) - new Date(i.since)) / 864e5 : 999;
+  const now = open.filter(i => i.kind === "due" || age(i) <= 14).sort((a,b) => (a.kind === "missing" ? 0 : 1) - (b.kind === "missing" ? 0 : 1) || (a.kind === "missing" ? age(a) - age(b) : String(a.date||"9") < String(b.date||"9") ? -1 : 1));
+  return {now, old: open.filter(i => !now.includes(i))}; }
+function turnInCard(){ const {now, old} = deliverables(); if (!now.length && !old.length) return null;
+  const older = old.length ? (() => { const d = h("details",{class:"older",open: NAV.oldOpen ? true : null}, h("summary",{text:`Older missing work (${old.length})`}), h("div",{class:"stack",style:"gap:10px;margin-top:8px"}, old.map(todoRow))); d.addEventListener("toggle", () => { NAV.oldOpen = d.open; }); return d; })() : null;
+  return h("div",{class:"card stack todo turnin" + (now.length ? "" : " quiet")},
+    h("div",{class:"row between"}, h("h2",{text:"Turn in at school"}), now.length ? h("span",{class:"pill bad",text:`${now.length} to turn in`}) : null),
+    h("p",{class:"note",text: now.length ? `Work your teacher is waiting for. Tap one for the details. Ask ${CONTENT.parentName || "a parent"} or your teacher if you already handed it in.` : "Nothing new to turn in."}),
+    now.map(todoRow), older); }
 async function loadCloud(){
   if (!sb) return; let changed = false;
   const get = async (table, cols, apply) => { try { const {data, error} = await sb.from(table).select(cols); if (!error && data){ apply(data); changed = true; } } catch(e){} };
