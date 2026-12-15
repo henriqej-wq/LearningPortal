@@ -163,7 +163,7 @@ table.xy th{background:var(--soft);font-family:var(--display);font-weight:600}
 svg text{fill:var(--ink);font-family:var(--body)}
 
 /* finishing a step, trophies */
-.done{position:relative;overflow:hidden;padding:40px 20px}
+.card.done{position:relative;overflow:hidden;padding:40px 20px}
 .earned{display:inline-block;font-family:var(--hero);font-size:28px;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:8px 24px;animation:pop .45s ease-out}
 .confetti{position:absolute;inset:0;pointer-events:none}
 .confetti i{position:absolute;top:-14px;width:10px;height:14px;border-radius:3px;opacity:0;animation:fall 1.6s ease-in forwards}
@@ -279,7 +279,7 @@ body.focus .xp{visibility:hidden}
 .fb{border-width:3px;font-size:19px}
 .fb b{font-family:var(--display);font-weight:600;font-size:21px}
 .earned{font-size:34px;padding:10px 30px;box-shadow:0 6px 0 color-mix(in srgb,var(--accent) 55%,#000)}
-.done h1{font-size:44px}
+.card.done h1{font-size:44px}
 .medal .disc{width:68px;height:68px;font-size:32px}
 @media (max-width:999px){ .shell h1{font-size:34px} .hero h1{font-size:36px} .btn.big{font-size:24px;min-height:66px;padding:12px 34px} }
 
@@ -418,3 +418,29 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .navtog:hover{background:var(--soft)}
 details.tdet>summary{cursor:pointer}
 details.tdet ul{margin:6px 0;padding-left:18px}
+
+/* UX pass 2: side panel polish, clearer finished state, phone to-do rows */
+@media (min-width:1000px){ .shell{grid-template-columns:280px minmax(0,1fr)} }
+.nav .lbl{-webkit-line-clamp:3}
+.navrow>.nav{gap:9px;padding-left:8px;padding-right:6px}
+.navrow>.nav .cnt{font-size:12px;font-variant-numeric:tabular-nums}
+.navtog{width:36px}
+.nav.sub{gap:12px;line-height:1.25}
+.nav.sub .lbl{line-height:1.25}
+.nav.sub.fin .lbl{color:var(--muted)}
+.nav.sub.fin.on .lbl{color:var(--ink)}
+.dot{width:22px;height:22px;font-size:13px;line-height:1}
+.nav.sub:hover,.navrow>.nav:not(.on):hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.banner>div>b{display:block}
+.banner>div>.note{display:block;white-space:normal}
+.chip{min-height:44px}
+.uprow.done{opacity:.75}
+.node .num{line-height:1}
+@media (max-width:759px){
+  .uprow{flex-wrap:wrap;row-gap:6px}
+  .uprow>.stack{flex:1 0 calc(100% - 80px)!important}
+  .uprow>.pill{order:9;margin-left:38px}
+  .shell .card{padding:18px}
+}
+@media (max-width:480px){ .xp .xpt{display:none} .xp{gap:8px} }
+.card.done .medals{grid-template-columns:repeat(auto-fit,minmax(150px,200px));justify-content:center}

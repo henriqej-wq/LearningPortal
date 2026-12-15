@@ -217,7 +217,7 @@ GEN.ratioEquiv = function(){ const [a,b] = coprime(), k = rnd(2,6), yes = Math.r
 GEN.ratioMethod = function(){ return pick([
   () => mc("Ratios are multiplicative. To find equivalent ratios you must use...", "Multiplication or division only", ["Addition or subtraction only","Any operation you like"], "Your notes say: use multiplication or division only to find equivalent ratios.", "It is in the word multiplicative."),
   () => mc("What is a proportion?", "A comparison showing two equivalent ratios", ["A ratio in simplest form","The total of two ratios"], "Your notes say: a proportion is a comparison showing two equivalent ratios.", "It has two ratios that are equal.") ])(); };
-GEN.ratioCompare = function(){ const [b1,b2] = pick([[8,10],[4,6],[6,9],[5,10],[4,10],[6,8],[10,15],[3,4],[4,5],[5,6]]), L = b1*b2/gcd(b1,b2); let a1, a2; do { a1 = rnd(1,b1-1); a2 = rnd(1,b2-1); } while (a1*L/b1 === a2*L/b2);
+GEN.ratioCompare = function(){ const [b1,b2] = pick([[8,10],[4,6],[6,9],[5,10],[4,10],[6,8],[10,15],[3,4],[4,5],[5,6]]), L = b1*b2/gcd(b1,b2); let a1, a2; do { a1 = rnd(2,b1-1); a2 = rnd(2,b2-1); } while (a1*L/b1 === a2*L/b2);
   const [n1,n2] = shuffle(["Dustin","Adrian","Marlon","Kristy","Jax","Ella","Minh"]).slice(0,2), c = pick([["hits","at bats"],["goals","shots"],["free throws made","free throws taken"]]);
   const v1 = a1*L/b1, v2 = a2*L/b2, win = v1 > v2 ? n1 : n2;
   return mc(`${n1} had ${a1} ${c[0]} for every ${b1} ${c[1]}. ${n2} had ${a2} ${c[0]} for every ${b2} ${c[1]}. Who has the better ratio?`, win, [win===n1?n2:n1], `Make the ${c[1]} match at ${L}. ${n1}: ${a1} × ${L/b1} = ${v1} out of ${L}. ${n2}: ${a2} × ${L/b2} = ${v2} out of ${L}. ${win} has more.`, `Extend both tables until the ${c[1]} are the same number.`); };
@@ -739,7 +739,7 @@ function renderSide(){
       return [ h("div",{class:"navrow"}, item(su, subjTile(su,"sm"), NAV.cur==="s:"+su, ()=>subjectView(su), `${done}/${ms.length}`),
           h("button",{class:"navtog" + (exp ? " open" : ""),type:"button","aria-expanded":String(exp),"aria-label":(exp ? "Hide " : "Show ") + su + " chapters",onclick:ev=>{ ev.stopPropagation(); S.navExp[su] = !exp; save(); renderSide(); }}, h("span",{"aria-hidden":"true",text:"\u203A"}))),
         exp ? h("div",{class:"sublist"}, ms.map((m,ix) => { const p = prog(m.key), n = stepsDone(p), newUnit = m.unit && (ix === 0 || ms[ix-1].unit !== m.unit);
-          return [newUnit ? h("div",{class:"unitlbl",text:m.unit.split(" · ")[0]}) : null, h("button",{class:"nav sub"+(NAV.cur===m.key?" on":""),type:"button",onclick:()=>go(()=>mission(m))}, h("span",{class:"dot"+(missionDone(p)?" done":n?" some":""),"aria-hidden":"true",text:missionDone(p)?"✓":""}), h("span",{class:"lbl",text:m.title}))]; })) : null ]; }),
+          return [newUnit ? h("div",{class:"unitlbl",text:m.unit.split(" · ")[0]}) : null, h("button",{class:"nav sub"+(NAV.cur===m.key?" on":"")+(missionDone(p)?" fin":""),type:"button","aria-label":m.title+(missionDone(p)?", finished":n?", started":""),onclick:()=>go(()=>mission(m))}, h("span",{class:"dot"+(missionDone(p)?" done":n?" some":""),"aria-hidden":"true",text:missionDone(p)?"✓":""}), h("span",{class:"lbl",text:m.title}))]; })) : null ]; }),
     h("div",{class:"navlabel",text:"Me"}),
     item("Trophies", glyph("★"), NAV.cur==="trophies", trophies, `${(S.badges||[]).length}/${BADGES.length}`),
     item("My profile", glyph("☺"), NAV.cur==="profile", profileView),
