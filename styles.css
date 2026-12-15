@@ -39,7 +39,7 @@ main{max-width:1000px;margin:0 auto;padding:8px 20px 56px;display:flex;flex-dire
 .me b{font-family:var(--display);font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .navlabel{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:12px 10px 4px}
 .nav{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:7px 10px;border:0;border-radius:14px;background:none;text-align:left;font-weight:700}
-.nav .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .lbl{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.2;text-align:left}
 .nav .cnt{font-size:13px;color:var(--muted);font-weight:700}
 .nav.on{background:var(--soft);box-shadow:inset 4px 0 0 var(--accent)}
 .nav .glyph{width:34px;height:34px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-size:18px;flex:none}
@@ -371,3 +371,27 @@ table.xy.facts tr:first-child th{text-align:left}
 .todorow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-left:8px solid var(--brand);border-radius:16px;background:var(--soft)}
 .todorow.hot{border-left-color:var(--accent)}
 .plannum{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;background:var(--brand);color:#fff}
+
+/* UX pass: compact home, collapsible topics */
+.todorow.slim{padding:10px 12px}
+.btn.sm{min-height:44px;padding:8px 18px;font-size:17px}
+.uprow{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:inherit;font:inherit;cursor:pointer}
+div.uprow{cursor:default}
+.uprow.hot{border-color:var(--accent)}
+.uprow .pill{flex:none}
+details.unit{display:flex;flex-direction:column;gap:12px}
+details.unit>summary{list-style:none;cursor:pointer;padding:12px 14px;margin:6px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card);align-items:center}
+details.unit>summary::-webkit-details-marker{display:none}
+details.unit>summary h2::before{content:"\25B8";display:inline-block;margin-right:10px;color:var(--muted);transition:transform .15s}
+details.unit[open]>summary h2::before{transform:rotate(90deg)}
+details.unit[open]>summary{margin-bottom:12px}
+details.subj{border-top:1px solid var(--line);padding:10px 0}
+details.subj>summary{cursor:pointer;padding:6px 0;font-size:18px}
+#readToggle{white-space:nowrap}
+@media (max-width:759px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stats .stat:nth-child(2){grid-column:1 / -1;order:3}
+  .stat{padding:12px;gap:6px} .stat .note{display:none}
+  #readToggle{font-size:13px;padding:8px 12px}
+}
+@media (min-width:900px){ .plain .tiles{grid-template-columns:repeat(5,1fr)} }

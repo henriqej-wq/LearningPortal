@@ -112,7 +112,8 @@ function progressView(){
   if (rewards.length) out.push(h("div",{class:"card stack"}, h("h2",{text:"Rewards"}), rewards.sort((x,y)=>x.points-y.points).map(r => h("div",{class:"chapter"}, h("div",{class:"row between"}, h("b",{text:r.name}), h("span",{class:"pill"+(pts>=r.points?" good":""),text: pts>=r.points ? "Earned. Mark it as given in Plan." : `${pts} of ${r.points} points`})), bar(pts/r.points,"var(--accent)")))));
   const pill = (ok, yes, no) => h("span",{class:"pill"+(ok?" good":""),text:ok?yes:no});
   out.push(h("div",{class:"card stack"}, h("h2",{text:"Progress by chapter"}), stats.length ? null : h("p",{class:"lead",text:"No chapters are loaded. Add topics in the Topics tab and send them to Claude to build."}),
-    stats.map(({m,s,a}) => { const off = a && a.assigned === false, due = a && a.due, late = due && s.steps < 4 && due < todayKey();
+    [...new Set(stats.map(x => x.m.subject || "Math"))].map(su => { const rows = stats.filter(x => (x.m.subject || "Math") === su), dn = rows.filter(x => x.s.steps === 4).length, going = rows.filter(x => x.s.steps > 0 && x.s.steps < 4).length;
+      const el = h("details",{class:"subj"}, h("summary",null, h("b",{text:su}), h("span",{class:"note",text:`  ${dn} of ${rows.length} complete` + (going ? ` · ${going} in progress` : "")})), rows.map(({m,s,a}) => { const off = a && a.assigned === false, due = a && a.due, late = due && s.steps < 4 && due < todayKey();
       return h("div",{class:"chapter"},
         h("div",{class:"row between"}, h("div",null,h("b",{text:m.title}),h("span",{class:"note",text:`  ${m.subject||"Math"}`})),
           h("span",{class:"pill"+(s.steps===4?" good":(late?" bad":"")),text: off ? "Not assigned" : s.steps===4 ? "Complete" : late ? "Past the finish-by date" : s.steps ? "In progress" : "Not started"})),
@@ -121,7 +122,7 @@ function progressView(){
           s.P?h("span",{class:"pill good",text:`Practice ${s.P.c} of ${s.P.a}`}):h("span",{class:"pill",text:"Practice: not yet"}),
           s.best<0?h("span",{class:"pill",text:"Check: not yet"}):h("span",{class:"pill "+(s.passed?"good":"bad"),text:`Check ${s.best} of 5, ${s.tries} ${s.tries===1?"try":"tries"}`}),
           pill(s.T,"Explained","Explain: not yet")),
-        h("span",{class:"note",text:`${s.secs?mins(s.secs):"No time yet"}${s.F?` \u00B7 ${s.F} ${s.F===1?"refresher":"refreshers"}`:""}${s.last?` · last worked ${fmtDay(s.last*1000)}`:""}${due?` · finish by ${niceDate(due)}`:""}`})); })));
+        h("span",{class:"note",text:`${s.secs?mins(s.secs):"No time yet"}${s.F?` \u00B7 ${s.F} ${s.F===1?"refresher":"refreshers"}`:""}${s.last?` · last worked ${fmtDay(s.last*1000)}`:""}${due?` · finish by ${niceDate(due)}`:""}`})); })); P.openSubj = P.openSubj || {}; el.open = su in P.openSubj ? P.openSubj[su] : rows.some(x => x.s.steps > 0); el.addEventListener("toggle", () => { P.openSubj[su] = el.open; }); return el; })));
   if (!all.length) out.push(h("div",{class:"card"},h("b",{text:"No activity yet"}),h("p",{class:"lead",text:"When he finishes a lesson, practice, check or explanation, it shows here within a minute. If you expected to see activity, check that you signed in with the parent email."})));
   else {
     out.push(h("div",{class:"card stack"}, h("h2",{text:"Study log"}), h("div",{class:"tblwrap"}, h("table",{class:"dash"},

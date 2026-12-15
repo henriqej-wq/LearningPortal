@@ -750,7 +750,7 @@ function home(){
   let nx = null; const plan0 = todayPlan().find(x => x.m); if (plan0) nx = {m:plan0.m, st:plan0.st};
   if (!nx) for (const m of list){ const st = nextStep(m); if (st){ nx = {m, st}; break; } }
   const hero = nx ? (() => { const c = h("div",{class:"hero"}, h("span",{class:"water","aria-hidden":"true",text:nx.m.icon||""}),
-        h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text: `${subjOf(nx.m)} · ${stepsDone(prog(nx.m.key)) ? "keep going" : "start here"}`}), h("h1",{text:nx.m.title}), h("p",{text:`Next up: ${nx.st.label}`})),
+        h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text: plan0 && plan0.i.kind === "test" && plan0.d <= 7 ? `${subjOf(nx.m)} · test ${whenWord(plan0.d)}` : `${subjOf(nx.m)} · ${stepsDone(prog(nx.m.key)) ? "keep going" : "start here"}`}), h("h1",{text:nx.m.title}), h("p",{text:`Next up: ${nx.st.label}`})),
         h("button",{class:"btn primary big",text:"Let's go \u2192",onclick:nx.st.go})); c.style.background = grad(subjOf(nx.m)); return c; })()
     : !list.length ? h("div",{class:"hero",style:"background:linear-gradient(135deg,#4D7CFE,#8B5CF6)"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"Getting ready"}), h("h1",{text:"No chapters yet"}), h("p",{text:"Your subjects and chapters will show up here when they are added."})))
     : h("div",{class:"hero",style:"background:linear-gradient(135deg,#12B886,#0EA5B7)"}, h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"All caught up"}), h("h1",{text:"Nothing left for today"}), h("p",{text:"Every chapter on your list is finished or waiting for tomorrow."})));
@@ -766,14 +766,15 @@ function home(){
     extras.push(h("div",{class:"banner"+(d<=2?" hot":"")}, h("div",null, h("b",{text:`${t.title}: ${d===0?"today":d===1?"tomorrow":"in "+d+" days"}`}), h("span",{class:"note",text:`  ${niceDate(t.test_date)}`})),
       (t.topics||[]).some(k=>missionByKey(k)) ? h("button",{class:"btn"+(d<=2&&!did?" primary":""),text: did ? "Review again" : "Test review",onclick:()=>review(t)}) : null)); });
   const td = todoCard(); if (td) extras.unshift(td);
-  const pc = planCard(); if (pc) extras.unshift(pc);
+  const ti = turnInCard(); if (ti) extras.splice(1,0,ti);
+  const pc = planCard();
   const warmPool = list.filter(m => prog(m.key).practice);
   if (warmPool.length) extras.push(h("div",{class:"banner"}, h("div",null, h("b",{text:"5-question warm-up"}), h("span",{class:"note",text: S.warm===todayKey() ? "  Done today." : "  A quick mix from chapters you already practiced."})),
     S.warm===todayKey() ? h("span",{class:"pill good",text:"Done"}) : h("button",{class:"btn",text:"Warm up",onclick:()=>warmup(warmPool)})));
   const subjects = uniq(list.map(subjOf));
   const cards = h("div",{class:"grid"}, subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), steps = ms.reduce((a,m)=>a+stepsDone(prog(m.key)),0), done = ms.filter(m=>missionDone(prog(m.key))).length;
     const c = h("button",{class:"subject-card",onclick:()=>subjectView(su)}, subjIcon(su,40), h("div",{class:"stack",style:"gap:2px;min-width:0"}, h("h3",{text:su}), h("span",{text:`${done} of ${ms.length} chapters done`})), ring(steps/(ms.length*4||1), "#fff", 60)); c.style.background = grad(su); return c; }));
-  show("home", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:`Hey ${S.name || "there"}`}), h("p",{class:"lead",text:"Here is your next move."})), hero, tiles, extras, subjects.length ? h("h2",{text:"Your subjects"}) : null, subjects.length ? cards : null);
+  show("home", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:`Hey ${S.name || "there"}`}), h("p",{class:"lead",text:"Here is your next move."})), hero, pc, tiles, extras, subjects.length ? h("h2",{text:"Your subjects"}) : null, subjects.length ? cards : null);
 }
 function subjectView(su){
   clock.on = false; NAV.open = su; NAV.cur = "s:"+su;
@@ -785,7 +786,10 @@ function subjectView(su){
         t ? h("span",{class:"pill now",text:"On the test"}) : (a && a.due ? h("span",{class:"note",text:"Finish by "+niceDate(a.due)}) : null)),
       ring(n/4, subjCols(su)[0])); };
   const groups = []; ms.forEach(m => { const u = m.unit || ""; let g = groups.find(x => x.u === u); if (!g) groups.push(g = {u, ms:[]}); g.ms.push(m); });
-  const list = ms.length ? groups.map(g => { const d = g.ms.filter(m=>missionDone(prog(m.key))).length; return [ g.u ? h("div",{class:"unithead"}, h("h2",{text:g.u}), h("span",{class:"note",text:`${d} of ${g.ms.length} done`})) : null, h("div",{class:"grid"}, g.ms.map(card)) ]; }) : h("div",{class:"card"},h("p",{class:"lead",text:"No chapters here yet."}));
+  const hotKeys = new Set(todayPlan().filter(x => x.m).map(x => x.m.key)); todoItems().filter(i => i.kind === "test" && i.subject === su && i.date && daysUntil(i.date) <= 7).forEach(i => (i.chapters||[]).forEach(k => hotKeys.add(k)));
+  const isOpen = g => groups.length <= 2 || g.ms.some(m => hotKeys.has(m.key) || (stepsDone(prog(m.key)) > 0 && !missionDone(prog(m.key)))), anyOpen = groups.some(isOpen);
+  const list = ms.length ? groups.map((g,gi) => { const d = g.ms.filter(m=>missionDone(prog(m.key))).length; if (!g.u) return h("div",{class:"grid"}, g.ms.map(card));
+    const el = h("details",{class:"unit"}, h("summary",{class:"unithead"}, h("h2",{text:g.u}), h("span",{class:"note",text:`${d} of ${g.ms.length} done`})), h("div",{class:"grid"}, g.ms.map(card))); NAV.units = NAV.units || {}; const uk = su + "|" + g.u; el.open = uk in NAV.units ? NAV.units[uk] : (isOpen(g) || (!anyOpen && gi === 0)); el.addEventListener("toggle", () => { NAV.units[uk] = el.open; }); return el; }) : h("div",{class:"card"},h("p",{class:"lead",text:"No chapters here yet."}));
   show("subject", head,
     ms.length ? h("div",{class:"banner"}, h("div",{class:"stack",style:"gap:2px"}, h("b",{text:`${su} practice test`}), h("span",{class:"note",text: ptToday(su) >= 2 ? "Two done today. Fresh ones tomorrow." : "15 mixed questions from every chapter here. New questions each time. No hints."})),
       ptToday(su) >= 2 ? h("span",{class:"pill good",text:"Done for today"}) : h("button",{class:"btn primary",text:"Start practice test",onclick:()=>practiceTest(su)})) : null,
@@ -917,10 +921,11 @@ async function loadTodo(){ try { const r = await fetch("todo.json?t=" + Date.now
 function todoItems(){ if (!TODO || !Array.isArray(TODO.items)) return []; const t = todayKey(); return TODO.items.filter(i => !i.date || i.date >= t); }
 function todoCard(){ const items = todoItems().filter(i => i.kind === "test" || i.kind === "study"); if (!items.length) return null;
   return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"Coming up at school"}), h("span",{class:"note",text: TODO.updated ? "Checked " + niceDate(String(TODO.updated).slice(0,10)) : ""})),
-    items.map(i => { const ms = (i.chapters||[]).map(missionByKey).filter(Boolean).filter(m => visibleMissions().includes(m)), nextM = ms.find(m => !missionDone(prog(m.key))) || ms[0], d = i.date ? daysUntil(i.date) : null, left = ms.filter(m => !missionDone(prog(m.key))).length;
-      return h("div",{class:"todorow" + (d !== null && d <= 1 ? " hot" : "")},
-        h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("span",{class:"eyebrow",text: i.subject + (i.kind === "test" ? " · test" : i.kind === "due" ? " · due" : " · study")}), h("b",{text:i.title}), h("span",{class:"note",text:[i.when, ms.length ? (left ? `${left} of ${ms.length} chapters left to study` : "All chapters studied") : null].filter(Boolean).join(" · ")})),
-        nextM ? h("button",{class:"btn" + (d !== null && d <= 1 ? " primary" : ""),text:"Study",onclick:()=>mission(nextM)}) : null); })); }
+    items.map(i => { const ms = (i.chapters||[]).map(missionByKey).filter(Boolean).filter(m => visibleMissions().includes(m)), d = i.date ? daysUntil(i.date) : null, left = ms.filter(m => !missionDone(prog(m.key))).length, has = visibleMissions().some(m => subjOf(m) === i.subject);
+      const row = h(has ? "button" : "div",{class:"uprow" + (i.kind === "test" && d !== null && d <= 1 ? " hot" : ""), type: has ? "button" : null, onclick: has ? () => subjectView(i.subject) : null},
+        h("div",{class:"stack",style:"gap:0;min-width:0;flex:1;text-align:left"}, h("b",{text:`${i.subject}: ${String(i.title).split(". ")[0]}`}), h("span",{class:"note",text:[i.when, ms.length ? (left ? `${left} of ${ms.length} chapters left` : "all chapters studied") : null].filter(Boolean).join(" · ")})),
+        i.kind === "test" && d !== null ? h("span",{class:"pill" + (d <= 1 ? " now" : ""),text:whenWord(d)}) : null);
+      return row; })); }
 /* ===== today's plan: where to spend the effort today, from the to-do list and his progress ===== */
 function todayPlan(){ const goal = dailyGoal(), vis = visibleMissions();
   const items = todoItems().filter(i => (i.kind === "test" || i.kind === "study") && (i.chapters||[]).length).map(i => ({i, d: i.date ? daysUntil(i.date) : 99})).sort((x,y) => x.d - y.d);
@@ -935,15 +940,13 @@ function todayPlan(){ const goal = dailyGoal(), vis = visibleMissions();
     left -= took; });
   return steps; }
 function whenWord(d){ return d <= 0 ? "today" : d === 1 ? "tomorrow" : d < 7 ? "in " + d + " days" : "coming up"; }
-function planCard(){ const steps = todayPlan(), miss = todoItems().filter(i => i.kind === "missing" || i.kind === "due"); if (!steps.length && !miss.length) return null;
-  const first = steps[0], why = first ? `${first.i.subject} ${first.i.kind === "test" ? "test" : "work"} is ${whenWord(first.d)}, so it comes first.` : "";
-  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"Today's plan"}), h("span",{class:"note",text:`${steps.length} ${steps.length===1?"step":"steps"}`})),
-    why ? h("p",{class:"note",text:why}) : null,
-    steps.map((x,n) => h("div",{class:"todorow" + (x.d <= 1 ? " hot" : "")}, h("span",{class:"plannum",text:String(n+1)}),
-      h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("span",{class:"eyebrow",text:`${x.i.subject} · ${x.i.kind === "test" ? "test " + whenWord(x.d) : "this week"}`}),
-        h("b",{text: x.test ? `${x.test} practice test` : x.m.title}), h("span",{class:"note",text: x.test ? "Every chapter is done. Mixed questions keep it fresh." : `Next: ${x.st.label}`})),
-      h("button",{class:"btn" + (n === 0 ? " primary" : ""),text:"Go",onclick: x.test ? () => practiceTest(x.test) : x.st.go}))),
-    miss.length ? h("div",{class:"stack",style:"gap:6px"}, h("span",{class:"eyebrow",text:"Turn in at school"}), miss.map(i => h("div",{class:"todorow"}, h("div",{class:"stack",style:"gap:2px;min-width:0;flex:1"}, h("b",{text:`${i.subject}: ${i.title}`}), h("span",{class:"note",text:i.when || ""}))))) : null); }
+function planCard(){ const steps = todayPlan().slice(1); if (!steps.length) return null;
+  return h("div",{class:"card stack todo"}, h("div",{class:"row between"}, h("h2",{text:"Then today"}), h("span",{class:"note",text:`${steps.length} more ${steps.length===1?"step":"steps"}`})),
+    steps.map((x,n) => h("div",{class:"todorow slim" + (x.d <= 1 ? " hot" : "")}, h("span",{class:"plannum",text:String(n+2)}),
+      h("div",{class:"stack",style:"gap:0;min-width:0;flex:1"}, h("b",{text: x.test ? `${x.test} practice test` : x.m.title}), h("span",{class:"note",text: x.test ? "Mixed questions from every chapter" : `${x.i.subject} · ${x.st.label}`})),
+      h("button",{class:"btn sm",text:"Go",onclick: x.test ? () => practiceTest(x.test) : x.st.go})))); }
+function turnInCard(){ const t = todayKey(), recent = todoItems().filter(i => (i.kind === "missing" || i.kind === "due") && i.since && (new Date(t) - new Date(i.since)) / 864e5 <= 14).slice(0,2); if (!recent.length) return null;
+  return h("div",{class:"banner"}, h("div",{class:"stack",style:"gap:2px"}, h("span",{class:"eyebrow",text:"Turn in at school"}), recent.map(i => h("b",{text:`${i.subject}: ${i.title}`})), h("span",{class:"note",text:`Ask ${CONTENT.parentName || "a parent"} or your teacher if you already handed it in.`}))); }
 async function loadCloud(){
   if (!sb) return; let changed = false;
   const get = async (table, cols, apply) => { try { const {data, error} = await sb.from(table).select(cols); if (!error && data){ apply(data); changed = true; } } catch(e){} };
