@@ -569,8 +569,9 @@ function learn(m, i, st){
   let checkEl = null;
   if (c.check){ const fb = h("p",{class:"note",text: st.done.has(i) ? "Answered." : ""});
     const opts = h("div",{class:"opts"}, (c.check._o || (c.check._o = shuffle(c.check.options.slice()))).map(o => h("button",{class:"opt",text:o,disabled:st.done.has(i),onclick:ev=>{ if (st.done.has(i)) return; st.done.add(i); st.a++; const ok = o === c.check.answer; if (ok) st.c++;
-      [...opts.children].forEach(b => { b.disabled = true; if (b.textContent === c.check.answer) b.classList.add("right"); }); if (!ok) ev.currentTarget.classList.add("wrong");
+      opts.querySelectorAll(".opt").forEach(b => { b.disabled = true; if (b.textContent === c.check.answer) b.classList.add("right"); }); if (!ok) ev.currentTarget.classList.add("wrong");
       fb.textContent = ok ? "Yes. Tap Next." : "Not quite. The green one is right. Tap Next."; nextBtn.disabled = false; }})));
+    addCross(opts);
     checkEl = h("div",{class:"card stack check"}, h("div",{class:"row between"}, h("span",{class:"eyebrow",text:"Quick check"}), listenBtn(()=>c.check.q + ". Choices: " + c.check.options.join(". "))), h("div",{class:"q small",text:c.check.q}), opts, fb); }
   show("learn", h("div",{class:"row between"}, h("button",{class:"linkbtn",onclick:()=>{ clock.on=false; mission(m); },text:"← Leave lesson"}), h("span",{class:"note",text:`Card ${i+1} of ${m.learn.length}`})), progressBar(i, m.learn.length),
     h("div",{class:"card stack"}, h("div",{class:"row between",style:"flex-wrap:nowrap;align-items:flex-start"}, h("h1",{text:c.h}), listenBtn(()=>text)), c.p.map(t=>h("p",{class:"big",text:t})), drawViz(c.viz), h("div",{class:"example",style:"white-space:pre-line",text:c.ex})),
@@ -578,6 +579,15 @@ function learn(m, i, st){
   autoSpeak(text);
 }
 /* one question engine for practice, checks, warm-ups and test reviews */
+/* cross-out: add a small button beside every answer choice so wrong ones can be struck out. Not graded. */
+function addCross(box){ const opts = [...box.children].filter(b => b.classList && b.classList.contains("opt")); if (opts.length < 2) return box; const xs = [];
+  let locked = false, mo = null; const lock = () => { if (locked) return; locked = true; if (mo) mo.disconnect(); xs.forEach(x => { x.disabled = true; }); opts.forEach(o => { if (o.classList.contains("out")) o.classList.remove("out"); }); };
+  opts.forEach(ob => { ob.addEventListener("click", e => { if (ob.classList.contains("out")){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    const xb = h("button",{class:"xout",type:"button","aria-label":"Cross out this choice","aria-pressed":"false",text:"\u2715",onclick:()=>{ if (xb.disabled) return; const on = ob.classList.toggle("out"); xb.setAttribute("aria-pressed",String(on)); xb.textContent = on ? "\u21BA" : "\u2715"; xb.setAttribute("aria-label", on ? "Bring this choice back" : "Cross out this choice"); }});
+    xs.push(xb); const row = h("div",{class:"optrow"}); ob.replaceWith(row); row.append(ob, xb); });
+  if (opts.some(o => o.disabled)) lock();
+  if (!locked){ mo = new MutationObserver(() => { if (opts.some(o => o.disabled || o.classList.contains("right") || o.classList.contains("wrong"))) lock(); }); mo.observe(box, {subtree:true, attributes:true, attributeFilter:["disabled","class"]}); }
+  return box; }
 /* scratch pad: a place to work things out with a finger or pencil. Nothing drawn here is saved or graded. */
 function scratchPad(){ let open = false, drawing = false, ctx = null, last = null;
   const cv = h("canvas",{class:"scratch","aria-label":"Scratch pad. Draw here to work things out."}), tools = h("div",{class:"row",style:"gap:8px"}), wrap = h("div",{class:"scratchwrap",hidden:true}, cv, tools);
@@ -613,9 +623,9 @@ function engine(label, qs, hints, onEnd, onLeave){
       body = h("div",{class:"stack",style:"gap:8px"}, optList, q.options.length > 2 ? h("p",{class:"note",text:"Tip: tap \u2715 to cross out a choice you know is wrong."}) : null);
     } else if (q.type === "steps"){ let ok1 = null; const stage2 = h("div",{class:"stack"}); readText += ". " + q.ask1;
       const o1 = h("div",{class:"opts two"}, q.options.map(o => h("button",{class:"opt",text:o,onclick:ev=>{ if (ok1 !== null) return; ok1 = o===q.answer1;
-        [...o1.children].forEach(b=>{ b.disabled = true; if (b.textContent===q.answer1) b.classList.add("right"); }); if (!ok1) ev.currentTarget.classList.add("wrong");
+        o1.querySelectorAll(".opt").forEach(b=>{ b.disabled = true; if (b.textContent===q.answer1) b.classList.add("right"); }); if (!ok1) ev.currentTarget.classList.add("wrong");
         stage2.replaceChildren(h("b",{text:q.ask2}), numBox("x =", v => finish(ok1 && Math.abs(v-q.answer)<1e-9, "x = "+q.answer))); const f = stage2.querySelector("input"); if (f) f.focus(); }})));
-      body = h("div",{class:"stack"}, h("b",{text:q.ask1}), o1, stage2);
+      addCross(o1); body = h("div",{class:"stack"}, h("b",{text:q.ask1}), o1, stage2);
     } else if (q.type === "line"){ const pk = {v:null, closed:null, right:null}; const holder = h("div"); readText += ". Tap the number, then choose the circle and the arrow.";
       const wantClosed = q.sym==="≤"||q.sym==="≥", wantRight = q.sym===">"||q.sym==="≥";
       const check = h("button",{class:"btn",text:"Check",disabled:true,onclick:()=>{ check.disabled = true; segs.forEach(b=>b.disabled=true);
