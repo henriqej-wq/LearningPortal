@@ -1,6 +1,6 @@
 /* Chapters, lessons and question types. This is the file that changes when new topics are added.
    Math: ratios (12.10 class notes), enVision Topics 1 to 5 (family overview pages), measurement (STAAR reference sheet).
-   Science: 6.8A potential and kinetic energy (teacher review set, question topics only).
+   Science: 6.8A potential and kinetic energy, forms of energy; 6.8B energy in systems (teacher review sets and answer keys).
    Social Studies: Fall Final study guide. */
 window.CONTENT = {
  "name": "Learning Portal OH",
@@ -3243,7 +3243,7 @@ window.CONTENT = {
    "unit": "6.8A · Potential and kinetic energy",
    "icon": "PE",
    "title": "Potential energy",
-   "blurb": "From the 6.8A review set.",
+   "blurb": "From the 6.8A review set and teacher keys.",
    "learn": [
     {
      "h": "Potential energy is stored energy",
@@ -3574,6 +3574,153 @@ window.CONTENT = {
       "Chemical potential energy"
      ],
      "explain": "The bow is bent and the string is stretched. That stores elastic potential energy."
+    },
+    {
+     "q": "Potential energy is BEST described as...",
+     "answer": "Energy that is stored and waiting to be used",
+     "options": [
+      "Energy that is stored and waiting to be used",
+      "Energy of motion",
+      "Energy that has been used up",
+      "Energy carried by sound"
+     ],
+     "explain": "Potential energy is stored energy."
+    },
+    {
+     "q": "Which correctly compares gravitational and elastic potential energy?",
+     "answer": "Both are stored energy. Gravitational depends on height. Elastic depends on stretching or squashing.",
+     "options": [
+      "Both are stored energy. Gravitational depends on height. Elastic depends on stretching or squashing.",
+      "Both are energy of motion",
+      "Gravitational is stored, elastic is motion",
+      "They are exactly the same thing"
+     ],
+     "explain": "Both are stored. What stores them is different: height for one, a change of shape for the other."
+    },
+    {
+     "q": "Four identical books sit on four shelves. Which book has the greatest gravitational potential energy?",
+     "answer": "The book on the highest shelf",
+     "options": [
+      "The book on the highest shelf",
+      "The book on the lowest shelf",
+      "The book in the middle",
+      "They are all the same"
+     ],
+     "explain": "The books are identical, so the highest one has the most GPE."
+    },
+    {
+     "q": "Allie says: a battery sitting on a desk has no energy because it is not moving. Is she right?",
+     "answer": "No. The battery stores chemical potential energy",
+     "options": [
+      "No. The battery stores chemical potential energy",
+      "Yes. Nothing that is still has energy",
+      "Yes. Batteries only have energy inside a toy"
+     ],
+     "explain": "Stored energy does not need motion. A battery stores chemical potential energy."
+    },
+    {
+     "q": "Claim: the bottom of a roller coaster hill is where the coaster has the most gravitational potential energy. Do you agree?",
+     "answer": "No. It has the most at the top of the hill",
+     "options": [
+      "No. It has the most at the top of the hill",
+      "Yes. The bottom is where it is fastest",
+      "Yes. The bottom is closest to the Earth"
+     ],
+     "explain": "GPE is greatest where the coaster is highest above the ground."
+    },
+    {
+     "q": "A student groups these together: gasoline, food, a battery, a stretched spring. Which does not belong?",
+     "answer": "The stretched spring",
+     "options": [
+      "The stretched spring",
+      "Gasoline",
+      "Food",
+      "The battery"
+     ],
+     "explain": "The spring stores elastic potential energy. The other three store chemical potential energy."
+    },
+    {
+     "q": "Chemical potential energy is stored inside what?",
+     "answer": "Chemical bonds",
+     "options": [
+      "Chemical bonds",
+      "Height",
+      "Motion"
+     ],
+     "explain": "Food, fuel and batteries store energy in their chemical bonds."
+    },
+    {
+     "q": "What increases the elastic potential energy of a rubber band?",
+     "answer": "More stretch",
+     "options": [
+      "More stretch",
+      "Less stretch",
+      "The same height"
+     ],
+     "explain": "The more it is stretched, the more energy it stores."
+    },
+    {
+     "q": "A skier stands still at the top of a slope. The skier has maximum...",
+     "answer": "Gravitational potential energy",
+     "options": [
+      "Gravitational potential energy",
+      "Kinetic energy",
+      "Elastic potential energy",
+      "Zero potential energy"
+     ],
+     "explain": "Highest point, not moving: all of the energy is gravitational potential."
+    },
+    {
+     "q": "A wound-up spring stores which type of energy?",
+     "answer": "Elastic potential energy",
+     "options": [
+      "Elastic potential energy",
+      "Kinetic energy",
+      "Gravitational potential energy"
+     ],
+     "explain": "Winding a spring changes its shape and stores elastic potential energy."
+    },
+    {
+     "q": "A pulled-back bowstring stores which type of energy?",
+     "answer": "Elastic potential energy",
+     "options": [
+      "Elastic potential energy",
+      "Gravitational potential energy",
+      "Kinetic energy"
+     ],
+     "explain": "The bow is bent and the string is stretched."
+    },
+    {
+     "q": "Which object has the MOST chemical potential energy?",
+     "answer": "A full tank of gasoline",
+     "options": [
+      "A full tank of gasoline",
+      "A pendulum at the top of its swing",
+      "A ball dropped from a building",
+      "A compressed spring"
+     ],
+     "explain": "Fuel stores chemical potential energy. The others store gravitational or elastic energy."
+    },
+    {
+     "q": "Which list includes ONLY forms of potential energy?",
+     "answer": "Gravitational, elastic, chemical",
+     "options": [
+      "Gravitational, elastic, chemical",
+      "Sound, thermal, electrical",
+      "Mechanical, radiant, sound",
+      "Thermal, kinetic, gravitational"
+     ],
+     "explain": "The three kinds of stored energy are gravitational, elastic and chemical."
+    },
+    {
+     "q": "What energy does wood hold before it is burned?",
+     "answer": "Chemical potential energy",
+     "options": [
+      "Chemical potential energy",
+      "Elastic potential energy",
+      "Kinetic energy"
+     ],
+     "explain": "Wood is a fuel. Burning releases the chemical potential energy stored in it."
     }
    ],
    "refresh": {
@@ -3651,7 +3798,7 @@ window.CONTENT = {
    "unit": "6.8A · Potential and kinetic energy",
    "icon": "KE",
    "title": "Kinetic energy and energy changes",
-   "blurb": "From the 6.8A review set.",
+   "blurb": "From the 6.8A review set and teacher keys.",
    "learn": [
     {
      "h": "Kinetic energy is the energy of motion",
@@ -3910,6 +4057,103 @@ window.CONTENT = {
       "The same bike parked"
      ],
      "explain": "For the same object, more speed means more kinetic energy."
+    },
+    {
+     "q": "Which scenario shows kinetic energy being converted BACK into potential energy?",
+     "answer": "A bouncing ball rising back up after hitting the floor",
+     "options": [
+      "A bouncing ball rising back up after hitting the floor",
+      "A ball rolling down a ramp",
+      "A rock falling off a cliff",
+      "A car speeding up on flat ground"
+     ],
+     "explain": "As the ball rises it slows down and gets higher: kinetic energy changes back to gravitational potential energy."
+    },
+    {
+     "q": "A student holds a basketball 2 meters above the ground, then drops it. At the moment it is released, the ball has...",
+     "answer": "Maximum gravitational potential energy and zero kinetic energy",
+     "options": [
+      "Maximum gravitational potential energy and zero kinetic energy",
+      "Maximum kinetic energy and zero potential energy",
+      "Equal kinetic and potential energy",
+      "No energy at all"
+     ],
+     "explain": "It is at its highest and has not started moving yet."
+    },
+    {
+     "q": "A ball thrown straight up stops for a moment at its peak. At that moment it has...",
+     "answer": "Maximum gravitational potential energy and zero kinetic energy",
+     "options": [
+      "Maximum gravitational potential energy and zero kinetic energy",
+      "Maximum kinetic energy",
+      "Zero energy of any kind",
+      "Equal kinetic and potential energy"
+     ],
+     "explain": "Highest point and not moving for an instant."
+    },
+    {
+     "q": "A ball at its peak height has zero what?",
+     "answer": "Kinetic energy",
+     "options": [
+      "Kinetic energy",
+      "Gravitational potential energy",
+      "Potential energy"
+     ],
+     "explain": "For an instant it is not moving, so its kinetic energy is zero."
+    },
+    {
+     "q": "The bottom of a roller coaster hill is where the car has maximum...",
+     "answer": "Kinetic energy",
+     "options": [
+      "Kinetic energy",
+      "Potential energy",
+      "Chemical energy"
+     ],
+     "explain": "Lowest point, fastest speed."
+    },
+    {
+     "q": "Compare a moving bike and a bike sitting at the top of a hill.",
+     "answer": "The moving bike has kinetic energy. The bike on the hill has potential energy",
+     "options": [
+      "The moving bike has kinetic energy. The bike on the hill has potential energy",
+      "Both have only kinetic energy",
+      "Both have only potential energy",
+      "Neither has energy"
+     ],
+     "explain": "Kinetic energy is energy of motion. Potential energy is stored."
+    },
+    {
+     "q": "A skateboarder rolls down a ramp. What happens to her gravitational potential energy?",
+     "answer": "It decreases",
+     "options": [
+      "It decreases",
+      "It increases",
+      "It stays the same",
+      "It disappears"
+     ],
+     "explain": "She gets lower, so GPE goes down. It changes into kinetic energy. It does not disappear."
+    },
+    {
+     "q": "A coaster car climbs a hill, slowing down. Which pair of changes happens?",
+     "answer": "Kinetic energy goes down, potential energy goes up",
+     "options": [
+      "Kinetic energy goes down, potential energy goes up",
+      "Kinetic energy goes up, potential energy goes down",
+      "Both go up",
+      "Both go down"
+     ],
+     "explain": "Slower means less kinetic. Higher means more potential."
+    },
+    {
+     "q": "A skateboarder waits still at the top of a ramp. What energy does she have?",
+     "answer": "Gravitational potential energy only",
+     "options": [
+      "Gravitational potential energy only",
+      "Kinetic energy only",
+      "Both forms equally",
+      "No energy at all"
+     ],
+     "explain": "She is up high and not moving."
     }
    ],
    "refresh": {
@@ -3980,6 +4224,1357 @@ window.CONTENT = {
     }
    },
    "teach": "Explain what happens to the energy of a roller coaster car as it goes from the top of a hill to the bottom."
+  },
+  {
+   "key": "sci_forms",
+   "subject": "Science",
+   "unit": "6.8A · Potential and kinetic energy",
+   "icon": "E",
+   "title": "Forms of energy",
+   "blurb": "From the Task Cards and Crack the Code keys.",
+   "learn": [
+    {
+     "h": "Two big families",
+     "p": [
+      "Every form of energy belongs to one of two families.",
+      "Potential energy is stored. Kinetic energy is energy of motion."
+     ],
+     "viz": {
+      "type": "grid",
+      "head": [
+       "Potential (stored)",
+       "Kinetic (motion)"
+      ],
+      "rows": [
+       [
+        "Gravitational",
+        "Mechanical"
+       ],
+       [
+        "Elastic",
+        "Sound"
+       ],
+       [
+        "Chemical",
+        "Thermal"
+       ],
+       [
+        "",
+        "Radiant"
+       ],
+       [
+        "",
+        "Electrical"
+       ]
+      ]
+     },
+     "ex": "A rock on a cliff: potential. A rolling boulder: kinetic.",
+     "check": {
+      "q": "Which list has only forms of potential energy?",
+      "options": [
+       "Gravitational, elastic, chemical",
+       "Sound, thermal, electrical",
+       "Mechanical, radiant, sound"
+      ],
+      "answer": "Gravitational, elastic, chemical"
+     }
+    },
+    {
+     "h": "Mechanical, sound and thermal",
+     "p": [
+      "Mechanical energy is the motion of large objects, like a rolling ball or a moving bike.",
+      "Sound energy is vibrations moving through matter.",
+      "Thermal energy is the total kinetic energy of all the moving particles in a substance. We feel it as heat."
+     ],
+     "ex": "A boulder rolling downhill: mechanical.\nA speaker playing music: sound.\nThe heat from a campfire: thermal.",
+     "check": {
+      "q": "A speaker is playing music. Which energy is that?",
+      "options": [
+       "Sound energy",
+       "Elastic potential energy",
+       "Chemical potential energy"
+      ],
+      "answer": "Sound energy"
+     }
+    },
+    {
+     "h": "Radiant and electrical",
+     "p": [
+      "Radiant energy travels in electromagnetic waves, like sunlight.",
+      "Electrical energy is electric charges moving through a wire."
+     ],
+     "ex": "Sunlight traveling through space: radiant.\nCharges moving through a wire: electrical.",
+     "check": {
+      "q": "Sunlight traveling through space is which type of energy?",
+      "options": [
+       "Radiant energy",
+       "Sound energy",
+       "Gravitational potential energy"
+      ],
+      "answer": "Radiant energy"
+     }
+    }
+   ],
+   "bank": [
+    {
+     "q": "Which term describes energy caused by the motion of objects or particles?",
+     "answer": "Kinetic energy",
+     "options": [
+      "Kinetic energy",
+      "Potential energy",
+      "Chemical potential energy"
+     ],
+     "explain": "Kinetic energy is the energy of motion."
+    },
+    {
+     "q": "Sunlight traveling through space is an example of what type of energy?",
+     "answer": "Radiant energy",
+     "options": [
+      "Radiant energy",
+      "Sound energy",
+      "Elastic potential energy",
+      "Gravitational potential energy"
+     ],
+     "explain": "Radiant energy travels in electromagnetic waves."
+    },
+    {
+     "q": "Which example best shows electrical energy?",
+     "answer": "Charges moving through a wire",
+     "options": [
+      "Charges moving through a wire",
+      "A backpack on a hook",
+      "A stretched slingshot",
+      "A rock on a cliff"
+     ],
+     "explain": "Electrical energy is moving electric charges."
+    },
+    {
+     "q": "Which list includes only examples of kinetic energy?",
+     "answer": "Moving car, vibrating drum, warm soup",
+     "options": [
+      "Moving car, vibrating drum, warm soup",
+      "Battery, sandwich, stretched spring",
+      "Rock on a shelf, bow, gasoline",
+      "Book on a desk, hanging backpack, flashlight battery"
+     ],
+     "explain": "A moving car is mechanical, a vibrating drum is sound and warm soup is thermal. All three are energy of motion."
+    },
+    {
+     "q": "A speaker is playing music. Which type of kinetic energy is shown most clearly?",
+     "answer": "Sound energy",
+     "options": [
+      "Sound energy",
+      "Chemical potential energy",
+      "Gravitational potential energy",
+      "Elastic potential energy"
+     ],
+     "explain": "Sound is vibrations moving through matter."
+    },
+    {
+     "q": "Which scenario shows mechanical kinetic energy?",
+     "answer": "A boulder rolling down a hill",
+     "options": [
+      "A boulder rolling down a hill",
+      "A battery sitting unused on a table",
+      "Wood waiting to be burned",
+      "A stretched bungee cord"
+     ],
+     "explain": "Mechanical energy is the motion of large objects."
+    },
+    {
+     "q": "Which type of energy is most directly connected to the motion of large objects?",
+     "answer": "Mechanical energy",
+     "options": [
+      "Mechanical energy",
+      "Chemical potential energy",
+      "Gravitational potential energy",
+      "Elastic potential energy"
+     ],
+     "explain": "A rolling ball or a moving bike has mechanical energy."
+    },
+    {
+     "q": "The heat felt from a campfire is an example of...",
+     "answer": "Thermal energy",
+     "options": [
+      "Thermal energy",
+      "Elastic potential energy",
+      "Chemical potential energy",
+      "Gravitational potential energy"
+     ],
+     "explain": "Heat you can feel is thermal energy."
+    },
+    {
+     "q": "Which form of energy is most directly connected to the movement of electric charges?",
+     "answer": "Electrical energy",
+     "options": [
+      "Electrical energy",
+      "Gravitational potential energy",
+      "Elastic potential energy",
+      "Chemical potential energy"
+     ],
+     "explain": "Electrical energy is charges moving."
+    },
+    {
+     "q": "Thermal energy is best described as...",
+     "answer": "The total kinetic energy of all the moving particles in a substance",
+     "options": [
+      "The total kinetic energy of all the moving particles in a substance",
+      "Energy stored in the height of an object",
+      "Energy stored in chemical bonds",
+      "Energy carried by electromagnetic waves"
+     ],
+     "explain": "The faster the particles move, the more thermal energy there is."
+    },
+    {
+     "q": "Sound energy is a type of kinetic energy because it...",
+     "answer": "Involves vibrations moving through matter",
+     "options": [
+      "Involves vibrations moving through matter",
+      "Is stored in chemical bonds",
+      "Needs objects to be up high",
+      "Depends only on an object's mass"
+     ],
+     "explain": "Vibrations are motion."
+    },
+    {
+     "q": "Which correctly pairs an energy type with its family?",
+     "answer": "Electrical energy: kinetic",
+     "options": [
+      "Electrical energy: kinetic",
+      "Gravitational potential energy: kinetic",
+      "Thermal energy: potential",
+      "Elastic potential energy: kinetic"
+     ],
+     "explain": "Electrical energy is moving charges, so it belongs to the kinetic family."
+    },
+    {
+     "q": "A moving car has both thermal energy and...",
+     "answer": "Mechanical kinetic energy",
+     "options": [
+      "Mechanical kinetic energy",
+      "Elastic potential energy",
+      "Nuclear potential energy"
+     ],
+     "explain": "The car is a large moving object, so it has mechanical energy."
+    },
+    {
+     "q": "What type of potential energy is stored in food?",
+     "answer": "Chemical potential energy",
+     "options": [
+      "Chemical potential energy",
+      "Gravitational potential energy",
+      "Elastic potential energy"
+     ],
+     "explain": "Food stores energy in its chemical bonds."
+    },
+    {
+     "q": "Compare mechanical energy and radiant energy.",
+     "answer": "Mechanical is the motion of large objects. Radiant moves in electromagnetic waves",
+     "options": [
+      "Mechanical is the motion of large objects. Radiant moves in electromagnetic waves",
+      "Both are stored energy",
+      "Mechanical is stored, radiant is motion",
+      "Radiant is the motion of large objects"
+     ],
+     "explain": "Both are in the kinetic family because both involve energy in motion."
+    },
+    {
+     "q": "A student rubs their hands together quickly. Which two forms of energy are involved?",
+     "answer": "Kinetic (mechanical) energy and thermal energy",
+     "options": [
+      "Kinetic (mechanical) energy and thermal energy",
+      "Chemical and elastic energy",
+      "Radiant and electrical energy",
+      "Gravitational and sound energy only"
+     ],
+     "explain": "The moving hands have kinetic energy. Rubbing turns some of it into thermal energy, so the hands feel warm."
+    },
+    {
+     "q": "A lit light bulb gives off light. Light is which form of energy?",
+     "answer": "Radiant energy",
+     "options": [
+      "Radiant energy",
+      "Sound energy",
+      "Mechanical energy"
+     ],
+     "explain": "Light is radiant energy."
+    },
+    {
+     "q": "Which is the BEST example of gravitational potential energy?",
+     "answer": "A rock sitting at the edge of a cliff",
+     "options": [
+      "A rock sitting at the edge of a cliff",
+      "A lit candle",
+      "A battery connected to a light",
+      "A moving bicycle"
+     ],
+     "explain": "It is up high and not moving."
+    }
+   ],
+   "refresh": {
+    "cards": [
+     {
+      "f": "Mechanical energy",
+      "b": "The motion of large objects. A rolling ball, a moving bike."
+     },
+     {
+      "f": "Sound energy",
+      "b": "Vibrations moving through matter."
+     },
+     {
+      "f": "Thermal energy",
+      "b": "The total kinetic energy of the moving particles in a substance. Heat."
+     },
+     {
+      "f": "Radiant energy",
+      "b": "Energy that travels in electromagnetic waves. Sunlight."
+     },
+     {
+      "f": "Electrical energy",
+      "b": "Electric charges moving through a wire."
+     },
+     {
+      "f": "The three potential energies",
+      "b": "Gravitational, elastic and chemical."
+     }
+    ],
+    "sort": {
+     "a": "Kinetic family",
+     "b": "Potential family",
+     "items": [
+      [
+       "Sound",
+       "a"
+      ],
+      [
+       "Chemical",
+       "b"
+      ],
+      [
+       "Thermal",
+       "a"
+      ],
+      [
+       "Elastic",
+       "b"
+      ],
+      [
+       "Radiant",
+       "a"
+      ],
+      [
+       "Gravitational",
+       "b"
+      ]
+     ]
+    },
+    "steps": {
+     "q": "Is warm soup an example of kinetic or potential energy?",
+     "s": [
+      "Warm means it has thermal energy.",
+      "Thermal energy is the motion of the tiny particles in the soup.",
+      "Motion means kinetic.",
+      "Answer: kinetic energy, even though the bowl is sitting still."
+     ]
+    }
+   },
+   "teach": "Name the five kinds of kinetic energy and the three kinds of potential energy. Give an example of two of them."
+  },
+  {
+   "key": "sci_cons",
+   "subject": "Science",
+   "unit": "6.8B · Energy in systems",
+   "icon": "⇄",
+   "title": "Energy transfer and conservation",
+   "blurb": "From the 6.8B test review and Gallery Walk key.",
+   "learn": [
+    {
+     "h": "Transfer or transformation?",
+     "p": [
+      "Energy is transferred when it moves from one place or object to another.",
+      "Energy is transformed when it changes into a different type."
+     ],
+     "ex": "Transfer: a rolling bowling ball knocks down the pins. The motion moves from ball to pins.\nTransformation: a stretched rubber band is let go. Elastic potential changes into kinetic.",
+     "check": {
+      "q": "A bowling ball crashes into pins and knocks them down. This is a...",
+      "options": [
+       "Transfer of energy",
+       "Transformation of energy"
+      ],
+      "answer": "Transfer of energy"
+     }
+    },
+    {
+     "h": "The Law of Conservation of Energy",
+     "p": [
+      "Energy is not created or destroyed. It is only transferred or transformed.",
+      "So in a closed system, like a swinging pendulum, the total energy stays the same even though it keeps changing form."
+     ],
+     "ex": "A hot light bulb did not make new energy. Some electrical energy turned into thermal energy instead of light.",
+     "check": {
+      "q": "Energy is never...",
+      "options": [
+       "Destroyed",
+       "Transformed",
+       "Transferred"
+      ],
+      "answer": "Destroyed"
+     }
+    },
+    {
+     "h": "Back and forth on a roller coaster",
+     "p": [
+      "On a roller coaster, gravitational potential energy (GPE) and kinetic energy (KE) trade back and forth.",
+      "Top of a hill: mostly GPE. Rushing down: GPE changes into KE. Climbing again: KE changes back into GPE.",
+      "Halfway down, the two are about equal. The total stays the same the whole time."
+     ],
+     "viz": {
+      "type": "grid",
+      "head": [
+       "Place on the ramp",
+       "Potential",
+       "Kinetic",
+       "Total"
+      ],
+      "rows": [
+       [
+        "Top",
+        "High",
+        "None",
+        "Same"
+       ],
+       [
+        "Halfway",
+        "Medium",
+        "Medium",
+        "Same"
+       ],
+       [
+        "Bottom",
+        "None",
+        "High",
+        "Same"
+       ]
+      ]
+     },
+     "ex": "More of the energy is kinetic on the way down and at the bottom of each hill.",
+     "check": {
+      "q": "A coaster rushes down a hill. Its GPE transforms mainly into...",
+      "options": [
+       "Kinetic energy",
+       "Chemical energy",
+       "Elastic energy"
+      ],
+      "answer": "Kinetic energy"
+     }
+    }
+   ],
+   "bank": [
+    {
+     "q": "What happens when energy is transferred?",
+     "answer": "The energy moves from one place or object to another",
+     "options": [
+      "The energy moves from one place or object to another",
+      "The energy changes into a different type",
+      "The energy is destroyed",
+      "New energy is created"
+     ],
+     "explain": "Transfer means the energy moves."
+    },
+    {
+     "q": "What happens when energy is transformed?",
+     "answer": "The energy changes into a different type",
+     "options": [
+      "The energy changes into a different type",
+      "The energy moves to another object without changing",
+      "The energy is used up and gone",
+      "The energy is created from nothing"
+     ],
+     "explain": "Transform means change form."
+    },
+    {
+     "q": "What does the Law of Conservation of Energy say?",
+     "answer": "Energy is not created or destroyed, only transferred or transformed",
+     "options": [
+      "Energy is not created or destroyed, only transferred or transformed",
+      "Energy is created when things move",
+      "Energy is destroyed when things stop",
+      "Energy always turns into mass"
+     ],
+     "explain": "The total amount of energy stays the same."
+    },
+    {
+     "q": "Conservation of energy means energy is never what?",
+     "answer": "Destroyed",
+     "options": [
+      "Destroyed",
+      "Transformed",
+      "Transferred"
+     ],
+     "explain": "Energy can be transformed and transferred, but never created or destroyed."
+    },
+    {
+     "q": "What happens to the total energy in a closed system, like a pendulum swinging back and forth?",
+     "answer": "It stays the same, even though it changes forms",
+     "options": [
+      "It stays the same, even though it changes forms",
+      "It increases constantly",
+      "It decreases until it is gone",
+      "It turns into mass"
+     ],
+     "explain": "Energy changes form but the total is conserved."
+    },
+    {
+     "q": "A student stretches a rubber band and lets go. What transformation happens at that moment?",
+     "answer": "Elastic potential energy → kinetic energy",
+     "options": [
+      "Elastic potential energy → kinetic energy",
+      "Kinetic energy → elastic potential energy",
+      "Chemical energy → thermal energy",
+      "Gravitational potential energy → chemical energy"
+     ],
+     "explain": "The stored energy turns into motion."
+    },
+    {
+     "q": "A compressed spring pushes a toy car forward. Which energy change happens?",
+     "answer": "Elastic potential energy to kinetic energy",
+     "options": [
+      "Elastic potential energy to kinetic energy",
+      "Kinetic energy to elastic potential energy",
+      "Chemical energy to gravitational potential energy",
+      "Radiant energy to sound energy"
+     ],
+     "explain": "The spring's stored energy becomes the car's motion."
+    },
+    {
+     "q": "A rollercoaster car is pulled to the very top of the first hill and hangs there for a second. Which energy is at its maximum?",
+     "answer": "Gravitational potential energy",
+     "options": [
+      "Gravitational potential energy",
+      "Kinetic energy",
+      "Thermal energy",
+      "Elastic potential energy"
+     ],
+     "explain": "It is at its highest point and barely moving."
+    },
+    {
+     "q": "When a rollercoaster rushes down the hill, gravitational potential energy transforms mainly into...",
+     "answer": "Kinetic energy",
+     "options": [
+      "Kinetic energy",
+      "Chemical energy",
+      "Elastic energy",
+      "Electrical energy"
+     ],
+     "explain": "It gets lower and faster."
+    },
+    {
+     "q": "What forms of energy are transformed back and forth during a roller coaster ride?",
+     "answer": "Gravitational potential energy and kinetic energy",
+     "options": [
+      "Gravitational potential energy and kinetic energy",
+      "Chemical energy and sound energy",
+      "Elastic energy and radiant energy",
+      "Electrical energy and thermal energy"
+     ],
+     "explain": "GPE on the way up, KE on the way down, over and over."
+    },
+    {
+     "q": "On a roller coaster, where is more of the energy kinetic rather than potential?",
+     "answer": "On the way down and at the bottom of the hills",
+     "options": [
+      "On the way down and at the bottom of the hills",
+      "At the top of the tallest hill",
+      "Waiting at the top before the drop",
+      "It is never kinetic"
+     ],
+     "explain": "Low and fast means mostly kinetic."
+    },
+    {
+     "q": "On a roller coaster, where is the car's gravitational potential energy greatest?",
+     "answer": "At the top of the first hill",
+     "options": [
+      "At the top of the first hill",
+      "At the bottom of a dip",
+      "On flat ground at the station",
+      "At the bottom of the last drop"
+     ],
+     "explain": "The first hill is the highest point."
+    },
+    {
+     "q": "A coaster car rolls down a steep hill. What happens to its kinetic energy?",
+     "answer": "It increases",
+     "options": [
+      "It increases",
+      "It decreases",
+      "It stays the same the whole time",
+      "It turns into elastic energy"
+     ],
+     "explain": "It speeds up."
+    },
+    {
+     "q": "A ball rolls down a ramp. At the very top, before it moves, a bar graph of its energy would show...",
+     "answer": "A tall potential bar and no kinetic bar",
+     "options": [
+      "A tall potential bar and no kinetic bar",
+      "A tall kinetic bar and no potential bar",
+      "Equal potential and kinetic bars",
+      "No bars at all"
+     ],
+     "explain": "All of its energy is potential at the top."
+    },
+    {
+     "q": "A ball rolls down a ramp. At the very bottom, a bar graph of its energy would show...",
+     "answer": "A tall kinetic bar and no potential bar",
+     "options": [
+      "A tall kinetic bar and no potential bar",
+      "A tall potential bar and no kinetic bar",
+      "Equal potential and kinetic bars"
+     ],
+     "explain": "All of its energy is kinetic at the bottom."
+    },
+    {
+     "q": "A ball rolls down a ramp. Halfway down, a bar graph of its energy would show...",
+     "answer": "Potential and kinetic bars about equal",
+     "options": [
+      "Potential and kinetic bars about equal",
+      "Only a potential bar",
+      "Only a kinetic bar"
+     ],
+     "explain": "Half of the potential energy has changed into kinetic energy."
+    },
+    {
+     "q": "A ball rolls down a ramp. What happens to the TOTAL energy bar on the graph?",
+     "answer": "It stays the same height at every point",
+     "options": [
+      "It stays the same height at every point",
+      "It gets shorter as the ball goes down",
+      "It gets taller as the ball speeds up"
+     ],
+     "explain": "Energy is conserved. Only the split between potential and kinetic changes."
+    },
+    {
+     "q": "Which activity in gym class best shows a TRANSFER of energy?",
+     "answer": "A rolling bowling ball crashing into pins and knocking them down",
+     "options": [
+      "A rolling bowling ball crashing into pins and knocking them down",
+      "A student using energy from lunch to kick a ball",
+      "Turning on the light switch so a bulb lights up",
+      "Students clapping hands to make loud sounds"
+     ],
+     "explain": "The ball's kinetic energy moves to the pins. The other three change the type of energy."
+    },
+    {
+     "q": "A pole vaulter runs, bends the pole, rises over the bar, then falls. Which energy is greatest while the pole is bent?",
+     "answer": "Elastic potential energy",
+     "options": [
+      "Elastic potential energy",
+      "Chemical potential energy",
+      "Gravitational potential energy",
+      "Kinetic energy"
+     ],
+     "explain": "A bent pole stores elastic potential energy."
+    },
+    {
+     "q": "A pole vaulter is at the very top, above the bar. Which energy is greatest?",
+     "answer": "Gravitational potential energy",
+     "options": [
+      "Gravitational potential energy",
+      "Elastic potential energy",
+      "Kinetic energy",
+      "Chemical energy"
+     ],
+     "explain": "Highest point."
+    },
+    {
+     "q": "A pole vaulter is falling toward the mat. Which energy is greatest?",
+     "answer": "Kinetic (mechanical) energy",
+     "options": [
+      "Kinetic (mechanical) energy",
+      "Elastic potential energy",
+      "Gravitational potential energy"
+     ],
+     "explain": "Falling fast means kinetic energy."
+    },
+    {
+     "q": "A pole vaulter is about to start running. Where does the energy for the run come from?",
+     "answer": "Chemical energy from food",
+     "options": [
+      "Chemical energy from food",
+      "Elastic energy in the pole",
+      "Gravitational energy from the bar"
+     ],
+     "explain": "The body gets its energy from food, which stores chemical energy."
+    },
+    {
+     "q": "A swing ride lifts riders up and drops them down. Why is the total energy the same?",
+     "answer": "Energy changes form between potential and kinetic, but none is created or destroyed",
+     "options": [
+      "Energy changes form between potential and kinetic, but none is created or destroyed",
+      "New energy is made at the top",
+      "Energy is destroyed at the bottom",
+      "The riders have no energy"
+     ],
+     "explain": "That is the Law of Conservation of Energy."
+    }
+   ],
+   "refresh": {
+    "cards": [
+     {
+      "f": "Energy transfer",
+      "b": "Energy moves from one place or object to another."
+     },
+     {
+      "f": "Energy transformation",
+      "b": "Energy changes into a different type."
+     },
+     {
+      "f": "Law of Conservation of Energy",
+      "b": "Energy is not created or destroyed, only transferred or transformed."
+     },
+     {
+      "f": "Closed system",
+      "b": "The total energy stays the same, even as it changes form."
+     },
+     {
+      "f": "Roller coaster energies",
+      "b": "GPE and KE trade back and forth."
+     },
+     {
+      "f": "Halfway down a ramp",
+      "b": "Potential and kinetic are about equal. The total is unchanged."
+     }
+    ],
+    "sort": {
+     "a": "Transfer (moves)",
+     "b": "Transformation (changes type)",
+     "items": [
+      [
+       "Bowling ball hits pins",
+       "a"
+      ],
+      [
+       "Rubber band let go",
+       "b"
+      ],
+      [
+       "Heat spreads into the air",
+       "a"
+      ],
+      [
+       "Battery lights a bulb",
+       "b"
+      ],
+      [
+       "One marble hits another",
+       "a"
+      ],
+      [
+       "Plant turns sunlight into sugar",
+       "b"
+      ]
+     ]
+    },
+    "steps": {
+     "q": "A ball rolls from the top of a ramp to the bottom. Describe the energy at the top, halfway and at the bottom.",
+     "s": [
+      "Top: high and not moving. All potential, no kinetic.",
+      "Halfway: lower and moving. Potential and kinetic are about equal.",
+      "Bottom: lowest and fastest. All kinetic, no potential.",
+      "The total is the same at every point. Energy only changed form."
+     ]
+    }
+   },
+   "teach": "Explain the Law of Conservation of Energy using a roller coaster as your example."
+  },
+  {
+   "key": "sci_circ",
+   "subject": "Science",
+   "unit": "6.8B · Energy in systems",
+   "icon": "CKT",
+   "title": "Energy in circuits and devices",
+   "blurb": "From the 6.8B test review and Gallery Walk key.",
+   "learn": [
+    {
+     "h": "A battery and a bulb",
+     "p": [
+      "A battery stores chemical energy.",
+      "In a circuit, the chemical energy transforms into electrical energy. In the bulb, the electrical energy transforms into light and thermal energy."
+     ],
+     "viz": {
+      "type": "grid",
+      "head": [
+       "Part",
+       "Energy"
+      ],
+      "rows": [
+       [
+        "Battery",
+        "Chemical → electrical"
+       ],
+       [
+        "Wire",
+        "Electrical moves along"
+       ],
+       [
+        "Bulb",
+        "Electrical → light and thermal"
+       ]
+      ]
+     },
+     "ex": "Battery-powered toy car: chemical → electrical → kinetic.",
+     "check": {
+      "q": "In a battery-powered toy, the energy starts as which kind?",
+      "options": [
+       "Chemical",
+       "Kinetic",
+       "Solar"
+      ],
+      "answer": "Chemical"
+     }
+    },
+    {
+     "h": "Wasted heat is not lost energy",
+     "p": [
+      "A lamp only turns part of its electrical energy into light. Some is given off as heat.",
+      "That heat moves into the air around it. It is not destroyed. It has simply moved from one place to another."
+     ],
+     "ex": "A light bulb feels hot: electrical energy transforming into wasted thermal energy.",
+     "check": {
+      "q": "A light bulb feels hot. That heat is...",
+      "options": [
+       "Electrical energy transforming into thermal energy",
+       "Energy being created from nothing",
+       "Energy being destroyed"
+      ],
+      "answer": "Electrical energy transforming into thermal energy"
+     }
+    },
+    {
+     "h": "Read the device",
+     "p": [
+      "You can spot a device by what it does with energy.",
+      "A fan: electrical to kinetic and sound. A wind turbine does the reverse: kinetic to electrical.",
+      "A campfire: chemical energy in the wood to thermal and light."
+     ],
+     "ex": "Electrical → kinetic and sound: a fan.\nElectrical → sound: a speaker.\nElectrical → light and thermal: a lamp.",
+     "check": {
+      "q": "Which device transforms kinetic energy into electrical energy?",
+      "options": [
+       "A wind turbine",
+       "A stove",
+       "A campfire"
+      ],
+      "answer": "A wind turbine"
+     }
+    }
+   ],
+   "bank": [
+    {
+     "q": "In a battery-powered toy car, the energy begins as which kind of energy stored in the battery?",
+     "answer": "Chemical",
+     "options": [
+      "Chemical",
+      "Electrical",
+      "Kinetic",
+      "Solar"
+     ],
+     "explain": "A battery stores chemical energy."
+    },
+    {
+     "q": "In a circuit, which energy change happens in the battery?",
+     "answer": "Chemical energy to electrical energy",
+     "options": [
+      "Chemical energy to electrical energy",
+      "Electrical energy to chemical energy",
+      "Light energy to electrical energy",
+      "Sound energy to electrical energy"
+     ],
+     "explain": "The stored chemical energy becomes electrical energy."
+    },
+    {
+     "q": "When the switch is closed, which energy change happens in the bulb?",
+     "answer": "Electrical energy to light and thermal energy",
+     "options": [
+      "Electrical energy to light and thermal energy",
+      "Light energy to electrical energy",
+      "Kinetic energy to sound energy",
+      "Chemical energy to elastic energy"
+     ],
+     "explain": "The bulb glows and gets warm."
+    },
+    {
+     "q": "What happens to the energy in a battery-and-bulb circuit over time?",
+     "answer": "Chemical → electrical → light and thermal, and the heat moves into the air",
+     "options": [
+      "Chemical → electrical → light and thermal, and the heat moves into the air",
+      "The energy is used up and destroyed",
+      "Light → electrical → chemical",
+      "The battery creates new energy forever"
+     ],
+     "explain": "The thermal energy transfers to the surrounding air. It is not lost."
+    },
+    {
+     "q": "A lamp is plugged in and the bulb feels hot. The heat is an example of...",
+     "answer": "Electrical energy transforming into wasted thermal energy",
+     "options": [
+      "Electrical energy transforming into wasted thermal energy",
+      "Energy being created from nothing",
+      "Energy being destroyed",
+      "Useful light energy"
+     ],
+     "explain": "Not all the electrical energy becomes light. Some becomes heat."
+    },
+    {
+     "q": "A lamp gives off only part of its energy as light. Why?",
+     "answer": "Some of the energy is emitted as heat",
+     "options": [
+      "Some of the energy is emitted as heat",
+      "Some of the energy is lost during the transformation",
+      "Light energy is not as strong as electrical energy",
+      "Some of the energy is destroyed in the wire"
+     ],
+     "explain": "Energy is never lost. The rest becomes thermal energy."
+    },
+    {
+     "q": "A device transforms electrical energy into kinetic and sound energy. Which device is it most likely to be?",
+     "answer": "A fan",
+     "options": [
+      "A fan",
+      "A lamp",
+      "A flashlight",
+      "A speaker"
+     ],
+     "explain": "A fan's blades move (kinetic) and it hums (sound)."
+    },
+    {
+     "q": "A device transforms electrical energy into light and thermal energy. Which is it most likely to be?",
+     "answer": "A lamp",
+     "options": [
+      "A lamp",
+      "A fan",
+      "A speaker",
+      "A doorbell"
+     ],
+     "explain": "A lamp gives light and gets warm."
+    },
+    {
+     "q": "Which device transforms kinetic energy into electrical energy?",
+     "answer": "A wind turbine",
+     "options": [
+      "A wind turbine",
+      "A solar panel",
+      "A fireplace",
+      "A stove"
+     ],
+     "explain": "Moving air turns the blades. That motion is turned into electrical energy."
+    },
+    {
+     "q": "When you burn wood in a campfire, the chemical energy in the wood is transformed into...",
+     "answer": "Thermal (heat) energy and radiant (light) energy",
+     "options": [
+      "Thermal (heat) energy and radiant (light) energy",
+      "Electrical energy and sound",
+      "Kinetic energy and elastic energy",
+      "Gravitational energy and magnetic energy"
+     ],
+     "explain": "A fire gives heat and light."
+    },
+    {
+     "q": "A battery powers a small fan. What happens to the energy?",
+     "answer": "Stored chemical potential energy becomes the kinetic energy of the spinning blades",
+     "options": [
+      "Stored chemical potential energy becomes the kinetic energy of the spinning blades",
+      "Kinetic energy is stored in the battery",
+      "The fan creates energy for the battery"
+     ],
+     "explain": "Chemical → electrical → kinetic."
+    },
+    {
+     "q": "Turning on a switch makes a toy car move. Which energy is stored at the start and what does it become?",
+     "answer": "Chemical potential energy becomes kinetic energy",
+     "options": [
+      "Chemical potential energy becomes kinetic energy",
+      "Kinetic energy becomes chemical energy",
+      "Elastic energy becomes sound energy"
+     ],
+     "explain": "The battery's chemical energy ends up as motion."
+    },
+    {
+     "q": "How does a battery show chemical potential energy?",
+     "answer": "Energy is stored in chemical bonds and released as electrical energy when the circuit is complete",
+     "options": [
+      "Energy is stored in chemical bonds and released as electrical energy when the circuit is complete",
+      "It is always moving inside",
+      "It is stored because the battery is up high"
+     ],
+     "explain": "Complete the circuit and the stored energy is released."
+    },
+    {
+     "q": "The thermal energy from a hot bulb goes into the air around it. Is that energy lost?",
+     "answer": "No. It has moved from one place to another",
+     "options": [
+      "No. It has moved from one place to another",
+      "Yes. Heat is destroyed energy",
+      "Yes. It disappears once the bulb cools"
+     ],
+     "explain": "Energy that spreads out is transferred, not destroyed."
+    },
+    {
+     "q": "A solar panel transforms which energy into electrical energy?",
+     "answer": "Radiant (light) energy",
+     "options": [
+      "Radiant (light) energy",
+      "Kinetic energy",
+      "Sound energy",
+      "Chemical energy"
+     ],
+     "explain": "A solar panel uses sunlight."
+    }
+   ],
+   "refresh": {
+    "cards": [
+     {
+      "f": "Battery",
+      "b": "Stores chemical energy. In a circuit it becomes electrical energy."
+     },
+     {
+      "f": "Light bulb",
+      "b": "Electrical → light and thermal."
+     },
+     {
+      "f": "Fan",
+      "b": "Electrical → kinetic and sound."
+     },
+     {
+      "f": "Wind turbine",
+      "b": "Kinetic → electrical."
+     },
+     {
+      "f": "Campfire",
+      "b": "Chemical → thermal and light."
+     },
+     {
+      "f": "Wasted heat",
+      "b": "Energy that became thermal instead of something useful. It is not destroyed."
+     }
+    ],
+    "sort": {
+     "a": "Starts with electrical energy",
+     "b": "Starts with chemical energy",
+     "items": [
+      [
+       "A plugged-in lamp",
+       "a"
+      ],
+      [
+       "A campfire",
+       "b"
+      ],
+      [
+       "A plugged-in fan",
+       "a"
+      ],
+      [
+       "A battery",
+       "b"
+      ],
+      [
+       "A speaker",
+       "a"
+      ],
+      [
+       "Burning gasoline",
+       "b"
+      ]
+     ]
+    },
+    "steps": {
+     "q": "Trace the energy in a flashlight from the battery to the light.",
+     "s": [
+      "The battery stores chemical energy.",
+      "When you switch it on, chemical energy transforms into electrical energy.",
+      "In the bulb, electrical energy transforms into light and thermal energy.",
+      "The heat moves into the air. No energy was destroyed."
+     ]
+    }
+   },
+   "teach": "Explain what happens to the energy in a circuit with a battery and a light bulb. Is any energy lost?"
+  },
+  {
+   "key": "sci_life",
+   "subject": "Science",
+   "unit": "6.8B · Energy in systems",
+   "icon": "WEB",
+   "title": "Photosynthesis and food webs",
+   "blurb": "From the 6.8B test review and Energy Test Review key.",
+   "learn": [
+    {
+     "h": "Photosynthesis is a transformation",
+     "p": [
+      "Sunlight carries radiant energy.",
+      "A plant's leaves absorb it and change it into chemical energy stored in sugar (glucose).",
+      "It is a transformation, not a transfer, because the energy changes type."
+     ],
+     "ex": "Radiant (Sun) → chemical (glucose)",
+     "check": {
+      "q": "Which transformation happens in photosynthesis?",
+      "options": [
+       "Radiant → chemical",
+       "Chemical → radiant",
+       "Kinetic → potential"
+      ],
+      "answer": "Radiant → chemical"
+     }
+    },
+    {
+     "h": "Energy moves up the food web",
+     "p": [
+      "A producer makes its own food. Plants are producers.",
+      "When an animal eats a plant, it gets the chemical energy stored in the plant.",
+      "In a food web, each arrow points from the food to the eater. The arrow shows where the energy goes."
+     ],
+     "ex": "Grass → grasshopper → frog → hawk",
+     "check": {
+      "q": "In a food web, what does each arrow show?",
+      "options": [
+       "The food points to the eater",
+       "The eater points to its food"
+      ],
+      "answer": "The food points to the eater"
+     }
+    },
+    {
+     "h": "Why not 100 percent?",
+     "p": [
+      "An animal uses most of the energy it eats to live: to move, grow and keep warm.",
+      "That energy is given off as thermal energy (heat). So less energy is passed on at each step.",
+      "The energy is not destroyed. It changes form and spreads out."
+     ],
+     "ex": "A snake uses energy to move and make body heat. A hawk that eats the snake gets only what is left.",
+     "check": {
+      "q": "Where does the energy go that is not passed up the food web?",
+      "options": [
+       "It is given off as heat",
+       "It is destroyed",
+       "It turns into sunlight"
+      ],
+      "answer": "It is given off as heat"
+     }
+    }
+   ],
+   "bank": [
+    {
+     "q": "Which energy transformation occurs during photosynthesis?",
+     "answer": "Radiant (Sun) → chemical (glucose)",
+     "options": [
+      "Radiant (Sun) → chemical (glucose)",
+      "Chemical (glucose) → radiant (Sun)",
+      "Thermal → mechanical",
+      "Kinetic → potential"
+     ],
+     "explain": "The plant changes light into chemical energy stored in sugar."
+    },
+    {
+     "q": "In photosynthesis, a plant takes radiant energy from the sun and changes it into what form?",
+     "answer": "Chemical energy stored in sugar",
+     "options": [
+      "Chemical energy stored in sugar",
+      "Kinetic energy of moving wind",
+      "Elastic energy in a bent stem",
+      "Gravitational potential energy in leaves"
+     ],
+     "explain": "Sugar stores chemical energy."
+    },
+    {
+     "q": "Why is photosynthesis called a transformation of energy rather than a transfer?",
+     "answer": "Light energy from the Sun changes into chemical energy",
+     "options": [
+      "Light energy from the Sun changes into chemical energy",
+      "The energy only moves from the Sun to the plant without changing",
+      "The plant creates new energy",
+      "The energy is destroyed in the leaf"
+     ],
+     "explain": "A transformation is a change of type."
+    },
+    {
+     "q": "How does energy get from the sun into a plant's sugar?",
+     "answer": "Leaves absorb radiant energy and change it into chemical energy",
+     "options": [
+      "Leaves absorb radiant energy and change it into chemical energy",
+      "Roots pull thermal energy from the soil",
+      "Wind pushes kinetic energy into the stem",
+      "The plant makes energy from nothing"
+     ],
+     "explain": "The energy changes form. None is created or lost."
+    },
+    {
+     "q": "In a food web, a cow eats grass. Where does the cow's energy come from?",
+     "answer": "The chemical energy stored in the grass",
+     "options": [
+      "The chemical energy stored in the grass",
+      "The kinetic energy of the wind blowing the grass",
+      "The gravitational energy of the grass standing up",
+      "The thermal energy from the soil"
+     ],
+     "explain": "Food stores chemical energy."
+    },
+    {
+     "q": "In a food web, what does each arrow show?",
+     "answer": "The food points to the eater",
+     "options": [
+      "The food points to the eater",
+      "The eater points to its food",
+      "The sun points to every organism",
+      "The top predator points to the grass"
+     ],
+     "explain": "The arrow follows the energy: from what is eaten to what eats it."
+    },
+    {
+     "q": "In a meadow food web with grass, a grasshopper, a frog and a hawk, which is the producer?",
+     "answer": "The grass",
+     "options": [
+      "The grass",
+      "The grasshopper",
+      "The frog",
+      "The hawk"
+     ],
+     "explain": "Producers make their own food from sunlight. Plants are producers."
+    },
+    {
+     "q": "When a hawk eats a snake, why doesn't the hawk get 100% of the energy the snake had?",
+     "answer": "The snake used some energy to move and make body heat before it was eaten",
+     "options": [
+      "The snake used some energy to move and make body heat before it was eaten",
+      "The energy disappeared into the air",
+      "The hawk cannot digest chemical energy",
+      "Energy transfer is always 100% efficient"
+     ],
+     "explain": "Most energy is used for life processes and given off as heat."
+    },
+    {
+     "q": "Energy in a food web gets smaller at each step. Where does the rest go?",
+     "answer": "It is used for life processes and given off as thermal energy",
+     "options": [
+      "It is used for life processes and given off as thermal energy",
+      "It is destroyed",
+      "It goes back to the sun",
+      "It turns into more grass"
+     ],
+     "explain": "Energy is not destroyed. It changes form and spreads out."
+    },
+    {
+     "q": "What is the first source of energy for almost every food web?",
+     "answer": "The Sun",
+     "options": [
+      "The Sun",
+      "The soil",
+      "The top predator",
+      "The wind"
+     ],
+     "explain": "Producers capture radiant energy from the Sun."
+    },
+    {
+     "q": "A student uses energy from their lunch to kick a ball. Which transformation is that?",
+     "answer": "Chemical energy to kinetic energy",
+     "options": [
+      "Chemical energy to kinetic energy",
+      "Kinetic energy to chemical energy",
+      "Radiant energy to sound energy"
+     ],
+     "explain": "Food stores chemical energy. The kick is motion."
+    },
+    {
+     "q": "Which arrow is drawn correctly?",
+     "answer": "Grass → grasshopper",
+     "options": [
+      "Grass → grasshopper",
+      "Grasshopper → grass",
+      "Hawk → frog",
+      "Frog → grasshopper"
+     ],
+     "explain": "The arrow points from the food to the eater."
+    },
+    {
+     "q": "Which form of energy is stored in glucose?",
+     "answer": "Chemical energy",
+     "options": [
+      "Chemical energy",
+      "Radiant energy",
+      "Kinetic energy",
+      "Elastic energy"
+     ],
+     "explain": "Glucose is a sugar. Sugars store chemical energy."
+    }
+   ],
+   "refresh": {
+    "cards": [
+     {
+      "f": "Photosynthesis",
+      "b": "Plants change radiant energy from the Sun into chemical energy stored in sugar."
+     },
+     {
+      "f": "Glucose",
+      "b": "The sugar a plant makes. It stores chemical energy."
+     },
+     {
+      "f": "Producer",
+      "b": "An organism that makes its own food. Plants."
+     },
+     {
+      "f": "Food web arrows",
+      "b": "Point from the food to the eater. They show where the energy goes."
+     },
+     {
+      "f": "Why less energy at each step?",
+      "b": "Most is used for life processes and given off as heat."
+     },
+     {
+      "f": "Is that energy destroyed?",
+      "b": "No. It changes form and spreads out."
+     }
+    ],
+    "sort": {
+     "a": "Producer",
+     "b": "Consumer",
+     "items": [
+      [
+       "Grass",
+       "a"
+      ],
+      [
+       "Grasshopper",
+       "b"
+      ],
+      [
+       "Oak tree",
+       "a"
+      ],
+      [
+       "Frog",
+       "b"
+      ],
+      [
+       "Algae",
+       "a"
+      ],
+      [
+       "Hawk",
+       "b"
+      ]
+     ]
+    },
+    "steps": {
+     "q": "Follow the energy: Sun, grass, cow.",
+     "s": [
+      "The Sun gives off radiant energy.",
+      "The grass absorbs it and transforms it into chemical energy stored in sugar.",
+      "The cow eats the grass and gets that chemical energy.",
+      "The cow uses most of it to live and gives it off as heat. No energy is destroyed."
+     ]
+    }
+   },
+   "teach": "Explain how energy gets from the Sun to a hawk in a food web. Why does the hawk not get all of it?"
   },
   {
    "key": "ss_land",
