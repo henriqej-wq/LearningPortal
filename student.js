@@ -777,7 +777,7 @@ function home(){
   const subjects = uniq(list.map(subjOf));
   const cards = h("div",{class:"grid"}, subjects.map(su => { const ms = list.filter(m=>subjOf(m)===su), steps = ms.reduce((a,m)=>a+stepsDone(prog(m.key)),0), done = ms.filter(m=>missionDone(prog(m.key))).length;
     const c = h("button",{class:"subject-card",onclick:()=>subjectView(su)}, subjIcon(su,40), h("div",{class:"stack",style:"gap:2px;min-width:0"}, h("h3",{text:su}), h("span",{text:`${done} of ${ms.length} chapters done`})), ring(steps/(ms.length*4||1), "#fff", 60)); c.style.background = grad(su); return c; }));
-  show("home", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:`Hey ${S.name || "there"}`}), h("p",{class:"lead",text:"Here is your next move."})), hero, ti, pc, tiles, extras, subjects.length ? h("h2",{text:"Your subjects"}) : null, subjects.length ? cards : null);
+  show("home", h("div",{class:"stack",style:"gap:2px"}, h("h1",{text:`Hey ${S.name || "there"}`}), h("p",{class:"lead",text:"Here is your next move."})), navigator.onLine === false ? h("div",{class:"banner"}, h("div",{class:"stack",style:"gap:2px"}, h("b",{text:"You are offline. Keep going."}), h("span",{class:"note",text: PENDING.length ? `${PENDING.length} ${PENDING.length===1?"step is":"steps are"} saved on this device. They send by themselves when the internet is back.` : "Everything you do is saved on this device and sent when the internet is back."}))) : null, hero, ti, pc, tiles, extras, subjects.length ? h("h2",{text:"Your subjects"}) : null, subjects.length ? cards : null);
 }
 function subjectView(su){
   clock.on = false; NAV.open = su; NAV.cur = "s:"+su;
@@ -895,7 +895,7 @@ let DEVICE = null; try { DEVICE = localStorage.getItem("mm_device"); } catch(e){
 let PENDING = []; try { PENDING = JSON.parse(localStorage.getItem("mm_pending") || "[]"); } catch(e){}
 let flushing = false;
 function savePending(){ try { localStorage.setItem("mm_pending", JSON.stringify(PENDING)); } catch(e){} }
-function syncText(){ return PENDING.length ? `${PENDING.length} ${PENDING.length===1?"step is":"steps are"} waiting to save. Check the Wi-Fi.` : "All your work is saved."; }
+function syncText(){ const off = navigator.onLine === false, n = PENDING.length; return off ? (n ? `Offline. ${n} ${n===1?"step is":"steps are"} saved on this device and will send when you are back online.` : "Offline. Keep going: your work is saved on this device.") : n ? `${n} ${n===1?"step is":"steps are"} waiting to send. Check the Wi-Fi.` : "All your work is saved."; }
 function syncNote(){ const n = document.getElementById("syncNote"); if (n) n.textContent = syncText(); }
 function queueSync(e){
   PENDING.push({id:e.i, topic:e.t, kind:e.k, started_at:new Date(e.s*1000).toISOString(), secs:Math.min(e.m||0,14400), attempted:e.a??null, correct:e.c??null, rushed:e.r??null, body:e.x??null});
@@ -919,8 +919,8 @@ async function flush(){
   if (badCode){ DEVICE = null; try { localStorage.removeItem("mm_device"); } catch(e){} if (!clock.on) setup("The setup code stopped working. Ask a parent to enter it again."); }
 }
 /* ===== to-do list from school (todo.json, written by the Canvas check) ===== */
-let TODO = null;
-async function loadTodo(){ try { const r = await fetch("todo.json?t=" + Date.now(), {cache:"no-store"}); if (r.ok){ TODO = await r.json(); if (VIEW === "home") home(); } } catch(e){} }
+let TODO = null; try { TODO = JSON.parse(localStorage.getItem("lp_todo") || "null"); } catch(e){}
+async function loadTodo(){ try { const r = await fetch("todo.json?t=" + Date.now(), {cache:"no-store"}); if (r.ok){ TODO = await r.json(); try { localStorage.setItem("lp_todo", JSON.stringify(TODO)); } catch(e){} if (VIEW === "home") home(); } } catch(e){} }
 function todoDone(i){ return !!(i && i.id && S.todoDone && S.todoDone[i.id]); }
 function setTodoDone(i, on){ if (!i || !i.id) return; S.todoDone = S.todoDone || {}; if (on) S.todoDone[i.id] = Date.now(); else delete S.todoDone[i.id]; save();
   PENDING.push({id:newId(), topic:"todo:" + i.id, kind:"D", started_at:new Date().toISOString(), secs:0, attempted:null, correct:null, rushed:null, body: on ? "done" : "undo"}); savePending(); flush(); if (on) sfx("ok"); home(); }
@@ -1004,7 +1004,10 @@ async function pullProgress(){
     if (VIEW === "home") home(); else if (VIEW === "subject" && NAV.open) subjectView(NAV.open); else headerInfo();
   } catch(e){}
 }
-window.addEventListener("online", flush);
+window.addEventListener("online", () => { syncNote(); flush(); if (VIEW === "home"){ home(); loadCloud(); pullProgress(); loadTodo(); } });
+window.addEventListener("offline", () => { syncNote(); if (VIEW === "home") home(); });
+setInterval(() => { if (PENDING.length && navigator.onLine !== false) flush(); }, 60000);
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden){ flush(); if (VIEW === "home"){ loadCloud(); pullProgress(); loadTodo(); } } });
 
 function setup(note){
