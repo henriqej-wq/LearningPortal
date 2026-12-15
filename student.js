@@ -513,7 +513,7 @@ function headerInfo(){ const rt = $("#readToggle"); if (rt){ rt.hidden = !TTS; r
   const pts = totalPoints(), lv = $("#xpLevel"), xb = $("#xpBar"), xt = $("#xpText"); if (lv) lv.textContent = "LV " + (Math.floor(pts/100)+1); if (xb) xb.style.width = (pts%100) + "%"; if (xt) xt.textContent = `${pts%100} / 100`;
   document.body.classList.toggle("focus", ["learn","run","teach","break","setup","refresh"].includes(VIEW)); document.body.classList.remove("navopen"); renderSide(); }
 function segs(p){ const on = [p.learn, p.practice, p.passed, p.teach]; return h("div",{class:"segs","aria-hidden":"true"}, ["Lesson","Practice","Check","Explain"].map((t,i)=>h("i",{class:on[i]?"on":"",title:t}))); }
-function show(name, ...nodes){ VIEW = name; if (SEQ){ SEQ.stop(); SEQ = null; } stopSpeak(); app.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); window.scrollTo(0,0); headerInfo(); }
+function show(name, ...nodes){ const keepY = name === "home" && VIEW === "home" ? window.scrollY : 0; VIEW = name; if (SEQ){ SEQ.stop(); SEQ = null; } stopSpeak(); app.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); window.scrollTo(0, keepY); headerInfo(); }
 function bar(frac, color){ const i = h("i"); i.style.width = Math.round(Math.max(0,Math.min(1,frac))*100) + "%"; if (color) i.style.background = color; return h("div",{class:"bar"}, i); }
 function iconTile(m, big){ const t = h("span",{class:"icon"+(big?" big":""),"aria-hidden":"true",text:m.icon || m.title.slice(0,1)}); t.style.background = grad(subjOf(m)); return t; }
 function visibleMissions(){ const rank = m => { const t = testFor(m.key); return (t ? "0"+t.test_date : "1") + ((CLOUD.assign[m.key]||{}).due || "9999-99-99"); };
@@ -693,7 +693,7 @@ function subjTile(su, cls){ const t = h("span",{class:"icon "+(cls||"")}, subjIc
 const RANKS = ["Rookie","Starter","Pro","All-Star","Captain","MVP","Legend"];
 const rankName = lvl => RANKS[Math.min(RANKS.length-1, lvl-1)];
 const NAV = {open:null, cur:"home"};
-function go(fn){ document.body.classList.remove("navopen"); fn(); }
+function go(fn){ document.body.classList.remove("navopen"); fn(); window.scrollTo(0,0); }
 
 const count = k => S.entries.filter(e => e.k === k).length;
 const BADGES = [
