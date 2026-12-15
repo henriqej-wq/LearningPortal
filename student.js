@@ -578,6 +578,17 @@ function learn(m, i, st){
   autoSpeak(text);
 }
 /* one question engine for practice, checks, warm-ups and test reviews */
+/* scratch pad: a place to work things out with a finger or pencil. Nothing drawn here is saved or graded. */
+function scratchPad(){ let open = false, drawing = false, ctx = null, last = null;
+  const cv = h("canvas",{class:"scratch","aria-label":"Scratch pad. Draw here to work things out."}), tools = h("div",{class:"row",style:"gap:8px"}), wrap = h("div",{class:"scratchwrap",hidden:true}, cv, tools);
+  const size = () => { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; if (!r.width) return; cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); ctx = cv.getContext("2d"); ctx.scale(d,d); ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#fff"; };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", e => { if (!ctx) size(); if (!ctx) return; drawing = true; last = pos(e); try { cv.setPointerCapture(e.pointerId); } catch(x){} ctx.beginPath(); ctx.arc(last[0], last[1], 1.5, 0, 6.3); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); e.preventDefault(); });
+  cv.addEventListener("pointermove", e => { if (!drawing) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; e.preventDefault(); });
+  ["pointerup","pointercancel","pointerleave"].forEach(t => cv.addEventListener(t, () => { drawing = false; }));
+  tools.append(h("button",{class:"btn sm",type:"button",text:"Clear",onclick:()=>{ if (ctx) ctx.clearRect(0,0,cv.width,cv.height); }}), h("span",{class:"note",text:"Just for working things out. It is not saved."}));
+  const btn = h("button",{class:"btn sm",type:"button","aria-expanded":"false",text:"\u270E Scratch pad",onclick:()=>{ open = !open; wrap.hidden = !open; btn.setAttribute("aria-expanded",String(open)); btn.textContent = open ? "Hide scratch pad" : "\u270E Scratch pad"; if (open && !ctx) size(); }});
+  return h("div",{class:"stack",style:"gap:8px"}, h("div",null,btn), wrap); }
 function engine(label, qs, hints, onEnd, onLeave){
   const n = qs.length, st = {a:0,c:0,r:0,log:[]}; clockStart(); let i = 0;
   const ask = () => {
@@ -595,8 +606,11 @@ function engine(label, qs, hints, onEnd, onLeave){
       return h("div",{class:"numrow"}, h("label",{for:"numAnswer",class:"q",text:lab}), inp, btn); };
     let body, readText = q.q;
     if (q.type === "mc"){ readText += ". Choices: " + q.options.join(". ");
-      body = h("div",{class:"opts"}, q.options.map(o => h("button",{class:"opt",text:o,onclick:ev=>{ if (answered) return; const ok = o===q.answer;
-        [...body.children].forEach(b=>{ b.disabled = true; if (b.textContent===q.answer) b.classList.add("right"); }); if (!ok) ev.currentTarget.classList.add("wrong"); finish(ok,q.answer); }})));
+      const optList = h("div",{class:"opts"}, q.options.map(o => { const ob = h("button",{class:"opt",text:o,onclick:ev=>{ if (answered || ob.classList.contains("out")) return; const ok = o===q.answer;
+          optList.querySelectorAll(".xout").forEach(x=>{ x.disabled = true; }); optList.querySelectorAll(".opt").forEach(b=>{ b.disabled = true; b.classList.remove("out"); if (b.textContent===q.answer) b.classList.add("right"); }); if (!ok) ob.classList.add("wrong"); finish(ok,q.answer); }});
+        const xb = h("button",{class:"xout",type:"button","aria-label":"Cross out this choice","aria-pressed":"false",text:"\u2715",onclick:()=>{ if (answered) return; const on = ob.classList.toggle("out"); xb.setAttribute("aria-pressed",String(on)); xb.textContent = on ? "\u21BA" : "\u2715"; xb.setAttribute("aria-label", on ? "Bring this choice back" : "Cross out this choice"); }});
+        return h("div",{class:"optrow"}, ob, xb); }));
+      body = h("div",{class:"stack",style:"gap:8px"}, optList, q.options.length > 2 ? h("p",{class:"note",text:"Tip: tap \u2715 to cross out a choice you know is wrong."}) : null);
     } else if (q.type === "steps"){ let ok1 = null; const stage2 = h("div",{class:"stack"}); readText += ". " + q.ask1;
       const o1 = h("div",{class:"opts two"}, q.options.map(o => h("button",{class:"opt",text:o,onclick:ev=>{ if (ok1 !== null) return; ok1 = o===q.answer1;
         [...o1.children].forEach(b=>{ b.disabled = true; if (b.textContent===q.answer1) b.classList.add("right"); }); if (!ok1) ev.currentTarget.classList.add("wrong");
@@ -613,7 +627,7 @@ function engine(label, qs, hints, onEnd, onLeave){
     } else { body = numBox(q.label||"x =", v => finish(Math.abs(v-q.answer)<1e-9, q.answer)); }
     show("run", h("div",{class:"row between"}, h("button",{class:"linkbtn",onclick:()=>{ clock.on=false; onLeave(); },text:"← Leave"}), h("span",{class:"pill now",text:label}), h("span",{class:"note",text:`Question ${i+1} of ${n}`})),
       progressBar(i,n),
-      h("div",{class:"card stack"}, h("div",{class:"row between",style:"align-items:flex-start;flex-wrap:nowrap"}, h("div",{class:"q",text:q.q}), listenBtn(()=>readText)), drawViz(q.viz), body,
+      h("div",{class:"card stack"}, h("div",{class:"row between",style:"align-items:flex-start;flex-wrap:nowrap"}, h("div",{class:"q",text:q.q}), listenBtn(()=>readText)), drawViz(q.viz), body, scratchPad(),
         hints && q.hint ? h("div",null,h("button",{class:"linkbtn",text:"Need a hint?",onclick:()=>{ hintBox.textContent = q.hint; autoSpeak(q.hint); }}),hintBox) : null, fb),
       h("div",{class:"actionbar"}, h("span"), nextSlot));
     autoSpeak(readText);

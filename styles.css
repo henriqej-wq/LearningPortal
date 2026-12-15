@@ -453,3 +453,15 @@ details.tdet ul{margin:6px 0;padding-left:18px}
 .upwrap>.uprow.late{border-left:6px solid var(--bad)}
 .nav .cnt.alert,.nav.on .cnt.alert{background:var(--bad);color:#2A0A06;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
 details.older>summary{cursor:pointer;color:var(--muted);font-size:15px;font-weight:700;padding:10px 2px;min-height:44px}
+
+/* cross out choices, scratch pad */
+.optrow{display:flex;gap:8px;align-items:stretch}
+.optrow>.opt{flex:1;min-width:0}
+.xout{flex:none;width:52px;min-height:52px;border-radius:16px;border:2px solid var(--line);background:none;color:var(--muted);font-size:20px;cursor:pointer}
+.xout[aria-pressed="true"]{color:var(--ink);border-color:var(--muted)}
+.xout:disabled{visibility:hidden}
+.opt.out{text-decoration:line-through;opacity:.4;box-shadow:none;border-style:dashed}
+.scratchwrap{display:flex;flex-direction:column;gap:8px}
+.scratchwrap[hidden]{display:none}
+canvas.scratch{width:100%;height:280px;border:2px dashed var(--line);border-radius:16px;background:var(--soft);touch-action:none;cursor:crosshair;display:block}
+@media (max-width:759px){ canvas.scratch{height:220px} .xout{width:46px} }
